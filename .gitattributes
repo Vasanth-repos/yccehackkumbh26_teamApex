@@ -1,2 +1,9 @@
 *.h5 filter=lfs diff=lfs merge=lfs -text
 *.gz filter=lfs diff=lfs merge=lfs -text
+OmicsSomaticMutations.csv filter=lfs diff=lfs merge=lfs -text
+Repurposing_Public_24Q2_LFC.csv filter=lfs diff=lfs merge=lfs -text
+broad.mit.edu_PANCAN_Genome_Wide_SNP_6_whitelisted.seg filter=lfs diff=lfs merge=lfs -text
+TCGA_mastercalls.abs_segtabs.fixed.txt filter=lfs diff=lfs merge=lfs -text
+coadread_tcga_pan_can_atlas_2018.tar filter=lfs diff=lfs merge=lfs -text
+luad_tcga_pan_can_atlas_2018.tar filter=lfs diff=lfs merge=lfs -text
+diagrams.svg.tgz filter=lfs diff=lfs merge=lfs -text
