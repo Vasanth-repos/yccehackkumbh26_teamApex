@@ -187,6 +187,10 @@ def build_cross_module_concordance(
         res_alerts = sum(1 for m in m5_res_dict["civic_matches"] if "resist" in str(m.get("significance", "")).lower())
         if res_alerts:
             disagreements_and_flags.append(f"Module 5 CIViC: {res_alerts} therapy resistance/reduced-sensitivity annotation(s) detected.")
+        if any(bool(m.get("has_conflicting_evidence")) for m in m5_res_dict["civic_matches"]):
+            disagreements_and_flags.append("Module 5 CIViC Conflict: Both sensitivity and resistance evidence items exist for at least one shared gene/therapy.")
+    elif m5_res_dict:
+        disagreements_and_flags.append("Module 5 CIViC: No grounded evidence available for variants in this tumor sample.")
 
     oncology_board = build_cited_oncology_board(
         m1_dict=m1_dict,
@@ -366,6 +370,7 @@ def build_cited_oncology_board(
             "target_pathway": d.get("target_pathway"),
             "stance": stance,
             "has_resistance_alert": has_resist,
+            "civic_evidence_status": "grounded" if civic_cites else "No grounded evidence available",
             "gdsc_preclinical": {
                 "predicted_z_score": d.get("predicted_z_score"),
                 "predicted_ln_ic50": d.get("predicted_ln_ic50"),
@@ -376,7 +381,7 @@ def build_cited_oncology_board(
             "reactome_citations": pw_cites,
             "clonal_anchors": clones_hit[:3],
             "statement": (
-                f"{dname}: CIViC={'none' if not civic_cites else ', '.join(f'EID:{c['evidence_id']} ({c['significance']}, Lvl {c['evidence_level']})' for c in civic_cites[:2])}; "
+                f"{dname}: CIViC={'No grounded evidence available' if not civic_cites else ', '.join(f'EID:{c['evidence_id']} ({c['significance']}, Lvl {c['evidence_level']})' for c in civic_cites[:2])}; "
                 f"COSMIC={', '.join(f'{c['signature']} ({round(c['exposure']*100,1)}%)' for c in cosmic_cites[:2]) or 'insufficient'}; "
                 f"Reactome={', '.join(f'{r['pathway_id']}' for r in pw_cites[:2]) or 'no top-30 overlap'}."
             ),

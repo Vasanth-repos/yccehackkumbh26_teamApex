@@ -357,18 +357,40 @@ Split data by patient or cell line before training; prevent duplicate experiment
 - Report missing inputs, conflicting evidence, out-of-distribution cases and uncertainty rather than generating unsupported conclusions.
 - The system is for research and decision-support exploration, not diagnosis, prescribing or autonomous treatment decisions.
 
-## Project status
+## Project status & Verified Quickstart (`integration/med03-final-e2e`)
 
-Module 1 (Shared Preprocessing Layer + Mutational Signature Recovery & Uncertainty Quantification) is implemented and verified on held-out synthetic benchmarks and unit tests. See [docs/MODULE_1.md](docs/MODULE_1.md), [docs/MODULE_1_REFERENCES.md](docs/MODULE_1_REFERENCES.md), and [EVAL_REPORT.md](EVAL_REPORT.md) for exact installation, reference genome setup, execution commands, and measured evaluation metrics. Modules 2–6 remain planned.
+All core MED-03 V5 modules (**Shared Preprocessing, Modules 1–6, Unified Pipeline Orchestrator, `run_eval.py` Judge CLI, and FastAPI Interactive Oncology Workstation**) are integrated and verified on branch `integration/med03-final-e2e`.
 
-### Module 1 quickstart
+See detailed architecture, dataset checksums, ablation studies, and stress-test results in:
+- [`EVAL_REPORT.md`](EVAL_REPORT.md)
+- [`artifacts/asset_manifest.json`](artifacts/asset_manifest.json)
+- [`docs/MODULE_1.md`](docs/MODULE_1.md), [`docs/MODULE_2.md`](docs/MODULE_2.md), [`docs/MODULE_3.md`](docs/MODULE_3.md), [`docs/CLONAL_EVOLUTION.md`](docs/CLONAL_EVOLUTION.md), [`docs/MODULE_4.md`](docs/MODULE_4.md), [`docs/FULL_PLATFORM_UI.md`](docs/FULL_PLATFORM_UI.md)
+
+### Verified Windows Setup & Execution Commands
 
 ```powershell
+# 1. Create environment & install dependencies
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe scripts/setup_references.py --genome GRCh37
-.\.venv\Scripts\python.exe -m pytest -v
+
+# 2. Verify/install GRCh37 reference genome & build STRING/Reactome + Asset Manifest
+.\.venv\Scripts\python.exe scripts/setup_references.py --genome GRCh37 --check-only
+.\.venv\Scripts\python.exe scripts/setup_pathway_references.py
+.\.venv\Scripts\python.exe scripts/audit_assets.py
+
+# 3. Required Judge Evaluation CLI (single-command end-to-end Modules 1-6)
+.\.venv\Scripts\python.exe run_eval.py --input <judge_file.maf|vcf> --manifest <sample_manifest.json>
+
+# 4. Launch Interactive FastAPI Oncology Workstation (http://127.0.0.1:8050)
+.\run_dashboard.bat
+
+# 5. Reproduce Benchmarks & Automated Validation
 .\.venv\Scripts\python.exe scripts/benchmark_module1.py
+.\.venv\Scripts\python.exe scripts/benchmark_module2.py
+.\.venv\Scripts\python.exe scripts/benchmark_module3.py
+.\.venv\Scripts\python.exe scripts/benchmark_module4.py
+.\.venv\Scripts\python.exe scripts/run_stress_suite.py
+.\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Dataset inventory notes: the files listed under "Files currently in this repository" have been collected; archive contents and COSMIC v3.6 SBS96/ID83 schemas are verified for Module 1, while remaining downstream datasets (Modules 2–6) are preserved unchanged.
+> **Dataset & Research Scope Note**: Core reference assets (`COSMIC v3.6`, `GRCh37` SigProfiler genome, `STRING v12.5`, `Reactome`, `TCGA MC3`, `TCGA-CDR`, `ABSOLUTE` tables/segments, `CIViC 01-Dec-2026`, `GDSC1/2`, and frozen `Module 3 XGBoost` artifacts) are materialized and verified in [`artifacts/asset_manifest.json`](artifacts/asset_manifest.json). Six large optional Git LFS archive pointers (`cancerhotspots.v2.maf.gz`, `coadread/luad_tcga_pan_can_atlas_2018.tar`, `OmicsSomaticMutations.csv`, `Repurposing_Public_24Q2_LFC.csv`, `broad.mit.edu_PANCAN_Genome_Wide_SNP_6_whitelisted.seg`) are not required for V5 execution and remain unpulled. This system is a research prototype, not a clinical diagnostic or treatment-prescribing tool.

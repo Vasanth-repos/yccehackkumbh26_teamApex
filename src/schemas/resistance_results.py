@@ -27,6 +27,8 @@ class CivicEvidenceMatch:
     evidence_statement: str
     citation: Optional[str]
     civic_url: Optional[str]
+    disease_context_match: bool = False
+    has_conflicting_evidence: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

@@ -167,6 +167,23 @@ def get_run_media(run_id: str, rel_path: str) -> FileResponse:
     return FileResponse(target, media_type=media_type)
 
 
+@app.get("/api/runs/{run_id}/report")
+def download_run_report(run_id: str, format: str = "json") -> FileResponse:
+    run_dir = _resolve_run_dir(run_id)
+    fmt = format.strip().lower()
+    if fmt == "html":
+        target = run_dir / "dashboard.html"
+        media_type = "text/html"
+        fname = f"MED03_{run_id}_dashboard.html"
+    else:
+        target = run_dir / "full_pipeline_report.json"
+        media_type = "application/json"
+        fname = f"MED03_{run_id}_report.json"
+    if not target.exists():
+        raise HTTPException(status_code=404, detail=f"Requested {fmt} report not found for run '{run_id}'.")
+    return FileResponse(target, media_type=media_type, filename=fname)
+
+
 @app.post("/api/analyze")
 async def start_analysis(
     variant_file: UploadFile = File(...),
@@ -179,6 +196,8 @@ async def start_analysis(
     raw_bytes = await variant_file.read()
     if not raw_bytes:
         raise HTTPException(status_code=400, detail="Uploaded variant file is empty.")
+    if len(raw_bytes) > 100 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Uploaded variant file exceeds 100 MB safety limit.")
 
     job_id = str(uuid.uuid4())[:8]
     fname = pathlib.Path(variant_file.filename or "uploaded_sample.maf").name

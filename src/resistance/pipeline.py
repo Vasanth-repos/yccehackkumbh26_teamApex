@@ -264,11 +264,12 @@ def run_module4(
         for v in variant_ccfs:
             v.assigned_clone_id = "C0_UNCLUSTERED_BULK"
 
-    # 1. CIViC Curated Matching onto Clonal Tree
+    # 1. CIViC Curated Matching onto Clonal Tree (with disease-context awareness)
     civic_matches, clone_profiles = map_civic_evidence_to_clonal_tree(
         civic_index=civic_idx,
         variant_ccfs=variant_ccfs,
         clones=sim_clones,
+        cancer_type=eff_cancer,
     )
 
     # 2. GDSC ML Sensitivity Predictions + M2 Pathway / M3 Tree Scoring
@@ -289,8 +290,15 @@ def run_module4(
     )
 
     has_exact_civic = any(m.match_fidelity == "exact_variant_match" for m in civic_matches)
-    if civic_matches and not has_exact_civic:
-        warnings.append("CIViC matches are gene-level only (no exact variant coordinate match); resistance interpretation is exploratory.")
+    if not civic_matches:
+        warnings.append("No grounded evidence available: zero CIViC accepted sensitivity/resistance assertions matched sample variants.")
+    else:
+        if not has_exact_civic:
+            warnings.append("CIViC matches are gene-level only (no exact variant coordinate match); resistance interpretation is exploratory.")
+        if eff_cancer not in {"", "OTHER", "UNKNOWN"} and not any(m.disease_context_match for m in civic_matches):
+            warnings.append(f"Disease-context mismatch: CIViC assertions matched variant/gene only in non-{eff_cancer} tumor contexts.")
+        if any(m.has_conflicting_evidence for m in civic_matches):
+            warnings.append("Conflicting CIViC assertions detected (both sensitivity and resistance evidence present for shared gene/therapy).")
 
     if tree_insufficient:
         module_status = "conditional"

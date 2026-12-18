@@ -165,11 +165,49 @@ def load_civic_reference(
     )
 
 
+_TCGA_TO_CIVIC_DISEASE_TERMS: Dict[str, Tuple[str, ...]] = {
+    "LUAD": ("lung", "non-small cell", "adenocarcinoma", "nsclc"),
+    "LUSC": ("lung", "squamous", "non-small cell", "nsclc"),
+    "BRCA": ("breast",),
+    "SKCM": ("melanoma", "skin"),
+    "COAD": ("colorectal", "colon", "bowel"),
+    "READ": ("colorectal", "rectal", "colon"),
+    "COADREAD": ("colorectal", "colon", "rectal"),
+    "UCEC": ("endometrial", "uterine", "uterus"),
+    "KIRC": ("kidney", "renal", "clear cell"),
+    "KIRP": ("kidney", "renal", "papillary"),
+    "LGG": ("glioma", "astrocytoma", "oligodendroglioma", "brain"),
+    "GBM": ("glioblastoma", "glioma", "brain"),
+    "OV": ("ovarian", "ovary", "fallopian"),
+    "PRAD": ("prostate",),
+    "PAAD": ("pancrea",),
+    "BLCA": ("bladder", "urothelial"),
+    "STAD": ("gastric", "stomach"),
+    "LIHC": ("hepatocellular", "liver"),
+    "HNSC": ("head and neck", "squamous"),
+    "THCA": ("thyroid",),
+}
+
+
+def _matches_disease_context(disease_str: str, cancer_type: Optional[str]) -> bool:
+    if not cancer_type or not disease_str:
+        return False
+    ct = cancer_type.strip().upper()
+    if not ct or ct in {"OTHER", "UNKNOWN"}:
+        return False
+    d_low = disease_str.strip().lower()
+    if ct.lower() in d_low:
+        return True
+    terms = _TCGA_TO_CIVIC_DISEASE_TERMS.get(ct, ())
+    return any(t in d_low for t in terms)
+
+
 def map_civic_evidence_to_clonal_tree(
     civic_index: CivicReferenceIndex,
     variant_ccfs: List[VariantCCFRecord],
     clones: List[SubclonalCluster],
     max_matches_per_variant: int = 8,
+    cancer_type: Optional[str] = None,
 ) -> Tuple[List[CivicEvidenceMatch], List[CloneResistanceProfile]]:
     """Match patient mutations against CIViC and project sensitivity/resistance onto Trunk vs Branches.
 
@@ -208,7 +246,14 @@ def map_civic_evidence_to_clonal_tree(
             for mp_id in sorted(mp_ids):
                 for ev in civic_index.evidence_by_profile_id.get(mp_id, []):
                     cands.append((mp_id, ev))
-            cands.sort(key=lambda t: (t[1]["level_order"], -(t[1]["rating"] or 0), t[1]["evidence_id"]))
+            cands.sort(
+                key=lambda t: (
+                    0 if _matches_disease_context(t[1]["disease"], cancer_type) else 1,
+                    t[1]["level_order"],
+                    -(t[1]["rating"] or 0),
+                    t[1]["evidence_id"],
+                )
+            )
             # Track sensitivity & resistance quotas separately so abundant sensitivity rows never crowd out resistance!
             added_sens = 0
             added_res = 0
@@ -221,6 +266,7 @@ def map_civic_evidence_to_clonal_tree(
                     continue
                 if (not is_res_sig) and added_sens >= limit:
                     continue
+                d_match = _matches_disease_context(ev["disease"], cancer_type)
                 for th in [t.strip() for t in ev["therapy_raw"].split(",") if t.strip()]:
                     dedup = (vr.normalized_variant_id, ev["evidence_id"], th.upper())
                     if dedup in seen_keys:
@@ -245,6 +291,8 @@ def map_civic_evidence_to_clonal_tree(
                             evidence_statement=ev["evidence_statement"],
                             citation=ev["citation"],
                             civic_url=ev["civic_url"],
+                            disease_context_match=d_match,
+                            has_conflicting_evidence=False,
                         )
                     )
                     if is_res_sig:
@@ -258,6 +306,18 @@ def map_civic_evidence_to_clonal_tree(
             _collect(exact_mp_ids, "exact_variant_match", max_matches_per_variant)
         if gene_mp_ids:
             _collect(gene_mp_ids, "gene_level_caution", max_matches_per_variant)
+
+    # Flag conflicting sensitivity vs resistance assertions for the same gene + therapy
+    by_gene_therapy: Dict[Tuple[str, str], Set[str]] = {}
+    for m in matches:
+        sl = m.significance.lower()
+        pol = "res" if ("resist" in sl or "reduced sensitivity" in sl) else ("sens" if ("sensitiv" in sl or "response" in sl) else "other")
+        if pol != "other":
+            by_gene_therapy.setdefault((m.gene_symbol.upper(), m.therapy_name.upper()), set()).add(pol)
+    for m in matches:
+        pols = by_gene_therapy.get((m.gene_symbol.upper(), m.therapy_name.upper()), set())
+        if "res" in pols and "sens" in pols:
+            m.has_conflicting_evidence = True
 
     # Summarize per-clone sensitivity vs resistance profiles
     profiles: List[CloneResistanceProfile] = []

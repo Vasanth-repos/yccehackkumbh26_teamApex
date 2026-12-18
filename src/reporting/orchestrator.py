@@ -38,7 +38,7 @@ class PlatformReferenceCache:
 def load_platform_cache(repo_root: Optional[pathlib.Path] = None) -> PlatformReferenceCache:
     """Load/warm STRING v12.5 + Reactome + Frozen XGBoost + GDSC + CIViC references once."""
     root = repo_root.resolve() if repo_root else _REPO_ROOT
-    m2_cfg = load_module2_config(repo_root=root)
+    m2_cfg = load_module2_config(root / "configs" / "module2.yaml")
     m2_assets = build_and_cache_pathway_references(root, config=m2_cfg)
     m3_bundle = load_frozen_bundle(root / "artifacts" / "module3" / "frozen")
     m4_cfg = load_module4_config()
@@ -115,55 +115,69 @@ def run_full_pipeline(
 
     # 2. Module 2: STRING v12.5 RWR + Reactome Network Pathway Aggregation
     _notify("module2", "Propagating mutation weights through STRING v12.5 & Reactome pathways...", 35)
-    m2_res = run_pathway_aggregation(
-        module1_dir=m1_dir,
-        metadata=resolved_meta,
-        output_dir=m2_dir,
-        n_permutations=int(n_permutations),
-        prebuilt_assets=cache.m2_assets if cache else None,
-        repo_root=root,
-    )
-    m2_dict = m2_res.to_dict()
+    try:
+        m2_res = run_pathway_aggregation(
+            module1_dir=m1_dir,
+            metadata=resolved_meta,
+            output_dir=m2_dir,
+            n_permutations=int(n_permutations),
+            prebuilt_assets=cache.m2_assets if cache else None,
+            repo_root=root,
+        )
+        m2_dict = m2_res.to_dict()
+    except Exception as exc:
+        m2_dict = {"module_status": "failed", "error": str(exc), "ranked_pathways": [], "feature_vector": {}}
 
     # 3. Module 3 (V5): Frozen Supervised Cancer Subtype Classifier + OOD + SHAP
     _notify("module3", "Scoring V5 frozen XGBoost subtype classifier, OOD gate & TreeSHAP...", 55)
-    m3_res = run_subtype_prediction(
-        module1_result=m1_dict,
-        module2_result=m2_dict,
-        metadata=resolved_meta,
-        output_dir=m3_dir,
-        frozen_bundle=cache.m3_bundle if cache else None,
-        repo_root=root,
-    )
-    m3_dict = m3_res.to_dict()
+    try:
+        m3_res = run_subtype_prediction(
+            module1_result=m1_dict,
+            module2_result=m2_dict,
+            metadata=resolved_meta,
+            output_dir=m3_dir,
+            frozen_bundle=cache.m3_bundle if cache else None,
+            repo_root=root,
+        )
+        m3_dict = m3_res.to_dict()
+        pred_sub = m3_res.predicted_subtype
+    except Exception as exc:
+        m3_dict = {"prediction_status": "failed", "error": str(exc), "calibrated_probabilities": [], "predicted_subtype": None}
+        pred_sub = None
 
     # 4. Module 4 (Clonal Evolution): CN-Calibrated CCF + EM Clusters + Tree & Muller Fishplot
     _notify("module4", "Reconstructing clonal architecture, trunk-branch trees & Muller fishplot...", 72)
-    m4_res = run_clonal_evolution(
-        metadata=resolved_meta,
-        seg_file=seg_file,
-        module1_dir=m1_dir,
-        module2_dir=m2_dir,
-        output_dir=m4_dir,
-        repo_root=root,
-    )
-    m4_dict = m4_res.to_dict()
+    try:
+        m4_res = run_clonal_evolution(
+            metadata=resolved_meta,
+            seg_file=seg_file,
+            module1_dir=m1_dir,
+            module2_dir=m2_dir,
+            output_dir=m4_dir,
+            repo_root=root,
+        )
+        m4_dict = m4_res.to_dict()
+    except Exception as exc:
+        m4_dict = {"module_status": "failed", "error": str(exc), "clones": [], "candidate_trees": []}
 
     # 5. Module 5 (Drug Resistance & Rotational Therapy): CIViC + GDSC + Rotation Simulator
     _notify("module5", "Querying CIViC evidence, GDSC drug sensitivities & rotational therapy trajectories...", 88)
-    eff_cancer = cancer_type or meta.get("cancer_type") or infer_tcga_code_from_subtype(m3_res.predicted_subtype) or "OTHER"
-    m5_res = run_resistance_rotation(
-        module1_dir=m1_dir,
-        module2_dir=m2_dir,
-        module3_dir=m4_dir,
-        metadata=resolved_meta,
-        cancer_type=eff_cancer,
-        output_dir=m5_dir,
-        prebuilt_gdsc=cache.gdsc_bundle if cache else None,
-        prebuilt_civic=cache.civic_idx if cache else None,
-        repo_root=root,
-    )
-    m5_dict = m5_res.to_dict()
+    eff_cancer = cancer_type or meta.get("cancer_type") or infer_tcga_code_from_subtype(pred_sub) or "OTHER"
+    try:
+        m5_res = run_resistance_rotation(
+            module1_dir=m1_dir,
+            module2_dir=m2_dir,
+            module3_dir=m4_dir,
+            metadata=resolved_meta,
+            cancer_type=eff_cancer,
+            output_dir=m5_dir,
+            prebuilt_gdsc=cache.gdsc_bundle if cache else None,
+            prebuilt_civic=cache.civic_idx if cache else None,
+            repo_root=root,
+        )
+        m5_dict = m5_res.to_dict()
+    except Exception as exc:
+        m5_dict = {"module_status": "failed", "error": str(exc), "civic_matches": [], "drug_predictions": [], "rotational_plans": []}
 
     # 6. Module 6: Cross-Module Biological Concordance & Executive Report
     _notify("module6", "Synthesizing cross-module biological concordance & interactive report...", 96)
@@ -196,15 +210,41 @@ def run_full_pipeline(
     }
 
     report_json_path = out_p / "full_pipeline_report.json"
+    dash_html_path = out_p / "dashboard.html"
+    report["dashboard_html"] = str(dash_html_path)
+    report["report_json"] = str(report_json_path)
     report_json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     # Build self-contained interactive standalone dashboard HTML alongside JSON
     from src.reporting.ui_renderer import write_standalone_dashboard_html
 
-    dash_html_path = out_p / "dashboard.html"
     write_standalone_dashboard_html(report, dash_html_path)
-    report["dashboard_html"] = str(dash_html_path)
-    report["report_json"] = str(report_json_path)
 
     _notify("done", f"Completed all 6 modules in {total_runtime:.2f}s.", 100)
     return report
+
+
+def run_pipeline(
+    input_file: str | pathlib.Path,
+    sample_manifest: Optional[Dict[str, Any] | str | pathlib.Path] = None,
+    config: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Stable Task 11 unified pipeline interface: run_pipeline(input_file, sample_manifest, config)."""
+    manifest: Dict[str, Any] = {}
+    if isinstance(sample_manifest, (str, pathlib.Path)):
+        manifest = json.loads(pathlib.Path(sample_manifest).read_text(encoding="utf-8"))
+    elif isinstance(sample_manifest, dict):
+        manifest = dict(sample_manifest)
+    cfg = dict(config or {})
+    meta = {k: v for k, v in manifest.items() if k not in {"seg_file", "cancer_type", "output_dir"}}
+    return run_full_pipeline(
+        input_path=input_file,
+        metadata=meta,
+        seg_file=manifest.get("seg_file"),
+        cancer_type=manifest.get("cancer_type"),
+        output_dir=cfg.get("output_dir") or manifest.get("output_dir"),
+        n_permutations=int(cfg.get("n_permutations", 200)),
+        fast_interactive=bool(cfg.get("fast_interactive", False)),
+        cache=cfg.get("cache"),
+        repo_root=cfg.get("repo_root"),
+    )
