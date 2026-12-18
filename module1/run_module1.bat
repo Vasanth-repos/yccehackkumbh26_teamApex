@@ -47,12 +47,14 @@ if "%INPUT_FILE%"=="" (
         exit /b 1
     )
 
-    set /p "GENOME_BUILD=Genome build [GRCh37 / GRCh38, Enter=auto-detect from file]: "
+    set /p "GENOME_BUILD=Genome build [GRCh37 / GRCh38, leave blank to auto-detect]: "
+    if "!GENOME_BUILD!"=="=" set "GENOME_BUILD="
 
     set /p "ASSAY_TYPE=Assay type [WGS / WES / TARGETED, default WGS]: "
     if "!ASSAY_TYPE!"=="" set "ASSAY_TYPE=WGS"
 
-    set /p "SAMPLE_ID=Sample ID [Enter=auto-detect for single-sample files]: "
+    set /p "SAMPLE_ID=Sample ID [leave blank to auto-detect]: "
+    if "!SAMPLE_ID!"=="=" set "SAMPLE_ID="
 ) else (
     if "%ASSAY_TYPE%"=="" set "ASSAY_TYPE=WGS"
 )
