@@ -1,0 +1,28 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Reference genome binaries & SigProfiler caches (must never be committed)
+data/references/
+*.fa
+*.fa.gz
+*.fasta
+*.fasta.gz
+*.fai
+
+# Generated outputs & logs
+outputs/
+logs/
+install.log
+*.log
+
+# Local secrets & environment files
+.env
+.env.*
+!.env.example

@@ -359,4 +359,16 @@ Split data by patient or cell line before training; prevent duplicate experiment
 
 ## Project status
 
-Dataset collection and architecture planning. The files listed under "Files currently in this repository" have been collected; archive contents, schemas, release compatibility and sample coverage still require verification. No trained model, benchmark results or clinical validation are claimed in this README.
+Module 1 (Shared Preprocessing Layer + Mutational Signature Recovery & Uncertainty Quantification) is implemented and verified on held-out synthetic benchmarks and unit tests. See [docs/MODULE_1.md](docs/MODULE_1.md), [docs/MODULE_1_REFERENCES.md](docs/MODULE_1_REFERENCES.md), and [EVAL_REPORT.md](EVAL_REPORT.md) for exact installation, reference genome setup, execution commands, and measured evaluation metrics. Modules 2–6 remain planned.
+
+### Module 1 quickstart
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe scripts/setup_references.py --genome GRCh37
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/benchmark_module1.py
+```
+
+Dataset inventory notes: the files listed under "Files currently in this repository" have been collected; archive contents and COSMIC v3.6 SBS96/ID83 schemas are verified for Module 1, while remaining downstream datasets (Modules 2–6) are preserved unchanged.

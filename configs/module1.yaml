@@ -1,0 +1,82 @@
+schema_version: "1.0.0"
+
+cosmic:
+  version: "3.6"
+  sbs96_zip: "COSMIC_catalogue-signatures_SBS96_v3.6.zip"
+  id83_zip: "COSMIC_catalogue-signatures_ID83_v3.6.zip"
+  expected_files:
+    sbs96_GRCh37_wgs: "COSMIC_v3.6_SBS_GRCh37.txt"
+    sbs96_GRCh38_wgs: "COSMIC_v3.6_SBS_GRCh38.txt"
+    id83_GRCh37_wgs: "COSMIC_v3.6_ID_GRCh37.txt"
+  expected_sha256:
+    "COSMIC_v3.6_SBS_GRCh37.txt": "282126c3ba21a2eab89b43f249865461df516891149a85e699188622f2111623"
+    "COSMIC_v3.6_SBS_GRCh38.txt": "a93e33d45fdace6e08778f80ca87c6d784da71a6eb4fa9cf7775380f6daffec7"
+    "COSMIC_v3.6_ID_GRCh37.txt": "0dd53f8f18a7c7d8f631a128300b3f52fecbda99c29bcd3f66df1ed7b9f7579b"
+
+references:
+  sigprofiler_volume: "data/references/sigprofiler"
+  default_genome_build: "GRCh37"
+  supported_genome_builds:
+    - "GRCh37"
+    - "GRCh38"
+
+preprocessing:
+  preserve_synonymous: true
+  preserve_low_vaf_somatic: true
+  low_vaf_warn_threshold: 0.05
+  possible_germline_vaf_range: [0.40, 0.60]
+  min_alt_reads_support: 2
+  min_total_depth_support: 10
+  excluded_filter_flags:
+    - "LOW_QUAL"
+    - "REJECT"
+    - "FAIL"
+    - "ARTIFACT"
+    - "GERMLINE_RISK"
+    - "PANEL_OF_NORMALS"
+    - "STRAND_ARTIFACT"
+    - "OXOG"
+    - "CONTAINED"
+    - "DUPLICATE"
+  non_somatic_statuses:
+    - "germline"
+    - "wildtype"
+    - "normal"
+    - "falsepositive"
+    - "false_positive"
+
+fitting:
+  seed: 42
+  refinement_method: "multinomial_mle"
+  max_iter: 500
+  tolerance: 1.0e-9
+  # Calibrated regularization & pruning parameters (fixed prior to held-out benchmark)
+  sbs96:
+    min_mutations_insufficient: 20
+    min_mutations_supported: 50
+    min_exposure_fraction: 0.02
+    lrt_bic_multiplier: 1.5
+    lrt_min_threshold: 5.0
+    min_reconstruction_cosine: 0.80
+    collinearity_cosine_threshold: 0.85
+  id83:
+    min_mutations_insufficient: 10
+    min_mutations_supported: 25
+    min_exposure_fraction: 0.02
+    lrt_bic_multiplier: 1.5
+    lrt_min_threshold: 5.0
+    min_reconstruction_cosine: 0.75
+    collinearity_cosine_threshold: 0.85
+
+bootstrap:
+  n_resamples: 100
+  confidence_level: 0.95
+  stability_detection_threshold: 0.02
+  min_stability_supported: 0.60
+
+output:
+  base_dir: "outputs/module1"
+  generate_plots: true
+  plot_formats:
+    - "png"
+    - "svg"
