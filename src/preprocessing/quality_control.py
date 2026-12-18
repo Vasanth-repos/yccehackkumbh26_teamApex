@@ -300,6 +300,15 @@ def preprocess_variants(
 
     # Metadata-level optional purity / CN (only used if variant lacks row-level value)
     meta_purity = meta.get("tumor_purity")
+    if meta_purity is not None:
+        try:
+            meta_purity = float(meta_purity)
+        except (TypeError, ValueError) as exc:
+            raise MalformedInputError(f"Invalid tumor_purity value: {meta_purity!r}") from exc
+        if not (0.0 < meta_purity <= 1.0):
+            raise MalformedInputError(
+                f"tumor_purity must be in (0, 1], got {meta_purity}."
+            )
     meta_maj_cn = meta.get("major_copy_number")
     meta_min_cn = meta.get("minor_copy_number")
 

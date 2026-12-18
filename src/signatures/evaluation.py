@@ -329,31 +329,83 @@ def _build_trinucleotide_position_index(
 
 def _find_indel_anchors(
     ref_reader: GenomeReferenceReader,
-    chrom: str = "1",
+    chromosomes: Sequence[str] = ("1", "2", "3"),
 ) -> Tuple[List[Tuple[str, int, str, str]], List[Tuple[str, int, str, str]]]:
-    """Find real GRCh37 genomic positions supporting 1-bp C/T homopolymer del/ins for ID83."""
+    """Find distinct real GRCh37 genomic positions supporting 1-bp C/T homopolymer del/ins."""
     start_base = 10_000_000
-    seq = ref_reader.get_sequence(chrom, start_base, 200_000) or ""
     dels: List[Tuple[str, int, str, str]] = []
     inss: List[Tuple[str, int, str, str]] = []
-    i = 2
-    while i < len(seq) - 10 and (len(dels) < 200 or len(inss) < 200):
-        base = seq[i]
-        if base in {"C", "T"}:
-            run_len = 1
-            while i + run_len < len(seq) and seq[i + run_len] == base:
-                run_len += 1
-            if run_len >= 4 and seq[i - 1] != "N":
-                anchor = seq[i - 1]
-                pos = start_base + i - 1
-                if len(dels) < 200:
-                    dels.append((chrom, pos, anchor + base, anchor))
-                if len(inss) < 200:
-                    inss.append((chrom, pos, anchor, anchor + base))
-                i += run_len + 2
-                continue
-        i += 1
+    toggle = True
+    for chrom in chromosomes:
+        seq = ref_reader.get_sequence(chrom, start_base, 1_500_000) or ""
+        i = 2
+        while i < len(seq) - 10 and (len(dels) < 200 or len(inss) < 200):
+            base = seq[i]
+            if base in {"C", "T"}:
+                run_len = 1
+                while i + run_len < len(seq) and seq[i + run_len] == base:
+                    run_len += 1
+                if run_len >= 3 and seq[i - 1] != "N":
+                    anchor = seq[i - 1]
+                    pos = start_base + i - 1
+                    if toggle and len(dels) < 200:
+                        dels.append((chrom, pos, anchor + base, anchor))
+                        toggle = False
+                    elif len(inss) < 200:
+                        inss.append((chrom, pos, anchor, anchor + base))
+                        toggle = True
+                    i += run_len + 2
+                    continue
+            i += 1
+        if len(dels) >= 200 and len(inss) >= 200:
+            break
     return dels, inss
+
+
+def _build_id83_homopolymer_index(
+    ref_reader: GenomeReferenceReader,
+    chromosomes: Sequence[str] = ("1", "2", "3"),
+    max_per_channel: int = 250,
+) -> Dict[str, List[Tuple[str, int, str, str]]]:
+    """Index real GRCh37 1-bp C/T homopolymer coordinates per ID83 channel."""
+    index: Dict[str, List[Tuple[str, int, str, str]]] = {}
+    start_base = 10_000_000
+    for chrom in chromosomes:
+        seq = ref_reader.get_sequence(chrom, start_base, 2_500_000) or ""
+        i = 2
+        while i < len(seq) - 10:
+            prev_b = seq[i - 1]
+            b = seq[i]
+            if prev_b in "ACGT" and b in {"C", "T"} and prev_b != b:
+                run = 1
+                while i + run < len(seq) and seq[i + run] == b:
+                    run += 1
+                pos = start_base + i - 1
+                del_k = min(run - 1, 5)
+                del_ctx = f"1:Del:{b}:{del_k}"
+                del_bucket = index.setdefault(del_ctx, [])
+                if len(del_bucket) < max_per_channel:
+                    del_bucket.append((chrom, pos, prev_b + b, prev_b))
+
+                ins_k = min(run, 5)
+                ins_ctx = f"1:Ins:{b}:{ins_k}"
+                ins_bucket = index.setdefault(ins_ctx, [])
+                if len(ins_bucket) < max_per_channel:
+                    ins_bucket.append((chrom, pos, prev_b, prev_b + b))
+                i += run + 2
+                continue
+
+            # 1:Ins:<C|T>:0 -> insert C/T after non-homopolymer anchor followed by a different base
+            if prev_b in "ACGT" and b in "ACGT":
+                for ins_b in ("C", "T"):
+                    comp = _complement(ins_b)
+                    if prev_b not in (ins_b, comp) and b not in (ins_b, comp):
+                        ctx0 = f"1:Ins:{ins_b}:0"
+                        bkt0 = index.setdefault(ctx0, [])
+                        if len(bkt0) < max_per_channel:
+                            bkt0.append((chrom, start_base + i - 1, prev_b, prev_b + ins_b))
+            i += 1
+    return index
 
 
 def generate_synthetic_vcf_from_spectrum(
@@ -367,8 +419,11 @@ def generate_synthetic_vcf_from_spectrum(
     include_low_vaf: bool = False,
     indel_anchors: Optional[Tuple[List[Tuple[str, int, str, str]], List[Tuple[str, int, str, str]]]] = None,
     n_indels: int = 0,
+    id_counts: Optional[np.ndarray] = None,
+    id_ref: Optional[CosmicReferenceMatrix] = None,
+    id_index: Optional[Dict[str, List[Tuple[str, int, str, str]]]] = None,
 ) -> None:
-    """Generate a coordinate-valid GRCh37 VCF matching a sampled COSMIC SBS96 spectrum."""
+    """Generate a coordinate-valid GRCh37 VCF matching sampled COSMIC SBS96 / ID83 spectra."""
     lines = [
         "##fileformat=VCFv4.2",
         "##reference=GRCh37",
@@ -411,14 +466,48 @@ def generate_synthetic_vcf_from_spectrum(
                 if placed >= c_int:
                     break
 
+    if id_counts is not None and id_ref is not None and id_index is not None:
+        for ctx, cnt in zip(id_ref.contexts, id_counts):
+            c_int = int(cnt)
+            if c_int <= 0:
+                continue
+            candidates = id_index.get(ctx, [])
+            if not candidates:
+                continue
+            chosen_idxs = rng.integers(0, len(candidates), size=c_int * 4)
+            placed = 0
+            for idx in chosen_idxs:
+                chrom, pos, r_seq, a_seq = candidates[int(idx)]
+                if (chrom, pos) in used_loci:
+                    continue
+                used_loci.add((chrom, pos))
+                variant_rows.append((chrom, pos, r_seq, a_seq, "SOMATIC", 50, 25, 75))
+                placed += 1
+                if placed >= c_int:
+                    break
+
     if n_indels > 0 and indel_anchors is not None:
         dels, inss = indel_anchors
-        pool = dels[: n_indels // 2] + inss[: n_indels - n_indels // 2]
-        for chrom, pos, r_seq, a_seq in pool:
+        del_target = n_indels // 2
+        ins_target = n_indels - del_target
+        del_added = 0
+        for chrom, pos, r_seq, a_seq in dels:
+            if del_added >= del_target:
+                break
             if (chrom, pos) in used_loci:
                 continue
             used_loci.add((chrom, pos))
             variant_rows.append((chrom, pos, r_seq, a_seq, "SOMATIC", 50, 25, 75))
+            del_added += 1
+        ins_added = 0
+        for chrom, pos, r_seq, a_seq in inss:
+            if ins_added >= ins_target:
+                break
+            if (chrom, pos) in used_loci:
+                continue
+            used_loci.add((chrom, pos))
+            variant_rows.append((chrom, pos, r_seq, a_seq, "SOMATIC", 50, 25, 75))
+            ins_added += 1
 
     variant_rows.sort(key=lambda r: (int(r[0]) if r[0].isdigit() else 99, r[1]))
     for idx, (chrom, pos, r_seq, a_seq, info_tag, ref_ad, alt_ad, dp) in enumerate(variant_rows, start=1):
@@ -454,7 +543,9 @@ def run_benchmark_b_end_to_end(
     ref_reader = GenomeReferenceReader(genome_build=genome_build, sigprofiler_volume=vol)
     tri_index = _build_trinucleotide_position_index(ref_reader)
     indel_anchors = _find_indel_anchors(ref_reader)
+    id_index = _build_id83_homopolymer_index(ref_reader)
     sbs_ref = load_cosmic_reference("SBS96", genome_build=genome_build, assay_type="WGS", config=cfg)
+    id_ref = load_cosmic_reference("ID83", genome_build="GRCh37", assay_type="WGS", config=cfg)
 
     e2e_specs = [
         SyntheticMixtureSpec("E2E_single_sbs1_N500", "single_signature", "SBS96", 500, {"SBS1": 1.0}),
@@ -463,30 +554,50 @@ def run_benchmark_b_end_to_end(
         SyntheticMixtureSpec("E2E_mmrd_N1000", "dna_repair", "SBS96", 1000, {"SBS6": 0.50, "SBS15": 0.35, "SBS1": 0.15}),
         SyntheticMixtureSpec("E2E_smoking_lowvaf_N500", "low_vaf_non_hotspot", "SBS96", 500, {"SBS4": 0.60, "SBS5": 0.25, "SBS1": 0.15}, include_low_vaf=True),
         SyntheticMixtureSpec("E2E_flat_N1500", "mixed_flat", "SBS96", 1500, {"SBS3": 0.40, "SBS5": 0.35, "SBS40a": 0.25}),
+        SyntheticMixtureSpec("E2E_id1_N150", "single_signature", "ID83", 150, {"ID1": 1.0}),
+        SyntheticMixtureSpec("E2E_id_slippage_N200", "two_signature", "ID83", 200, {"ID1": 0.55, "ID2": 0.45}),
+        SyntheticMixtureSpec("E2E_id_smoking_N250", "multi_signature", "ID83", 250, {"ID1": 0.40, "ID2": 0.25, "ID3": 0.35}),
     ]
 
     rng = np.random.default_rng(seed)
     records: List[SampleEvaluationRecord] = []
-    mat_dict: Dict[str, np.ndarray] = {}
-    true_lookup: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
+    mat_by_family: Dict[str, Dict[str, np.ndarray]] = {"SBS96": {}, "ID83": {}}
+    true_lookup: Dict[str, Tuple[np.ndarray, np.ndarray, CosmicReferenceMatrix]] = {}
 
     with tempfile.TemporaryDirectory(prefix="med03_e2e_bench_") as td:
         td_path = pathlib.Path(td)
         for spec in e2e_specs:
-            true_w = _weights_dict_to_vector(spec.true_weights, sbs_ref)
-            sampled_counts = rng.multinomial(spec.mutation_burden, sbs_ref.matrix @ true_w)
+            ref = sbs_ref if spec.mutation_family == "SBS96" else id_ref
+            true_w = _weights_dict_to_vector(spec.true_weights, ref)
+            if spec.mutation_family == "SBS96":
+                sbs_sampled = rng.multinomial(spec.mutation_burden, sbs_ref.matrix @ true_w)
+                id_sampled = None
+                n_anc_indels = 30 if "hrd" in spec.sample_id else 0
+            else:
+                # Sample across indexed homopolymer channels to preserve valid GRCh37 coordinates
+                probs = id_ref.matrix @ true_w
+                mask = np.array([1.0 if ctx in id_index else 0.0 for ctx in id_ref.contexts], dtype=np.float64)
+                masked_p = probs * mask
+                masked_p = masked_p / float(masked_p.sum())
+                id_sampled = rng.multinomial(spec.mutation_burden, masked_p)
+                sbs_sampled = None
+                n_anc_indels = 0
+
             vcf_path = td_path / f"{spec.sample_id}.vcf"
             generate_synthetic_vcf_from_spectrum(
                 sample_id=spec.sample_id,
-                sbs_counts=sampled_counts,
+                sbs_counts=sbs_sampled,
                 sbs_ref=sbs_ref,
                 ref_reader=ref_reader,
                 tri_index=tri_index,
                 out_vcf_path=vcf_path,
                 rng=rng,
                 include_low_vaf=spec.include_low_vaf,
-                indel_anchors=indel_anchors,
-                n_indels=30 if "hrd" in spec.sample_id else 0,
+                indel_anchors=indel_anchors if n_anc_indels > 0 else None,
+                n_indels=n_anc_indels,
+                id_counts=id_sampled,
+                id_ref=id_ref,
+                id_index=id_index,
             )
 
             job_out = td_path / f"out_{spec.sample_id}"
@@ -506,12 +617,17 @@ def run_benchmark_b_end_to_end(
                 output_dir=job_out,
             )
 
-            obs_vec = np.array([res.sbs96_counts[c] for c in sbs_ref.contexts], dtype=np.float64)
-            est_map = {e.signature_id: e.relative_exposure for e in res.sbs_exposures}
-            est_w = np.array([est_map.get(s, 0.0) for s in sbs_ref.signature_names], dtype=np.float64)
-            rec_vec = (sbs_ref.matrix @ est_w) * float(obs_vec.sum())
-            mat_dict[spec.sample_id] = obs_vec.astype(int)
-            true_lookup[spec.sample_id] = (true_w, obs_vec)
+            if spec.mutation_family == "SBS96":
+                obs_vec = np.array([res.sbs96_counts[c] for c in sbs_ref.contexts], dtype=np.float64)
+                est_map = {e.signature_id: e.relative_exposure for e in res.sbs_exposures}
+            else:
+                obs_vec = np.array([res.id83_counts[c] for c in id_ref.contexts], dtype=np.float64)
+                est_map = {e.signature_id: e.relative_exposure for e in res.id_exposures}
+
+            est_w = np.array([est_map.get(s, 0.0) for s in ref.signature_names], dtype=np.float64)
+            rec_vec = (ref.matrix @ est_w) * float(obs_vec.sum())
+            mat_by_family[spec.mutation_family][spec.sample_id] = obs_vec.astype(int)
+            true_lookup[spec.sample_id] = (true_w, obs_vec, ref)
 
             metrics = evaluate_exposure_recovery(
                 true_weights=true_w,
@@ -523,23 +639,31 @@ def run_benchmark_b_end_to_end(
                 SampleEvaluationRecord(
                     sample_id=spec.sample_id,
                     cohort_group=spec.cohort_group,
-                    mutation_family="SBS96",
+                    mutation_family=spec.mutation_family,
                     mutation_burden=int(obs_vec.sum()),
                     runtime_seconds=res.execution_time_seconds,
                     **metrics,
                 )
             )
 
-        if compare_with_spa and mat_dict:
-            mat_df = pd.DataFrame(mat_dict, index=list(sbs_ref.contexts))
-            spa_weights = _run_sigprofiler_assignment_batch(mat_df, sbs_ref, genome_build=genome_build)
-            for rec in records:
-                tw, obs_v = true_lookup[rec.sample_id]
-                sw = spa_weights[rec.sample_id]
-                rec.spa_exposure_cosine_similarity = compute_cosine_similarity(tw, sw) or 0.0
-                rec.spa_reconstruction_cosine_similarity = (
-                    compute_cosine_similarity(obs_v, (sbs_ref.matrix @ sw) * float(obs_v.sum())) or 0.0
+        if compare_with_spa:
+            for fam, ref in (("SBS96", sbs_ref), ("ID83", id_ref)):
+                fam_mats = mat_by_family[fam]
+                if not fam_mats:
+                    continue
+                mat_df = pd.DataFrame(fam_mats, index=list(ref.contexts))
+                spa_weights = _run_sigprofiler_assignment_batch(
+                    mat_df, ref, genome_build="GRCh37" if fam == "ID83" else genome_build
                 )
+                for rec in records:
+                    if rec.mutation_family != fam:
+                        continue
+                    tw, obs_v, r_ref = true_lookup[rec.sample_id]
+                    sw = spa_weights[rec.sample_id]
+                    rec.spa_exposure_cosine_similarity = compute_cosine_similarity(tw, sw) or 0.0
+                    rec.spa_reconstruction_cosine_similarity = (
+                        compute_cosine_similarity(obs_v, (r_ref.matrix @ sw) * float(obs_v.sum())) or 0.0
+                    )
 
     return _summarize_benchmark(records, benchmark_name="Benchmark B (End-to-End VCF Pipeline)")
 

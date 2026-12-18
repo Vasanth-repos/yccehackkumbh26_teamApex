@@ -30,6 +30,10 @@ _TSB_BYTE_TO_BASE = {
     18: "N",
     19: "N",
 }
+_TSB_TRANS = bytes.maketrans(
+    bytes(range(256)),
+    bytes(ord(_TSB_BYTE_TO_BASE.get(b, "N")) for b in range(256)),
+)
 
 _CANONICAL_CHROMS = {str(i) for i in range(1, 23)} | {"X", "Y", "MT"}
 
@@ -240,7 +244,7 @@ class GenomeReferenceReader:
             raw_bytes = fh.read(length)
         if len(raw_bytes) != length:
             return None
-        return "".join(_TSB_BYTE_TO_BASE.get(b, "N") for b in raw_bytes)
+        return raw_bytes.translate(_TSB_TRANS).decode("ascii")
 
 
 def classify_variant_type(ref: str, alt: str) -> str:

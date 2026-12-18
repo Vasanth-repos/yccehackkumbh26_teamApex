@@ -58,12 +58,14 @@ def _detect_collinear_pairs(
 
     seen_pairs: set[Tuple[int, int]] = set()
     for i in active_indices:
-        for j in relevant:
+        # Check global COSMIC collinearity across all catalogue signatures so that
+        # masked collinear partners (e.g. SBS4 vs SBS100, SBS5 vs SBS40c) are always flagged.
+        for j in range(len(sigs)):
             if i == j:
                 continue
             sim = float(cos_mat[i, j])
             anti_corr = False
-            if boot_matrix.shape[0] >= 5:
+            if j in relevant and boot_matrix.shape[0] >= 5:
                 xi = boot_matrix[:, i]
                 xj = boot_matrix[:, j]
                 if np.std(xi) > 1e-6 and np.std(xj) > 1e-6:
@@ -249,6 +251,20 @@ def quantify_bootstrap_uncertainty(
             family_status = "conditional"
         warnings.append(
             f"Unstable {reference.mutation_family} decomposition: major signature(s) {major_unstable} had bootstrap stability < {min_stab_supported:.2f}."
+        )
+
+    # Check wide 95% bootstrap CIs on major signatures (>= 0.15) to avoid false certainty
+    wide_ci_sigs = [
+        sigs[i]
+        for i in active_indices
+        if refined_fit.relative_exposures[i] >= 0.15
+        and float(ci_high[i] - ci_low[i]) >= 0.60
+    ]
+    if wide_ci_sigs:
+        if family_status == "supported":
+            family_status = "conditional"
+        warnings.append(
+            f"Wide bootstrap 95% CI (>=0.60) in {reference.mutation_family} for major signature(s) {wide_ci_sigs}; uncertainty remains high."
         )
 
     if collinear_pairs:

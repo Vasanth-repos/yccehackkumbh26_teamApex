@@ -184,3 +184,22 @@ def test_bed_filtering_and_assay_inference(tmp_path: pathlib.Path) -> None:
     assert summary.retained_records == 1
     assert summary.excluded_by_reason["outside_callable_bed"] == 1
 
+
+def test_tumor_purity_validation(tmp_path: pathlib.Path) -> None:
+    vcf = tmp_path / "purity.vcf"
+    vcf.write_text(
+        "##fileformat=VCFv4.2\n"
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+        "1\t150\t.\tC\tT\t.\tPASS\tSOMATIC\n",
+        encoding="utf-8",
+    )
+    for bad in (0.0, -0.2, 1.2, "invalid"):
+        with pytest.raises(MalformedInputError):
+            preprocess_variants(vcf, metadata={"genome_build": "GRCh37", "tumor_purity": bad})
+
+    variants, summary = preprocess_variants(
+        vcf, metadata={"genome_build": "GRCh37", "tumor_purity": 0.65}
+    )
+    assert variants[0].tumor_purity == pytest.approx(0.65)
+    assert "tumor_purity" not in summary.missing_optional_fields
+

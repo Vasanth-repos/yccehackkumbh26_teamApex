@@ -94,12 +94,23 @@ Reference genome installation is an **explicit setup step** (never triggered sil
 ### Run Module 1 via CLI
 
 ```powershell
+# VCF / gzipped VCF
 .\.venv\Scripts\python.exe scripts/run_module1.py `
   --input path/to/sample.vcf.gz `
   --genome-build GRCh37 `
   --sample-id TUMOR_01 `
-  --assay-type WGS
+  --assay-type WGS `
+  --output-dir outputs/module1/my_sample
+
+# MAF / gzipped MAF (optional purity/copy-number omitted cleanly)
+.\.venv\Scripts\python.exe scripts/run_module1.py `
+  --input path/to/sample.maf `
+  --genome-build GRCh37 `
+  --sample-id TUMOR_01 `
+  --assay-type WES
 ```
+
+Supported optional flags: `--bed-file`, `--tumor-purity` (`(0, 1]`), `--config`, `--output-dir`, `--bootstrap-resamples`, `--no-plots`.
 
 ### Run Module 1 from Python
 
@@ -147,7 +158,9 @@ print(result.feature_vector["SBS2"], result.feature_vector["ID6"])
 - **Low mutation burden**: Samples with `< 20` SBS or `< 10` ID mutations are marked `insufficient` (`20–49` SBS / `10–24` ID marked `conditional`) because sampling noise dominates signature separation.
 - **Collinear COSMIC v3.6 signatures**: Pairs such as `SBS4`/`SBS100` (`cos=0.94`), `SBS5`/`SBS40c` (`cos=0.91`), and `SBS3`/`SBS5`/`SBS40a` overlap heavily; high spectrum reconstruction cosine similarity does not guarantee unique exposure weights.
 - **GRCh38 ID83 gap**: COSMIC v3.6 in the repository only provides `COSMIC_v3.6_ID_GRCh37.txt`; GRCh38 runs preserve SBS96 fitting while marking ID83 as `insufficient` due to missing reference.
+- **Git LFS datasets**: Large cohort/knowledge-base files (`mc3.v0.2.8.PUBLIC.maf.gz`, STRING networks, DepMap/PRISM, TCGA ABSOLUTE segments) are stored as Git LFS pointers for Modules 2–4 and are not required to execute Module 1.
 - **Troubleshooting**:
-  - `ReferenceGenomeNotInstalledError`: Run `python scripts/setup_references.py --genome GRCh37`.
-  - `GenomeBuildError`: Pass explicit `metadata["genome_build"]` matching file headers.
-  - `SampleSelectionError`: Pass `metadata["sample_id"]` for multi-sample MAF/VCF inputs.
+  - `ReferenceGenomeNotInstalledError`: Run `.\.venv\Scripts\python.exe scripts/setup_references.py --genome GRCh37` (or verify with `--check-only`).
+  - `GenomeBuildError`: Pass explicit `--genome-build` / `metadata["genome_build"]` (`GRCh37` or `GRCh38`) matching file headers.
+  - `SampleSelectionError`: Pass `--sample-id` / `metadata["sample_id"]` for multi-sample MAF/VCF inputs.
+  - `MalformedInputError` on `tumor_purity`: Ensure `--tumor-purity` / `metadata["tumor_purity"]` is a finite float strictly in `(0, 1]` or omit it when unavailable.

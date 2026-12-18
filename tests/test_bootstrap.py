@@ -96,3 +96,36 @@ def test_artifact_flagging_and_safe_biological_interpretation(repo_root: pathlib
         assert i.cosmic_version == "3.6"
         assert "recommend" not in i.evidence_summary.lower()
         assert "prescribe" not in i.evidence_summary.lower()
+
+
+def test_global_collinearity_and_low_burden_flat_flagging(repo_root: pathlib.Path) -> None:
+    sbs_ref = load_cosmic_reference("SBS96", "GRCh37", "WGS", repo_root=repo_root)
+    rng = np.random.default_rng(777)
+
+    # Low-burden flat mixture (N=100) must not emit overconfident 'supported' status
+    tw_flat = np.zeros(len(sbs_ref.signature_names))
+    tw_flat[sbs_ref.signature_names.index("SBS3")] = 0.40
+    tw_flat[sbs_ref.signature_names.index("SBS5")] = 0.35
+    tw_flat[sbs_ref.signature_names.index("SBS40a")] = 0.25
+    flat_cnt = rng.multinomial(100, sbs_ref.matrix @ tw_flat)
+    boot_flat = quantify_bootstrap_uncertainty(
+        refine_multinomial_mle(fit_nnls(flat_cnt, sbs_ref), sbs_ref),
+        sbs_ref,
+        n_resamples_override=20,
+        seed_override=42,
+    )
+    assert boot_flat.family_status == "conditional"
+
+    # Global COSMIC collinearity check: SBS100 must flag SBS4 even if SBS4 has 0 bootstrap support
+    tw_art = np.zeros(len(sbs_ref.signature_names))
+    tw_art[sbs_ref.signature_names.index("SBS100")] = 1.0
+    art_cnt = rng.multinomial(500, sbs_ref.matrix @ tw_art)
+    boot_art = quantify_bootstrap_uncertainty(
+        refine_multinomial_mle(fit_nnls(art_cnt, sbs_ref), sbs_ref),
+        sbs_ref,
+        n_resamples_override=15,
+        seed_override=42,
+    )
+    sbs100 = next(e for e in boot_art.exposures if e.signature_id == "SBS100")
+    assert sbs100.relative_exposure > 0.5
+    assert "SBS4" in sbs100.collinear_with
