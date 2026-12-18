@@ -1,6 +1,6 @@
 # MED-03 Evaluation Report
 
-> **Scope**: Measured evaluation report for Module 1 (Somatic Mutational Signature Recovery), Module 2 (Network-Aware Pathway Aggregation), and Module 3 (Clonal Evolution & Subclonal CCF Tree Inference). Modules 4–6 are pending implementation.
+> **Scope**: Measured evaluation report for Module 1 (Somatic Mutational Signature Recovery), Module 2 (Network-Aware Pathway Aggregation), Module 3 (Clonal Evolution & Subclonal CCF Tree Inference), and Module 4 (Clonal Drug Resistance & Adaptive Rotational Therapy Modeling). Modules 5–6 are pending implementation.
 
 ---
 
@@ -182,7 +182,24 @@ Executed via `scripts/benchmark_module3.py` (`outputs/module3/benchmark_report.j
 
 ---
 
-## 9. Pending Modules (Out of Scope for Modules 1–3)
+## 9. Module 4 — Clonal Drug Resistance & Adaptive Rotational Therapy Evaluation
 
-- **Module 4** (Resistance evidence & experimental drug-response modeling): Pending.
-- **Modules 5–6** (Longitudinal forecasting, clinical validation & dashboard UI enhancement): Pending.
+### GDSC ML Cross-Validation (5-Fold `GroupKFold` by Cell Line `COSMIC_ID`)
+Trained across **`242,035` GDSC drug–cell-line assays** (`295` drugs, `969` cell lines, `archive (2).zip`):
+- **`LN_IC50` RMSE**: `1.4695` (`Drug-Mean Baseline`) $\to$ **`1.3203`** (`HistGradientBoostingRegressor`, $\Delta = -0.1492$)
+- **`LN_IC50` $R^2$**: `0.7170` $\to$ **`0.7715`** (`Pearson r = 0.8784`, `Spearman rho = 0.8298`)
+- **Sensitivity Classifier AUROC (`Z_SCORE <= -1.0`)**: `0.5284` (`Baseline`) $\to$ **`0.7582`** (**`+0.2298` AUROC lift**)
+
+### Controlled Clonal Resistance & Rotational Therapy Benchmark (`scripts/benchmark_module4.py`: `4 / 4 PASSED`)
+- `CASE_01_EGFR_T790M_SUBCLONAL_RESISTANCE`: `26` exact CIViC variant hits; `Afatinib` monotherapy relapses (`1.3582`), while rotational therapy lowers residual burden to **`0.0649`**.
+- `CASE_02_BRAF_NRAS_ROTATIONAL_BYPASS`: `60` CIViC matches; `Dabrafenib` monotherapy relapses (`1.0624`), while orthogonal rotation (`Trametinib <-> THR-103`) drops burden to **`0.0117`**.
+- `CASE_03_MISSING_PURITY_CONDITIONAL` & `CASE_04_EMPTY_ABSTENTION`: Proper `conditional` / `insufficient` abstention with `None` downstream features.
+
+### Chained Real TCGA Validation (`TCGA-05-4382-01A-01D-1931-08` LUAD)
+- Mapped **`342` CIViC curated findings** onto Module 3 clones (`C0_TRUNK CCF=1.00`, `C1_BRANCH CCF=0.66`) in `1.802 s`; predicted orthogonal `EGFR signaling <-> Genome integrity` rotation (`AZD3759 <-> Olaparib`, `0.064`, `+95.3%` over resisted `Erlotinib` `1.358`) with `4` interactive Plotly HTML charts under `outputs/module4/real_tcga_luad_rotation/plots/`.
+
+---
+
+## 10. Pending Modules (Out of Scope for Modules 1–4)
+
+- **Modules 5–6** (Longitudinal forecasting, prospective clinical validation & full dashboard UI enhancement): Pending.

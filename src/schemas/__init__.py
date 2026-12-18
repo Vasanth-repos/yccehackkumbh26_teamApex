@@ -26,6 +26,14 @@ from src.schemas.clone_results import (
     TreeEdge,
     VariantCCFRecord,
 )
+from src.schemas.resistance_results import (
+    CivicEvidenceMatch,
+    CloneResistanceProfile,
+    DrugSensitivityPrediction,
+    Module4Result,
+    RotationalTherapyPlan,
+    TherapyTrajectoryPoint,
+)
 
 __all__ = [
     "NormalizedVariant",
@@ -49,4 +57,10 @@ __all__ = [
     "CandidateEvolutionTree",
     "CloneTimingConcordance",
     "Module3Result",
+    "CivicEvidenceMatch",
+    "CloneResistanceProfile",
+    "DrugSensitivityPrediction",
+    "TherapyTrajectoryPoint",
+    "RotationalTherapyPlan",
+    "Module4Result",
 ]
