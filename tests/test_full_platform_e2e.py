@@ -97,10 +97,26 @@ def test_fastapi_workstation_endpoints():
     home = client.get("/")
     assert home.status_code == 200
     assert "MED-03 | Pan-Cancer Genomic Intelligence Workbench" in home.text
+    assert "window.__BENCHMARK_DATA__" in home.text
+    assert "drawNestedFishplot" in home.text
+
+    bench = client.get("/api/benchmark")
+    assert bench.status_code == 200
+    bjson = bench.json()
+    assert "heldout_test_ablation" in bjson.get("module3", {})
 
     pj = client.get("/assets/plotly.min.js")
     assert pj.status_code == 200
 
     runs = client.get("/api/runs")
     assert runs.status_code == 200
-    assert isinstance(runs.json(), list)
+    rlist = runs.json()
+    assert isinstance(rlist, list)
+    if rlist:
+        rid = rlist[0]["run_id"]
+        ml = client.get(f"/api/runs/{rid}/media-list")
+        assert ml.status_code == 200
+        if ml.json():
+            m0 = client.get(ml.json()[0]["url"])
+            assert m0.status_code == 200
+            assert len(m0.content) > 1000

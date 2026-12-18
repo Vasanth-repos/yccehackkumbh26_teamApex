@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import threading
@@ -18,7 +19,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.reporting.orchestrator import PlatformReferenceCache, load_platform_cache, run_full_pipeline
-from src.reporting.ui_renderer import render_dashboard_html
+from src.reporting.ui_renderer import load_benchmark_summary, render_dashboard_html
 
 app = FastAPI(title="MED-03 Pan-Cancer Genomic Intelligence Workstation", version="5.0.0")
 
@@ -82,7 +83,12 @@ def index() -> str:
     if runs:
         initial = json.loads(pathlib.Path(runs[0]["path"]).read_text(encoding="utf-8"))
         initial["_run_id"] = runs[0]["run_id"]
-    return render_dashboard_html(initial, runs)
+    return render_dashboard_html(initial, runs, benchmark_data=load_benchmark_summary(REPO_ROOT))
+
+
+@app.get("/api/benchmark")
+def get_benchmark() -> JSONResponse:
+    return JSONResponse(load_benchmark_summary(REPO_ROOT))
 
 
 @app.get("/api/health")
@@ -95,14 +101,70 @@ def list_runs() -> List[Dict[str, Any]]:
     return [{"run_id": r["run_id"], "sample_id": r["sample_id"], "label": r["label"]} for r in _discover_runs()]
 
 
+_SAFE_RUN_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+_PREFERRED_M1_PLOTS = (
+    ("sbs96_observed_vs_reconstructed.png", "SBS-96 Observed vs Reconstructed Spectrum"),
+    ("sbs96_exposures.png", "SBS-96 Matched COSMIC Weights"),
+    ("sbs96_confidence_intervals.png", "SBS-96 95% Bootstrap Confidence Intervals"),
+    ("sbs96_bootstrap_stability.png", "SBS-96 Bootstrap Resample Stability"),
+    ("id83_observed_vs_reconstructed.png", "ID-83 Observed vs Reconstructed Indel Spectrum"),
+    ("id83_exposures.png", "ID-83 Matched COSMIC Weights"),
+)
+
+
+def _resolve_run_dir(run_id: str) -> pathlib.Path:
+    if not _SAFE_RUN_RE.match(run_id):
+        raise HTTPException(status_code=400, detail="Invalid run identifier.")
+    run_dir = (_RUNS_ROOT / run_id).resolve()
+    root_res = _RUNS_ROOT.resolve()
+    if run_dir.parent != root_res or not run_dir.exists():
+        raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+    return run_dir
+
+
 @app.get("/api/runs/{run_id}")
 def get_run(run_id: str) -> JSONResponse:
-    rpt_file = _RUNS_ROOT / run_id / "full_pipeline_report.json"
+    run_dir = _resolve_run_dir(run_id)
+    rpt_file = run_dir / "full_pipeline_report.json"
     if not rpt_file.exists():
-        raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        raise HTTPException(status_code=404, detail=f"Run '{run_id}' report not found.")
     data = json.loads(rpt_file.read_text(encoding="utf-8"))
     data["_run_id"] = run_id
     return JSONResponse(data)
+
+
+@app.get("/api/runs/{run_id}/media-list")
+def list_run_media(run_id: str) -> List[Dict[str, str]]:
+    run_dir = _resolve_run_dir(run_id)
+    plots_dir = run_dir / "module1_signatures" / "plots"
+    if not plots_dir.exists():
+        return []
+    out: List[Dict[str, str]] = []
+    for fname, title in _PREFERRED_M1_PLOTS:
+        p = plots_dir / fname
+        if p.exists() and p.is_file() and p.stat().st_size > 0:
+            out.append({
+                "name": fname,
+                "title": title,
+                "url": f"/api/runs/{run_id}/media/module1_signatures/plots/{fname}",
+            })
+    return out
+
+
+@app.get("/api/runs/{run_id}/media/{rel_path:path}")
+def get_run_media(run_id: str, rel_path: str) -> FileResponse:
+    run_dir = _resolve_run_dir(run_id)
+    target = (run_dir / rel_path).resolve()
+    try:
+        target.relative_to(run_dir)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail="Invalid media path.") from exc
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="Media artifact not found.")
+    suffix = target.suffix.lower()
+    media_type = "image/png" if suffix == ".png" else "image/svg+xml" if suffix == ".svg" else "application/octet-stream"
+    return FileResponse(target, media_type=media_type)
 
 
 @app.post("/api/analyze")
