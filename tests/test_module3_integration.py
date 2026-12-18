@@ -82,3 +82,27 @@ def test_frozen_bundle_precomputed_upstream_contract_reproduces_probabilities(tm
     assert abs(sum(e.probability for e in res.calibrated_probabilities) - 1.0) < 1e-4
     assert res.ood_diagnostics.pathway_gene_coverage == 0.92
 
+
+def test_frozen_xgboost_reload_tolerance_and_duckdb_labels_query():
+    import duckdb
+    from xgboost import XGBClassifier
+
+    frozen_dir = _REPO_ROOT / "artifacts" / "module3" / "frozen"
+    b1 = load_frozen_bundle(frozen_dir)
+    m2 = XGBClassifier()
+    m2.load_model(frozen_dir / "xgboost_subtype_model.json")
+
+    x_med = b1.ood_ref.train_medians[None, :]
+    p1 = b1.model.predict_proba(x_med)
+    p2 = m2.predict_proba(x_med)
+    assert np.allclose(p1, p2, atol=1e-6)
+
+    labels_tsv = _REPO_ROOT / "artifacts" / "module3" / "features" / "labels.tsv"
+    if labels_tsv.exists():
+        con = duckdb.connect()
+        cnt = con.execute(
+            "SELECT COUNT(DISTINCT patient_id) FROM read_csv_auto(?, delim='\t', header=True)",
+            [str(labels_tsv)],
+        ).fetchone()[0]
+        assert cnt == 3222
+

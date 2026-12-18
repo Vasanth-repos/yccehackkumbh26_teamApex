@@ -6,13 +6,15 @@
 
 ## 1. TCGA Cohort, Clinical & Quality Metadata Resources
 
-| File | Role | Schema / Columns Used | Status / Notes |
-|---|---|---|---|
-| `mc3.v0.2.8.PUBLIC.maf.gz` | Pan-Cancer MC3 somatic mutations (`GRCh37`, WES) | `Tumor_Sample_Barcode`, `Hugo_Symbol`, `Chromosome`, `Start_Position`, `End_Position`, `Reference_Allele`, `Tumor_Seq_Allele2`, `Variant_Classification`, `Variant_Type`, `NCBI_Build`, `FILTER`, `t_depth`, `t_alt_count` | Present locally (gzip-compressed MAF) |
-| `TCGA-CDR-SupplementalTableS1.xlsx` | Curated Pan-Cancer Clinical Data Resource (`TCGA-CDR` sheet) | `bcr_patient_barcode`, `type`, `histological_type`, `Redaction` | Present locally; source of the frozen 10-class `histological_type` target |
-| `merged_sample_quality_annotations.tsv` | Pan-Cancer aliquot QC annotations | `aliquot_barcode`, `patient_barcode`, `Do_not_use` | Present locally; excludes flagged aliquots (`Do_not_use == True`) |
-| `coadread_tcga_pan_can_atlas_2018.tar` | Git LFS pointer (`133 bytes`) | — | Not pulled (`TCGA MC3` + `TCGA-CDR` already provide complete curated cohort labels & WES calls) |
-| `luad_tcga_pan_can_atlas_2018.tar` | Git LFS pointer (`133 bytes`) | — | Not pulled (already covered within `mc3.v0.2.8.PUBLIC.maf.gz`) |
+| File | Size (bytes) | SHA-256 | Release / Source / License | Schema / Columns Used | Status / Notes |
+|---|---:|---|---|---|---|
+| `mc3.v0.2.8.PUBLIC.maf.gz` | `753,339,089` | `cb0caa0e3a80a24cc4ccaaacc95c690a4032cc87c8ac78519a5b33f3aa3f6b81` | TCGA PanCanAtlas MC3 v0.2.8 Public Release (Ellrott et al., *Cell Systems* 2018; NIH/NCI GDC Open Access) | `Tumor_Sample_Barcode`, `Hugo_Symbol`, `Chromosome`, `Start_Position`, `End_Position`, `Reference_Allele`, `Tumor_Seq_Allele2`, `Variant_Classification`, `Variant_Type`, `NCBI_Build`, `FILTER`, `t_depth`, `t_alt_count` | Present locally (gzip-compressed MAF) |
+| `TCGA-CDR-SupplementalTableS1.xlsx` | `2,945,129` | `ea594c0fbb6731477c7ac511fab449ca9c38b0d42d269591ed9f5c4090e75a5a` | TCGA Pan-Cancer Clinical Data Resource v1.0 (Liu et al., *Cell* 2018; Open Supplemental Data) | `bcr_patient_barcode`, `type`, `histological_type`, `Redaction` | Present locally; source of the frozen 10-class `histological_type` target |
+| `merged_sample_quality_annotations.tsv` | `8,542,983` | `eec72b93f3f851628cc3695fa4d270540d0088f87ea2955c1accd` | TCGA PanCanAtlas Sample QC Whitelist Annotations (NCI GDC Open Access) | `aliquot_barcode`, `patient_barcode`, `Do_not_use` | Present locally; excludes flagged aliquots (`Do_not_use == True`) |
+| `coadread_tcga_pan_can_atlas_2018.tar` | `133` (pointer) | — | cBioPortal TCGA PanCanAtlas 2018 (Git LFS pointer) | — | Not pulled (`TCGA MC3` + `TCGA-CDR` already provide complete curated cohort labels & WES calls) |
+| `luad_tcga_pan_can_atlas_2018.tar` | `133` (pointer) | — | cBioPortal TCGA PanCanAtlas 2018 (Git LFS pointer) | — | Not pulled (already covered within `mc3.v0.2.8.PUBLIC.maf.gz`) |
+
+- **Upstream Git Integration Dependency**: Branched directly from `feat/module-2-pathway-aggregation` (`3dc5a70`), which includes verified Module 1 (`feat/module-1-signature-recovery`) and Module 2 implementations without modifying or merging teammate branches prematurely.
 
 ---
 

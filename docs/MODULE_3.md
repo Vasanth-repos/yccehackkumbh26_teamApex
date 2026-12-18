@@ -52,15 +52,15 @@ For each eligible MC3 patient (`scripts/build_module3_features.py`, `runtime=100
 
 ## 4. Held-Out Test Evaluation (`N_test = 461`)
 
-| Model Variant | Macro OVR AUROC | Macro F1 | Balanced Acc | LogLoss | ECE | Coverage |
-|---|---:|---:|---:|---:|---:|---:|
-| `MODEL_A_Top10_LogReg` | `0.6454` | `0.1542` | `0.2169` | `2.1415` | `0.0327` | `100.00%` |
-| `MODEL_B_Top10_XGBoost` | `0.6953` | `0.1474` | `0.1831` | `1.8822` | `0.0291` | `100.00%` |
-| `MODEL_C_M1_Signatures_Only` | `0.8756` | `0.4257` | `0.4419` | `1.4204` | `0.0566` | `100.00%` |
-| `MODEL_D_M2_Pathways_Only` | `0.9288` | `0.6456` | `0.6254` | `1.0317` | `0.0664` | `100.00%` |
-| `MODEL_E_Combined_Uncalibrated` | `0.9465` | `0.6617` | `0.6458` | `0.9205` | `0.0556` | `100.00%` |
-| **`MODEL_E_Combined_Calibrated`** | **`0.9464`** | **`0.6617`** | **`0.6458`** | **`0.9206`** | **`0.0515`** | **`100.00%`** |
-| `MODEL_E_Selective_Supported` | `0.9560` | `0.6799` | `0.6699` | `0.8490` | `0.0365` | `88.94%` |
+| Model Variant | Macro OVR AUROC | Macro F1 | Balanced Acc | LogLoss | Brier | ECE | Coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `MODEL_A_Top10_LogReg` | `0.6454` | `0.1542` | `0.2169` | `2.1415` | `0.8525` | `0.0327` | `100.00%` |
+| `MODEL_B_Top10_XGBoost` | `0.6953` | `0.1474` | `0.1831` | `1.8822` | `0.7889` | `0.0291` | `100.00%` |
+| `MODEL_C_M1_Signatures_Only` | `0.8756` | `0.4257` | `0.4419` | `1.4204` | `0.6617` | `0.0566` | `100.00%` |
+| `MODEL_D_M2_Pathways_Only` | `0.9288` | `0.6456` | `0.6254` | `1.0317` | `0.4880` | `0.0664` | `100.00%` |
+| `MODEL_E_Combined_Uncalibrated` | `0.9465` | `0.6617` | `0.6458` | `0.9205` | `0.4424` | `0.0556` | `100.00%` |
+| **`MODEL_E_Combined_Calibrated`** | **`0.9464`** | **`0.6617`** | **`0.6458`** | **`0.9206`** | **`0.4423`** | **`0.0515`** | **`100.00%`** |
+| `MODEL_E_Selective_Supported` | `0.9560` | `0.6799` | `0.6699` | `0.8490` | `0.4153` | `0.0365` | `88.94%` |
 
 - **Predictive Lift (300 patient-grouped bootstrap resamples)**:
   - vs. `MODEL_A_Top10_LogReg`: **`+0.3011` AUROC** (`95% CI [0.2725, 0.3315]`).
