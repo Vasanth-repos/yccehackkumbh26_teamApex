@@ -118,6 +118,11 @@ for _art_id in sorted(COSMIC_V36_ARTIFACT_SIGNATURES):
     )
 
 
+def get_cosmic_etiology(signature_id: str) -> Optional[CosmicEtiologyEntry]:
+    """Return curated COSMIC v3.6 etiology metadata for a signature, if available."""
+    return COSMIC_V36_ETIOLOGIES.get(signature_id)
+
+
 def interpret_signatures(
     sbs_exposures: List[SignatureExposure],
     id_exposures: List[SignatureExposure],
@@ -282,6 +287,13 @@ def interpret_signatures(
         conf = "supported" if all(e.interpretation_status == "supported" for _, e in items) else "conditional"
         if any(e.collinear_with for _, e in items) and conf == "supported":
             conf = "conditional_collinear"
+        sig_details = []
+        for _, e in items:
+            entry = COSMIC_V36_ETIOLOGIES.get(e.signature_id)
+            if entry:
+                sig_details.append(f"{e.signature_id}={e.relative_exposure:.1%} [{entry.process_name}: {entry.summary}]")
+            else:
+                sig_details.append(f"{e.signature_id}={e.relative_exposure:.1%}")
         interpretations.append(
             BiologicalInterpretation(
                 process_name=proc_label,
@@ -290,8 +302,7 @@ def interpret_signatures(
                 combined_relative_exposure=round(combined, 4),
                 confidence_level=conf,
                 evidence_summary=(
-                    f"Recovered {', '.join(sig_ids)} ({', '.join(f'{e.signature_id}={e.relative_exposure:.1%}' for _, e in items)}) "
-                    f"with {source_label} etiology."
+                    f"Recovered {', '.join(sig_ids)} ({source_label}): " + "; ".join(sig_details)
                 ),
                 limitations=lim_text,
                 cosmic_version=cosmic_version,
