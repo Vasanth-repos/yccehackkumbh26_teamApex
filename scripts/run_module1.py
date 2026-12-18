@@ -26,6 +26,7 @@ def main() -> int:
     parser.add_argument("--output-dir", default=None, help="Optional output directory.")
     parser.add_argument("--bootstrap-resamples", type=int, default=None, help="Override bootstrap resamples.")
     parser.add_argument("--no-plots", action="store_true", help="Disable plot file generation.")
+    parser.add_argument("--json-only", action="store_true", help="Print only JSON summary to stdout.")
     args = parser.parse_args()
 
     metadata = {
@@ -71,19 +72,85 @@ def main() -> int:
         "id83_mutation_count": res.id83_mutation_count,
         "sbs_result_status": res.sbs_result_status,
         "id_result_status": res.id_result_status,
+        "sbs_reconstruction_cosine": res.sbs_reconstruction.cosine_similarity,
+        "id_reconstruction_cosine": res.id_reconstruction.cosine_similarity,
         "top_sbs_exposures": [
-            {"signature": e.signature_id, "exposure": e.relative_exposure, "status": e.interpretation_status}
+            {
+                "signature": e.signature_id,
+                "exposure": e.relative_exposure,
+                "ci_95": [e.ci_lower, e.ci_upper],
+                "stability": e.bootstrap_stability,
+                "status": e.interpretation_status,
+                "collinear_with": e.collinear_with,
+            }
             for e in sorted(res.sbs_exposures, key=lambda x: -x.relative_exposure)
             if e.relative_exposure >= 0.02
         ],
         "top_id_exposures": [
-            {"signature": e.signature_id, "exposure": e.relative_exposure, "status": e.interpretation_status}
+            {
+                "signature": e.signature_id,
+                "exposure": e.relative_exposure,
+                "ci_95": [e.ci_lower, e.ci_upper],
+                "stability": e.bootstrap_stability,
+                "status": e.interpretation_status,
+                "collinear_with": e.collinear_with,
+            }
             for e in sorted(res.id_exposures, key=lambda x: -x.relative_exposure)
             if e.relative_exposure >= 0.02
         ],
-        "module1_result_json": res.output_files.get("module1_result_json"),
+        "biological_interpretations": [
+            {
+                "process_name": b.process_name,
+                "supporting_signatures": b.supporting_signatures,
+                "combined_relative_exposure": b.combined_relative_exposure,
+                "confidence_level": b.confidence_level,
+                "evidence_summary": b.evidence_summary,
+            }
+            for b in res.biological_interpretations
+        ],
+        "quality_warnings": res.quality_warnings,
+        "output_files": {
+            "module1_result_json": res.output_files.get("module1_result_json"),
+            "normalized_variants_tsv": res.output_files.get("normalized_variants_tsv"),
+            "preprocessing_report_json": res.output_files.get("preprocessing_report_json"),
+            "sbs96_matrix_tsv": res.output_files.get("sbs96_matrix_tsv"),
+            "id83_matrix_tsv": res.output_files.get("id83_matrix_tsv"),
+            "job_dir": res.output_files.get("job_dir"),
+        },
         "execution_time_seconds": res.execution_time_seconds,
     }
+
+    if not args.json_only:
+        print("\n================ MED-03 MODULE 1 FINAL RESULT ================")
+        print(f"Sample: {res.sample_id} | Build: {res.genome_build} | Assay: {res.assay_type} | Runtime: {res.execution_time_seconds:.2f}s")
+        sbs_cos = f"{res.sbs_reconstruction.cosine_similarity:.4f}" if res.sbs_reconstruction.cosine_similarity is not None else "N/A"
+        id_cos = f"{res.id_reconstruction.cosine_similarity:.4f}" if res.id_reconstruction.cosine_similarity is not None else "N/A"
+        print(f"SBS96: {res.sbs96_mutation_count} mutations | Status: {res.sbs_result_status} | Recon Cosine: {sbs_cos}")
+        for item in summary["top_sbs_exposures"]:
+            col = f" | collinear={item['collinear_with']}" if item["collinear_with"] else ""
+            print(f"  - {item['signature']:<7s} {item['exposure']*100:6.2f}%  (95% CI {item['ci_95'][0]:.3f}-{item['ci_95'][1]:.3f}, stab={item['stability']}, {item['status']}{col})")
+        print(f"ID83:  {res.id83_mutation_count} mutations | Status: {res.id_result_status} | Recon Cosine: {id_cos}")
+        for item in summary["top_id_exposures"]:
+            col = f" | collinear={item['collinear_with']}" if item["collinear_with"] else ""
+            print(f"  - {item['signature']:<7s} {item['exposure']*100:6.2f}%  (95% CI {item['ci_95'][0]:.3f}-{item['ci_95'][1]:.3f}, stab={item['stability']}, {item['status']}{col})")
+        print("Inferred Biological Processes (COSMIC v3.6):")
+        if summary["biological_interpretations"]:
+            for b in summary["biological_interpretations"]:
+                print(f"  * {b['process_name']} ({', '.join(b['supporting_signatures'])}; conf={b['confidence_level']})")
+                print(f"    {b['evidence_summary']}")
+        else:
+            print("  * None inferred above threshold.")
+        if res.quality_warnings:
+            print("Quality Warnings:")
+            for w in res.quality_warnings:
+                print(f"  ! {w}")
+        print("Output Files:")
+        print(f"  JSON Result: {res.output_files.get('module1_result_json')}")
+        print(f"  Variants TSV: {res.output_files.get('normalized_variants_tsv')}")
+        print(f"  Job Directory: {res.output_files.get('job_dir')}")
+        print("==============================================================")
+        print("\nJSON Summary:")
+
     print(json.dumps(summary, indent=2))
     return 0
 
