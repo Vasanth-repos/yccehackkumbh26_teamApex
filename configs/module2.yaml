@@ -1,0 +1,59 @@
+schema_version: "1.0.0"
+
+datasets:
+  mc3_maf_gz: "mc3.v0.2.8.PUBLIC.maf.gz"
+  mc3_index_sqlite: "data/references/mc3/mc3_index.sqlite"
+  tcga_cdr_xlsx: "TCGA-CDR-SupplementalTableS1.xlsx"
+  tcga_quality_tsv: "merged_sample_quality_annotations.tsv"
+  hotspots_v2_csv: "hotspots_v2(SNV-hotspots).csv"
+  hotspots_per_allele_csv: "hotspots(Per Allele).csv"
+  hotspots_residues_csv: "hotspots_v3(Hotspot_Residues).csv"
+  string_info_gz: "baseline_requirements/9606.protein.info.v12.5.txt.gz"
+  string_aliases_gz: "baseline_requirements/9606.protein.aliases.v12.5.txt.gz"
+  string_links_gz: "baseline_requirements/9606.protein.links.v12.5.txt.gz"
+  string_physical_links_gz: "baseline_requirements/9606.protein.physical.links.detailed.v12.5.txt.gz"
+  reactome_pathways_txt: "ReactomePathways.txt"
+  reactome_relations_txt: "ReactomePathwaysRelation.txt"
+  reactome_gmt_zip: "ReactomePathways.gmt.zip"
+  reactome_complex_to_pathway_txt: "Complex_2_Pathway_human.txt"
+  reactome_ewas_to_pathway_txt: "Ewas2Pathway_human.txt"
+
+annotation:
+  # Distinguish recurrent vs rare somatic variants without assuming non-hotspot = benign
+  mc3_recurrent_min_samples: 3
+  high_impact_classifications:
+    - "Frame_Shift_Del"
+    - "Frame_Shift_Ins"
+    - "Nonsense_Mutation"
+    - "Splice_Site"
+    - "Translation_Start_Site"
+    - "Nonstop_Mutation"
+  moderate_impact_classifications:
+    - "Missense_Mutation"
+    - "In_Frame_Del"
+    - "In_Frame_Ins"
+    - "Splice_Region"
+  low_impact_classifications:
+    - "Silent"
+    - "3'UTR"
+    - "5'UTR"
+    - "Intron"
+    - "IGR"
+    - "RNA"
+
+string_network:
+  functional_score_threshold: 700
+  physical_score_threshold: 400
+  propagation_restart_alpha: 0.50
+  propagation_iterations: 20
+  max_neighbor_genes: 30
+
+reactome:
+  species_prefix: "R-HSA-"
+  min_pathway_size: 5
+  max_pathway_size: 500
+  fdr_threshold: 0.05
+  top_n_pathways: 25
+
+output:
+  base_dir: "outputs/module2"

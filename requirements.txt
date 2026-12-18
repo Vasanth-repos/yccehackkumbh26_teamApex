@@ -20,3 +20,7 @@ kaleido==1.5.2
 # Configuration & Testing
 PyYAML==6.0.5
 pytest==9.2.0
+
+# Module 2: Graph Analysis & Cohort Metadata
+networkx==3.7
+openpyxl==3.1.5
