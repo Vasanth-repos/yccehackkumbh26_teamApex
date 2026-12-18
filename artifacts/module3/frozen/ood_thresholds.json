@@ -1,0 +1,10 @@
+{
+  "max_distance_z_ood": 5.0744,
+  "max_entropy_ood": 1.8472,
+  "min_confidence_conditional": 0.35,
+  "min_confidence_supported": 0.5,
+  "min_sbs_supported": 30,
+  "min_sbs_insufficient": 15,
+  "min_gene_coverage": 0.4,
+  "max_missing_fraction": 0.35
+}

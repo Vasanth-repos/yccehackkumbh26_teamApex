@@ -18,6 +18,12 @@ from src.schemas.pathway_results import (
     RankedPathway,
     VariantImpactRecord,
 )
+from src.schemas.prediction_results import (
+    ClassProbabilityEntry,
+    FeatureContribution,
+    Module3PredictionResult,
+    OODGateSummary,
+)
 
 __all__ = [
     "NormalizedVariant",
@@ -35,4 +41,8 @@ __all__ = [
     "NetworkInteractionRecord",
     "Module1ConcordanceRecord",
     "Module2Result",
+    "ClassProbabilityEntry",
+    "FeatureContribution",
+    "OODGateSummary",
+    "Module3PredictionResult",
 ]

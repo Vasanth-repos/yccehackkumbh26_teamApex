@@ -1,0 +1,15 @@
+{
+  "n_samples": 3222,
+  "n_signature_features": 126,
+  "n_pathway_features": 5748,
+  "total_model_features": 5874,
+  "n_baseline_features": 10,
+  "feature_schema_sha256": "5539786771b9b6adc5b196dc1280f11e827b00e133df1828e194af5b36a76035",
+  "sbs_supported_or_conditional": 2907,
+  "id_supported_or_conditional": 840,
+  "mean_gene_mapping_coverage": 0.8847,
+  "m1_nan_fraction": 0.2251,
+  "m2_net_nan_fraction": 0.0997,
+  "spmg_excluded_structural_indels_gt200bp": 56,
+  "extraction_runtime_seconds": 1003.06
+}

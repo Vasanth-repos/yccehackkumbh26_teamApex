@@ -155,8 +155,33 @@ An independent development-only diagnostic (`seed=777`, distinct from held-out B
 
 ---
 
-## 8. Pending Modules (Out of Scope for Modules 1–2)
+## 8. Module 3 — Frozen Supervised Cancer Subtype Prediction (`feat/module-3-predictive-model`)
 
-- **Module 3** (Clonal evolution / CCF / downstream integrative ML benchmark): Pending.
-- **Module 4** (Resistance evidence & experimental drug-response modeling): Pending.
-- **Modules 5–6** (Longitudinal forecasting, clinical validation & dashboard): Pending.
+- **Prediction Target**: 10-class curated **TCGA Histological Subtype Classification** (`TCGA-CDR-SupplementalTableS1.xlsx::histological_type`) across **`3,222`** unique MC3 patients (`>=30` mutations, `Do_not_use == False`, ambiguous/redacted/low-N excluded).
+- **Patient-Grouped Zero-Leakage Splits**: `StratifiedGroupKFold(n_splits=7, seed=42)` -> **`train=2,301`**, **`dev=460`**, **`test=461`** (`0` shared `patient_id`s across splits).
+- **Upstream Feature Matrix (`artifacts/module3/features/features.parquet`)**: **`(3222, 5895)`** real computed values (`126` Module 1 COSMIC v3.6 SBS96+ID83 exposures + `5,748` Module 2 STRING v12.5 RWR & Reactome direct pathway scores; `88.47%` mean gene mapping coverage; `1003.06 s` runtime), narrowed strictly on `train` via ANOVA F-selection to **`726`** frozen features (`126` signatures + `600` pathways).
+- **Held-Out Test Ablation Benchmark (`N_test = 461`, single untouched evaluation)**:
+
+| Model | Macro OVR AUROC | Macro F1 | Balanced Acc | LogLoss | ECE | Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| `MODEL_A_Top10_LogReg` | `0.6454` | `0.1542` | `0.2169` | `2.1415` | `0.0327` | `100.00%` |
+| `MODEL_B_Top10_XGBoost` | `0.6953` | `0.1474` | `0.1831` | `1.8822` | `0.0291` | `100.00%` |
+| `MODEL_C_M1_Signatures_Only` | `0.8756` | `0.4257` | `0.4419` | `1.4204` | `0.0566` | `100.00%` |
+| `MODEL_D_M2_Pathways_Only` | `0.9288` | `0.6456` | `0.6254` | `1.0317` | `0.0664` | `100.00%` |
+| `MODEL_E_Combined_Uncalibrated` | `0.9465` | `0.6617` | `0.6458` | `0.9205` | `0.0556` | `100.00%` |
+| **`MODEL_E_Combined_Calibrated`** (`T=0.977175`) | **`0.9464`** | **`0.6617`** | **`0.6458`** | **`0.9206`** | **`0.0515`** | **`100.00%`** |
+| `MODEL_E_Selective_Supported` | `0.9560` | `0.6799` | `0.6699` | `0.8490` | `0.0365` | `88.94%` |
+
+- **Measured Predictive Lift (300 grouped bootstraps)**:
+  - vs. `MODEL_A_Top10_LogReg`: **`+0.3011` AUROC** (`95% CI [0.2725, 0.3315]`).
+  - vs. `MODEL_B_Top10_XGBoost`: **`+0.2512` AUROC** (`95% CI [0.2242, 0.2769]`).
+- **Per-Class Calibrated Test AUROC**: Ranges from `0.9173` (`Serous endometrial adenocarcinoma`) to `0.9675` (`Infiltrating Lobular Carcinoma`), with `Lung Adenocarcinoma=0.9265`, `Lung Squamous Cell Carcinoma=0.9321`, `Infiltrating Ductal Carcinoma=0.9264`, `Kidney Clear Cell=0.9621`, `Astrocytoma=0.9673`, `Oligodendroglioma=0.9661`.
+- **OOD Gate Behavior on Held-Out Test (`461`)**: `supported_prediction=319`, `conditional_prediction=91`, `insufficient_features=45`, `out_of_distribution=6`.
+- **Unseen Non-Hotspot Live MAF Check**: Held-out test patient `TCGA-05-4405-01A-21D-1855-08` (zero Top-10 oncogene mutations) completed full `Module 1 -> Module 2 -> Module 3` CLI inference in `35.00 s` (`726/726` selected features populated; NSCLC top-2 `0.4912` / `0.4824` -> flagged `conditional_prediction`).
+- **Frozen Model Artifacts & Plots**: `artifacts/module3/frozen/` (`xgboost_subtype_model.json` SHA-256 `a3a89afb0b199cb32bc3ec0884794c9b43dbea657ff8d5ccab3f4d8ee4eabbcf`) and `10` evaluation plots under `outputs/module3/evaluation_plots/`.
+
+---
+
+## 9. Pending Modules (Out of Scope for Modules 1–3)
+
+- **Modules 4–6** (Clonal evolution / therapy response / clinical evidence harmonization & dashboard): Pending.
