@@ -237,72 +237,76 @@ def run_module4(
         )
         return res_empty
 
-    # If Module 3 had insufficient purity (clones == []), build a conditional single-pool fallback ONLY for CIViC gene matching
-    # while explicitly flagging module_status="conditional" and abstaining from clonal branch superiority!
+    # Gate patient-specific clone inference strictly on real reconstructed clones from Module 4!
     tree_insufficient = not clones
-    sim_clones = clones
     if tree_insufficient:
-        warnings.append("Module 3 lacked resolved clonal clusters (e.g. missing purity); rotational branch trajectory is conditional.")
+        warnings.append(
+            "Module 4 reconstructed zero clonal populations; patient-specific resistance trajectory simulation is gated (no bulk simulation fabricated)."
+        )
         missing_info.append("resolved_clonal_tree")
-        sim_genes = sorted({v.gene_symbol for v in variant_ccfs if v.gene_symbol})
-        sim_clones = [
-            SubclonalCluster(
-                clone_id="C0_UNCLUSTERED_BULK",
-                clone_label="Unclustered Bulk Pool (Missing Purity/Depth)",
-                is_trunk=True,
-                mean_ccf=1.0,
-                ccf_ci_lower=0.0,
-                ccf_ci_upper=1.0,
-                mixture_weight=1.0,
-                mutation_count=len(variant_ccfs),
-                mean_read_depth=None,
-                is_low_vaf_or_neutral_tail=False,
-                timing_summary="Unresolved due to missing Module 3 clone tree",
-                genes=sim_genes,
-            )
-        ]
-        for v in variant_ccfs:
-            v.assigned_clone_id = "C0_UNCLUSTERED_BULK"
-
-    # 1. CIViC Curated Matching onto Clonal Tree (with disease-context awareness)
-    civic_matches, clone_profiles = map_civic_evidence_to_clonal_tree(
-        civic_index=civic_idx,
-        variant_ccfs=variant_ccfs,
-        clones=sim_clones,
-        cancer_type=eff_cancer,
-    )
-
-    # 2. GDSC ML Sensitivity Predictions + M2 Pathway / M3 Tree Scoring
-    gdsc_preds_df = predict_patient_gdsc_responses(gdsc_bundle, eff_cancer, eff_msi)
-    drug_preds = score_drugs_against_tree_and_pathways(
-        gdsc_preds_df=gdsc_preds_df,
-        clones=sim_clones,
-        civic_matches=civic_matches,
-        module2_dict=m2_dict,
-    )
-
-    # 3. Rotational Therapy vs Monotherapy Simulation
-    mono_plan, rot_plans = predict_rotational_therapies(
-        drug_preds=drug_preds,
-        clones=sim_clones,
-        civic_matches=civic_matches,
-        sim_cfg=cfg.get("rotation_simulator", {}),
-    )
-
-    has_exact_civic = any(m.match_fidelity == "exact_variant_match" for m in civic_matches)
-    if not civic_matches:
-        warnings.append("No grounded evidence available: zero CIViC accepted sensitivity/resistance assertions matched sample variants.")
+        civic_matches, clone_profiles = map_civic_evidence_to_clonal_tree(
+            civic_index=civic_idx,
+            variant_ccfs=variant_ccfs,
+            clones=[],
+            cancer_type=eff_cancer,
+            require_exact_variant_match=True,
+            require_disease_match=True,
+        )
+        gdsc_preds_df = predict_patient_gdsc_responses(gdsc_bundle, eff_cancer, eff_msi)
+        drug_preds = score_drugs_against_tree_and_pathways(
+            gdsc_preds_df=gdsc_preds_df,
+            clones=[],
+            civic_matches=civic_matches,
+            module2_dict=m2_dict,
+        )
+        mono_plan = None
+        rot_plans = []
     else:
-        if not has_exact_civic:
-            warnings.append("CIViC matches are gene-level only (no exact variant coordinate match); resistance interpretation is exploratory.")
-        if eff_cancer not in {"", "OTHER", "UNKNOWN"} and not any(m.disease_context_match for m in civic_matches):
-            warnings.append(f"Disease-context mismatch: CIViC assertions matched variant/gene only in non-{eff_cancer} tumor contexts.")
+        civic_matches, clone_profiles = map_civic_evidence_to_clonal_tree(
+            civic_index=civic_idx,
+            variant_ccfs=variant_ccfs,
+            clones=clones,
+            cancer_type=eff_cancer,
+            require_exact_variant_match=True,
+            require_disease_match=True,
+        )
+        gdsc_preds_df = predict_patient_gdsc_responses(gdsc_bundle, eff_cancer, eff_msi)
+        drug_preds = score_drugs_against_tree_and_pathways(
+            gdsc_preds_df=gdsc_preds_df,
+            clones=clones,
+            civic_matches=civic_matches,
+            module2_dict=m2_dict,
+        )
+        has_grounded_civic = any(
+            m.match_fidelity == "exact_variant_match" and m.disease_context_match
+            for m in civic_matches
+        )
+        if has_grounded_civic:
+            mono_plan, rot_plans = predict_rotational_therapies(
+                drug_preds=drug_preds,
+                clones=clones,
+                civic_matches=civic_matches,
+                sim_cfg=cfg.get("rotation_simulator", {}),
+            )
+        else:
+            mono_plan = None
+            rot_plans = []
+            warnings.append(
+                "No grounded exact molecular-profile + disease-context CIViC evidence matched; patient-specific rotational therapy simulation is gated."
+            )
+
+    has_exact_civic = any(m.match_fidelity == "exact_variant_match" and m.disease_context_match for m in civic_matches)
+    if not civic_matches:
+        warnings.append("No grounded evidence available: zero CIViC accepted sensitivity/resistance assertions matched observed variants and disease context.")
+    else:
         if any(m.has_conflicting_evidence for m in civic_matches):
             warnings.append("Conflicting CIViC assertions detected (both sensitivity and resistance evidence present for shared gene/therapy).")
 
-    if tree_insufficient:
+    if tree_insufficient and not has_exact_civic:
+        module_status = "conditional" if drug_preds else "insufficient"
+    elif tree_insufficient:
         module_status = "conditional"
-    elif has_exact_civic or (eff_cancer != "OTHER" and bool(m2_dict or clones)):
+    elif has_exact_civic and rot_plans:
         module_status = "supported"
     else:
         module_status = "conditional"

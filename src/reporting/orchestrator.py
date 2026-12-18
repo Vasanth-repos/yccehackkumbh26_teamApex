@@ -96,9 +96,12 @@ def run_full_pipeline(
     if fast_interactive:
         m1_cfg.setdefault("bootstrap", {})["n_resamples"] = 30
         m1_cfg.setdefault("output", {})["generate_plots"] = False
+    m1_meta = dict(meta)
+    if seg_file is not None and not m1_meta.get("seg_file"):
+        m1_meta["seg_file"] = str(seg_file)
     m1_res = run_signature_recovery(
         input_path=in_p,
-        metadata=meta,
+        metadata=m1_meta,
         config=m1_cfg,
         output_dir=m1_dir,
     )

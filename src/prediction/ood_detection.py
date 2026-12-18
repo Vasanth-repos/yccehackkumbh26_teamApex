@@ -120,12 +120,14 @@ def evaluate_ood_and_gate(
         max_p = float(np.max(p))
         ent = float(compute_entropy(p[None, :])[0])
 
+    min_cov_insuff = float(getattr(ood_ref, "min_gene_coverage_insufficient", 0.15))
+
     # 1. Insufficient features gate
     if (
         sbs_mutation_count < ood_ref.min_sbs_insufficient
         or miss_frac > ood_ref.max_missing_fraction
         or calibrated_probs is None
-        or gene_mapping_coverage <= 0.0
+        or gene_mapping_coverage < min_cov_insuff
     ):
         if sbs_mutation_count < ood_ref.min_sbs_insufficient:
             reasons.append(f"Too few SBS96 mutations ({sbs_mutation_count} < {ood_ref.min_sbs_insufficient}) for reliable prediction.")
@@ -133,6 +135,10 @@ def evaluate_ood_and_gate(
             reasons.append(f"Excessive missing features ({miss_frac:.1%} > {ood_ref.max_missing_fraction:.0%}).")
         if gene_mapping_coverage <= 0.0:
             reasons.append("Zero Module 2 pathway gene mapping coverage.")
+        elif gene_mapping_coverage < min_cov_insuff:
+            reasons.append(
+                f"Extremely low pathway gene mapping coverage ({gene_mapping_coverage:.1%} < {min_cov_insuff:.0%}); insufficient biological support for subtype assignment."
+            )
         return OODGateSummary(
             prediction_status="insufficient_features",
             is_in_distribution=False,

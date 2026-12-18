@@ -49,7 +49,13 @@ def test_module6_concordance_links_dna_repair_axis_and_flags_abstentions():
         },
         m5_res_dict={
             "module_status": "supported",
-            "civic_matches": [{"gene_symbol": "BRCA1", "therapy_name": "Olaparib", "significance": "Sensitivity/Response"}],
+            "civic_matches": [{
+                "gene_symbol": "BRCA1",
+                "therapy_name": "Olaparib",
+                "significance": "Sensitivity/Response",
+                "match_fidelity": "exact_variant_match",
+                "disease_context_match": True,
+            }],
             "rotational_plans": [{"drugs": ["Olaparib", "Carboplatin"]}],
         },
     )

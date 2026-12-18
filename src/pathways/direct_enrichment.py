@@ -31,7 +31,9 @@ def compute_direct_pathway_enrichment(
         universe = set(reactome.all_reactome_genes)
 
     seed_by_gene: Dict[str, GeneSeedRecord] = {
-        gs.gene_symbol: gs for gs in gene_seeds if gs.gene_symbol in reactome.all_reactome_genes
+        gs.gene_symbol: gs
+        for gs in gene_seeds
+        if gs.gene_symbol in reactome.all_reactome_genes and float(gs.bounded_seed_score) > 0.0
     }
     mutated_in_universe = {g for g in seed_by_gene if g in universe}
     # Distinct functionally weighted mutated genes (or all retained coding genes with positive or >=0 weight)

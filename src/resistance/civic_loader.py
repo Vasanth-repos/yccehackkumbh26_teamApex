@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pathlib
+import re
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -202,12 +203,83 @@ def _matches_disease_context(disease_str: str, cancer_type: Optional[str]) -> bo
     return any(t in d_low for t in terms)
 
 
+_TRUNCATING_CLASSES = {
+    "nonsense_mutation",
+    "stop_gained",
+    "frame_shift_del",
+    "frame_shift_ins",
+    "frameshift_variant",
+    "splice_site",
+    "splice_donor_variant",
+    "splice_acceptor_variant",
+}
+
+_NON_SNV_EPIGENETIC_KEYWORDS = (
+    "methylation",
+    "underexpression",
+    "overexpression",
+    "expression",
+    "amplification",
+    "fusion",
+    "rearrangement",
+    "copy number",
+    "biallelic inactivation",
+    "wild type",
+    "wildtype",
+)
+
+_SPECIFIC_VARIANT_TOKEN_RE = re.compile(
+    r"(?:c\.\d|p\.[a-z]\d|\*|fs|del|ins|dup|[a-z]\d+[a-z*]|rs\d+)",
+    re.IGNORECASE,
+)
+
+
+def is_molecular_profile_compatible(
+    molecular_profile: str,
+    vr: VariantCCFRecord,
+    is_exact_coord: bool,
+) -> bool:
+    """Validate whether an observed somatic alteration matches a CIViC molecular profile.
+
+    Prevents gene-name-only mismatches such as pairing a missense SNP with promoter
+    methylation, underexpression, loss/deletion, composite OR profiles, or a different
+    amino-acid variant (e.g. ATM F1025L / MSH2 Loss / MLH1 Methylation).
+    """
+    if is_exact_coord:
+        return True
+    mp = str(molecular_profile or "").strip()
+    mp_l = mp.lower()
+    if not mp_l:
+        return False
+
+    # Reject epigenetic / RNA expression / CNV / multi-alteration composite profiles
+    if any(kw in mp_l for kw in _NON_SNV_EPIGENETIC_KEYWORDS):
+        return False
+    if " or " in mp_l or " and " in mp_l or " not " in mp_l:
+        return False
+    # Reject specific named variants that failed exact coordinate matching
+    parts = mp.split()
+    tail = " ".join(parts[1:]) if len(parts) > 1 else ""
+    if tail and _SPECIFIC_VARIANT_TOKEN_RE.search(tail):
+        return False
+
+    vc = (vr.variant_classification or "").strip().lower()
+    is_truncating = vc in _TRUNCATING_CLASSES
+    if any(tok in mp_l for tok in ("loss-of-function", "loss", "truncating")):
+        return is_truncating
+
+    # Require truncating/nonsynonymous protein-coding classification for generic "<GENE> Mutation"
+    return vc not in {"", "silent", "synonymous_variant", "synonymous"} and "mutation" in mp_l
+
+
 def map_civic_evidence_to_clonal_tree(
     civic_index: CivicReferenceIndex,
     variant_ccfs: List[VariantCCFRecord],
     clones: List[SubclonalCluster],
     max_matches_per_variant: int = 8,
     cancer_type: Optional[str] = None,
+    require_exact_variant_match: bool = True,
+    require_disease_match: bool = True,
 ) -> Tuple[List[CivicEvidenceMatch], List[CloneResistanceProfile]]:
     """Match patient mutations against CIViC and project sensitivity/resistance onto Trunk vs Branches.
 
@@ -242,9 +314,14 @@ def map_civic_evidence_to_clonal_tree(
         cl_ccf = cl_obj.mean_ccf if cl_obj else vr.ccf_point_estimate
 
         def _collect(mp_ids: Set[int], fidelity: str, limit: int) -> None:
+            is_exact = fidelity == "exact_variant_match"
             cands: List[Tuple[int, Dict[str, Any]]] = []
             for mp_id in sorted(mp_ids):
                 for ev in civic_index.evidence_by_profile_id.get(mp_id, []):
+                    if not is_molecular_profile_compatible(ev["molecular_profile"], vr, is_exact_coord=is_exact):
+                        continue
+                    if require_disease_match and not _matches_disease_context(ev["disease"], cancer_type):
+                        continue
                     cands.append((mp_id, ev))
             cands.sort(
                 key=lambda t: (
@@ -304,7 +381,7 @@ def map_civic_evidence_to_clonal_tree(
 
         if exact_mp_ids:
             _collect(exact_mp_ids, "exact_variant_match", max_matches_per_variant)
-        if gene_mp_ids:
+        if gene_mp_ids and not require_exact_variant_match:
             _collect(gene_mp_ids, "gene_level_caution", max_matches_per_variant)
 
     # Flag conflicting sensitivity vs resistance assertions for the same gene + therapy

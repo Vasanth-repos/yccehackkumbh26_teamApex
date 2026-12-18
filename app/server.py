@@ -101,7 +101,7 @@ def list_runs() -> List[Dict[str, Any]]:
     return [{"run_id": r["run_id"], "sample_id": r["sample_id"], "label": r["label"]} for r in _discover_runs()]
 
 
-_SAFE_RUN_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_SAFE_RUN_RE = re.compile(r"^[A-Za-z0-9 ._()\-]+$")
 
 _PREFERRED_M1_PLOTS = (
     ("sbs96_observed_vs_reconstructed.png", "SBS-96 Observed vs Reconstructed Spectrum"),
@@ -187,6 +187,7 @@ def download_run_report(run_id: str, format: str = "json") -> FileResponse:
 @app.post("/api/analyze")
 async def start_analysis(
     variant_file: UploadFile = File(...),
+    seg_file: Optional[UploadFile] = File(None),
     genome_build: str = Form("GRCh37"),
     assay_type: str = Form("WES"),
     sample_id: Optional[str] = Form(None),
@@ -205,6 +206,16 @@ async def start_analysis(
     saved_in = tmp_dir / fname
     saved_in.write_bytes(raw_bytes)
 
+    saved_seg: Optional[pathlib.Path] = None
+    if seg_file is not None and seg_file.filename:
+        seg_bytes = await seg_file.read()
+        if seg_bytes:
+            if len(seg_bytes) > 100 * 1024 * 1024:
+                raise HTTPException(status_code=413, detail="Uploaded SEG file exceeds 100 MB safety limit.")
+            seg_fname = pathlib.Path(seg_file.filename).name
+            saved_seg = tmp_dir / seg_fname
+            saved_seg.write_bytes(seg_bytes)
+
     _JOBS[job_id] = {
         "job_id": job_id,
         "status": "running",
@@ -220,8 +231,12 @@ async def start_analysis(
         meta["sample_id"] = sample_id.strip()
     if purity is not None:
         meta["tumor_purity"] = float(purity)
+    if saved_seg is not None:
+        meta["seg_file"] = str(saved_seg)
+    eff_cancer_arg = cancer_type.strip().upper() if (cancer_type and cancer_type.strip()) else None
 
-    out_dir = _RUNS_ROOT / f"ui_{job_id}_{pathlib.Path(fname).stem.split('.')[0]}"
+    safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", pathlib.Path(fname).stem.split(".")[0]).strip("._") or "sample"
+    out_dir = _RUNS_ROOT / f"ui_{job_id}_{safe_stem}"
 
     def _worker() -> None:
         try:
@@ -233,7 +248,8 @@ async def start_analysis(
             rep = run_full_pipeline(
                 input_path=saved_in,
                 metadata=meta,
-                cancer_type=cancer_type,
+                seg_file=saved_seg,
+                cancer_type=eff_cancer_arg,
                 output_dir=out_dir,
                 n_permutations=100,
                 fast_interactive=True,

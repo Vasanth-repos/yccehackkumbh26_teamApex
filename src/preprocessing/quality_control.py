@@ -548,7 +548,7 @@ def preprocess_variants(
         missing_optional.append("total_sequencing_depth")
     if not retained_variants or all(v.tumor_purity is None for v in retained_variants):
         missing_optional.append("tumor_purity")
-    if not retained_variants or all(v.major_copy_number is None for v in retained_variants):
+    if (not retained_variants or all(v.major_copy_number is None for v in retained_variants)) and not meta.get("seg_file"):
         missing_optional.append("copy_number")
     if not meta.get("bed_file"):
         missing_optional.append("callable_bed_file")

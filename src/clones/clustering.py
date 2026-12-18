@@ -100,12 +100,23 @@ def _fit_binomial_em(
 def _init_centers_for_k(ccf_vals: np.ndarray, k: int) -> np.ndarray:
     if k == 1:
         return np.array([min(1.0, float(np.median(ccf_vals)))], dtype=np.float64)
-    qs = np.linspace(1.0 / (2 * k), 1.0 - 1.0 / (2 * k), k)
-    centers = np.quantile(ccf_vals, qs)
-    # Encourage clonal anchor near 1.0 if upper variants reach >= 0.80
+    lo = max(0.03, float(np.min(ccf_vals)))
+    hi = min(1.0, float(np.max(ccf_vals)))
+    if hi - lo < 1e-4:
+        return np.array([hi], dtype=np.float64)
+    # 1D evenly spaced centroids refined with deterministic Lloyd K-means steps so small subclonal tails aren't skipped by quantiles
+    centers = np.linspace(lo, hi, k, dtype=np.float64)
+    for _ in range(10):
+        dists = np.abs(ccf_vals[:, None] - centers[None, :])
+        assign = np.argmin(dists, axis=1)
+        updated = []
+        for j in range(k):
+            pts = ccf_vals[assign == j]
+            updated.append(float(np.mean(pts)) if pts.size > 0 else float(centers[j]))
+        centers = np.asarray(updated, dtype=np.float64)
     if np.max(ccf_vals) >= 0.80:
         centers[-1] = min(1.0, max(0.95, float(centers[-1])))
-    return np.sort(np.unique(np.clip(centers, 0.05, 1.0)))
+    return np.sort(np.unique(np.clip(centers, 0.03, 1.0)))
 
 
 def _cluster_ci_bounds(

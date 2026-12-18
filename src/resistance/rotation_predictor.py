@@ -296,14 +296,14 @@ def predict_rotational_therapies(
     # Prefer a truncal/CIViC-sensitized therapy whose subclonal branch actually has CIViC resistance
     # (so evolutionary escape is demonstrated), otherwise top predicted monotherapy agent (pool[0]).
     resisted_monos = [
-        d for d in pool
+        d for d in drug_preds
         if d.branch_escape_risk > 0.0
         and any(_clone_effective_kill(c, d, civic_matches, sim_cfg)[1] for c in clones if not c.is_trunk)
         and (d.civic_sensitivity_hits or d.trunk_vulnerability_score > 0.0)
     ]
     if not resisted_monos:
         resisted_monos = [
-            d for d in pool
+            d for d in drug_preds
             if any(_clone_effective_kill(c, d, civic_matches, sim_cfg)[1] for c in clones)
             and (d.civic_sensitivity_hits or d.trunk_vulnerability_score > 0.0)
         ]

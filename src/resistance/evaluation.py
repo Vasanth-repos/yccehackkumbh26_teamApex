@@ -94,10 +94,11 @@ def run_module4_benchmark(
         ),
     )
 
-    # Case 2: BRAF V600E (chr7:140453136 A>T) + NRAS Q61K resistance branch (chr1:115256530 G>T)
+    # Case 2: BRAF V600E (chr7:140453136 A>T) + subclonal RAC1 P29S / NRAS Q61K resistance branch (Dabrafenib resistance in Melanoma)
     v_braf = (
         [_mk_var("SKCM_RES", "7", 140453136, "A", "T", "BRAF", "Missense_Mutation", 60, 150)]
         + [_mk_var("SKCM_RES", "1", 1000000 + i * 100, "C", "T", f"TRB_{i}", "Nonsense_Mutation", 60, 150) for i in range(6)]
+        + [_mk_var("SKCM_RES", "7", 6426892, "C", "T", "RAC1", "Missense_Mutation", 22, 150)]
         + [_mk_var("SKCM_RES", "1", 115256530, "G", "T", "NRAS", "Missense_Mutation", 22, 150)]
         + [_mk_var("SKCM_RES", "2", 2000000 + i * 100, "G", "A", f"BRB_{i}", "Nonsense_Mutation", 22, 150) for i in range(4)]
     )

@@ -270,30 +270,40 @@ def build_cited_oncology_board(
                 "mean_ccf": c.get("mean_ccf"),
             }
 
-    # Build entries anchored to GDSC ranked candidates merged with CIViC assertions
+    # Build entries ONLY grounded via accepted CIViC clinical assertions matching exact variant + disease context,
+    # keeping experimental GDSC screening completely separate (no COSMIC/Reactome clinical substitution!).
     civic_by_drug: Dict[str, List[Dict[str, Any]]] = {}
     for m in (m5_res_dict or {}).get("civic_matches") or []:
         tname = str(m.get("therapy_name") or "").strip()
-        if tname:
+        is_exact = m.get("match_fidelity") == "exact_variant_match"
+        d_ok = bool(m.get("disease_context_match"))
+        if tname and is_exact and d_ok:
             civic_by_drug.setdefault(tname.lower(), []).append(m)
 
     seen_drugs: set[str] = set()
     drug_preds = list((m5_res_dict or {}).get("drug_predictions") or [])
 
-    # Ensure drugs with direct CIViC matches are included alongside top GDSC compounds
-    ordered_drugs: List[Dict[str, Any]] = list(drug_preds[:12])
+    # Ensure grounded CIViC drugs are prioritized before GDSC experimental compounds
+    ordered_drugs: List[Dict[str, Any]] = []
     for m in (m5_res_dict or {}).get("civic_matches") or []:
+        if not (m.get("match_fidelity") == "exact_variant_match" and m.get("disease_context_match")):
+            continue
         dn = str(m.get("therapy_name") or "").strip()
         if dn and dn.lower() not in {str(d.get("drug_name", "")).lower() for d in ordered_drugs}:
+            gdsc_hit = next((g for g in drug_preds if str(g.get("drug_name", "")).lower() == dn.lower()), {})
             ordered_drugs.append({
                 "drug_name": dn,
                 "target_genes": [m.get("gene_symbol")] if m.get("gene_symbol") else [],
-                "target_pathway": m.get("disease") or "CIViC Curated Biomarker",
-                "predicted_z_score": None,
-                "predicted_ln_ic50": None,
-                "predicted_sensitive_prob": None,
-                "pathway_alignment_score": None,
+                "target_pathway": gdsc_hit.get("target_pathway") or m.get("disease") or "CIViC Curated Biomarker",
+                "predicted_z_score": gdsc_hit.get("predicted_z_score"),
+                "predicted_ln_ic50": gdsc_hit.get("predicted_ln_ic50"),
+                "predicted_sensitive_prob": gdsc_hit.get("predicted_sensitive_prob"),
+                "pathway_alignment_score": gdsc_hit.get("pathway_alignment_score"),
             })
+    for d in drug_preds[:8]:
+        dn = str(d.get("drug_name") or "").strip()
+        if dn and dn.lower() not in {str(x.get("drug_name", "")).lower() for x in ordered_drugs}:
+            ordered_drugs.append(d)
 
     for d in ordered_drugs[:16]:
         dname = str(d.get("drug_name") or "").strip()
@@ -313,6 +323,7 @@ def build_cited_oncology_board(
                 "molecular_profile": m.get("molecular_profile"),
                 "significance": m.get("significance"),
                 "evidence_level": m.get("evidence_level"),
+                "disease": m.get("disease") or "Unspecified",
                 "match_fidelity": m.get("match_fidelity"),
                 "citation": m.get("citation"),
                 "civic_url": m.get("civic_url"),
@@ -355,14 +366,30 @@ def build_cited_oncology_board(
 
         has_civic = len(civic_cites) > 0
         has_resist = any("resist" in str(c.get("significance", "")).lower() or "reduced" in str(c.get("significance", "")).lower() for c in civic_cites)
-        if has_resist:
-            stance = "Resistance / Reduced Sensitivity Alert"
-        elif has_civic and pw_cites:
-            stance = "CIViC + Reactome + COSMIC Cited Hypothesis"
-        elif has_civic:
-            stance = "CIViC Cited Biomarker Association"
+
+        # Strict Item 10/11 gate: NEVER cite COSMIC/Reactome as substitutes for ungrounded drug claims!
+        if not has_civic:
+            cosmic_cites = []
+            pw_cites = []
+            stance = "Experimental Preclinical GDSC Screen Only (No Grounded Clinical Evidence)"
+            stmt = (
+                f"{dname}: No grounded evidence available (no accepted CIViC clinical assertion matching observed alterations and disease context). "
+                f"GDSC cell-line prediction Z={d.get('predicted_z_score')} is preclinical research screening only."
+            )
         else:
-            stance = "Preclinical GDSC IC50 Only (No CIViC Clinical Assertion)"
+            civic_desc = ", ".join(
+                f"EID:{c.get('evidence_id')} ({c.get('molecular_profile') or c.get('gene_symbol')} "
+                f"in {c.get('disease', 'Unspecified')}, {c.get('significance')}, Lvl {c.get('evidence_level')})"
+                for c in civic_cites[:2]
+            )
+            cos_desc = ", ".join(f"{c['signature']} ({round(c['exposure'] * 100, 1)}%)" for c in cosmic_cites[:2]) or "none"
+            pw_desc = ", ".join(f"{r['pathway_id']}" for r in pw_cites[:2]) or "none"
+            stance = "CIViC Grounded Resistance Alert" if has_resist else "CIViC Grounded Clinical Evidence"
+            stmt = (
+                f"{dname}: Grounded CIViC {civic_desc}; "
+                f"Patient signatures={cos_desc}; "
+                f"Overlapping Reactome={pw_desc}."
+            )
 
         board.append({
             "drug_name": dname,
@@ -370,7 +397,7 @@ def build_cited_oncology_board(
             "target_pathway": d.get("target_pathway"),
             "stance": stance,
             "has_resistance_alert": has_resist,
-            "civic_evidence_status": "grounded" if civic_cites else "No grounded evidence available",
+            "civic_evidence_status": "grounded" if has_civic else "No grounded evidence available",
             "gdsc_preclinical": {
                 "predicted_z_score": d.get("predicted_z_score"),
                 "predicted_ln_ic50": d.get("predicted_ln_ic50"),
@@ -380,11 +407,7 @@ def build_cited_oncology_board(
             "cosmic_citations": cosmic_cites[:2],
             "reactome_citations": pw_cites,
             "clonal_anchors": clones_hit[:3],
-            "statement": (
-                f"{dname}: CIViC={'No grounded evidence available' if not civic_cites else ', '.join(f'EID:{c['evidence_id']} ({c['significance']}, Lvl {c['evidence_level']})' for c in civic_cites[:2])}; "
-                f"COSMIC={', '.join(f'{c['signature']} ({round(c['exposure']*100,1)}%)' for c in cosmic_cites[:2]) or 'insufficient'}; "
-                f"Reactome={', '.join(f'{r['pathway_id']}' for r in pw_cites[:2]) or 'no top-30 overlap'}."
-            ),
+            "statement": stmt,
         })
 
     board.sort(key=lambda b: (0 if b["civic_citations"] else 1, float((b["gdsc_preclinical"].get("predicted_z_score") or 99.0))))
