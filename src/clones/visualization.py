@@ -324,36 +324,144 @@ def generate_module3_visualizations(
         fig_forest.write_html(str(p4), include_plotlyjs="cdn")
         plot_files["clone_ccf_forest_plot"] = str(p4)
 
-    # 5. Subclonal Architecture / Cross-Sectional Muller Conceptual Ribbon
+    # 5. Nested Muller / Fishplot Clonal Architecture (Cross-Sectional Bulk Snapshot)
     fig_rib = go.Figure()
-    if clones:
-        stages = ["Normal Diploid (t0)", "Truncal MRCA Expansion", "Current Bulk Tumor Snapshot"]
-        for c in clones:
-            y_vals = (
-                [0.0, c.mean_ccf, c.mean_ccf]
-                if c.is_trunk
-                else [0.0, 0.0, c.mean_ccf]
-            )
+    fishplot_polygons: List[Dict[str, Any]] = []
+    if clones and candidate_trees:
+        primary = candidate_trees[0]
+        children_map: Dict[str, List[str]] = {}
+        parent_map: Dict[str, str] = {}
+        for e in primary.edges:
+            if e.parent_clone_id != "NORMAL_DIPLOID":
+                children_map.setdefault(e.parent_clone_id, []).append(e.child_clone_id)
+                parent_map[e.child_clone_id] = e.parent_clone_id
+
+        root_id = primary.root_clone_id
+        depths: Dict[str, int] = {root_id: 1}
+        q = [root_id]
+        while q:
+            curr = q.pop(0)
+            for ch in children_map.get(curr, []):
+                depths[ch] = depths[curr] + 1
+                q.append(ch)
+        max_d = max(depths.values()) if depths else 1
+        t_steps = list(range(0, max_d + 2))
+        stage_labels = ["Normal (t0)"] + [f"Wave {i} (t{i})" for i in range(1, max_d + 1)] + ["Bulk Snapshot"]
+
+        # Allocate strictly nested centered bands [y_bot, y_top] per node at every time t
+        y_bands: Dict[str, Tuple[List[float], List[float]]] = {}
+
+        def _alloc_band(nid: str, p_bot: List[float], p_top: List[float]) -> None:
+            cl = clone_by_id[nid]
+            d = depths[nid]
+            my_bot: List[float] = []
+            my_top: List[float] = []
+            target_h = float(max(0.02, cl.mean_ccf))
+            for t in t_steps:
+                pb, pt = p_bot[t], p_top[t]
+                avail = max(0.0, pt - pb)
+                if t < d:
+                    h = 0.0
+                elif t == d:
+                    h = min(avail, target_h * 0.65)
+                else:
+                    h = min(avail, target_h)
+                mid = 0.5 * (pb + pt)
+                my_bot.append(mid - 0.5 * h)
+                my_top.append(mid + 0.5 * h)
+            y_bands[nid] = (my_bot, my_top)
+
+            kids = children_map.get(nid, [])
+            if not kids:
+                return
+            # Reserve padding cleanly when siblings share the parent envelope
+            kid_targets = [max(0.02, clone_by_id[k].mean_ccf) for k in kids]
+            tot_kid = sum(kid_targets)
+            # Slice [my_bot, my_top] proportionally when tot_kid > my_height, otherwise center inside
+            sub_bots: Dict[str, List[float]] = {k: [] for k in kids}
+            sub_tops: Dict[str, List[float]] = {k: [] for k in kids}
+            for t in t_steps:
+                mb, mt = my_bot[t], my_top[t]
+                m_avail = max(0.0, mt - mb)
+                if m_avail <= 1e-9 or t < d:
+                    for k in kids:
+                        sub_bots[k].append(0.5 * (mb + mt))
+                        sub_tops[k].append(0.5 * (mb + mt))
+                else:
+                    scale = min(1.0, (m_avail * 0.94) / max(1e-9, tot_kid))
+                    used_h = tot_kid * scale
+                    cursor = mb + 0.5 * (m_avail - used_h)
+                    for k, kt in zip(kids, kid_targets):
+                        kh = kt * scale
+                        sub_bots[k].append(cursor)
+                        sub_tops[k].append(cursor + kh)
+                        cursor += kh
+            for k in kids:
+                _alloc_band(k, sub_bots[k], sub_tops[k])
+
+        full_bot = [0.5 if t == 0 else 0.0 for t in t_steps]
+        full_top = [0.5 if t == 0 else 1.0 for t in t_steps]
+        _alloc_band(root_id, full_bot, full_top)
+
+        # Render outer parent first, nested subclonal children in BFS order
+        bfs_order = [root_id]
+        idx_q = 0
+        while idx_q < len(bfs_order):
+            bfs_order.extend(children_map.get(bfs_order[idx_q], []))
+            idx_q += 1
+
+        for nid in bfs_order:
+            cl = clone_by_id[nid]
+            yb, yt = y_bands[nid]
+            poly_x = t_steps + list(reversed(t_steps))
+            poly_y = yt + list(reversed(yb))
+            col = cmap.get(nid, COLOR_TAIL)
+            parent_lbl = parent_map.get(nid, "NORMAL_DIPLOID")
             fig_rib.add_trace(
                 go.Scatter(
-                    x=stages,
-                    y=y_vals,
-                    mode="lines+markers",
-                    name=c.clone_id,
-                    line=dict(width=3, color=cmap.get(c.clone_id, COLOR_TAIL)),
-                    fill="tozeroy" if c.is_trunk else None,
+                    x=poly_x,
+                    y=poly_y,
+                    fill="toself",
+                    fillcolor=col,
+                    opacity=0.82 if cl.is_trunk else 0.90,
+                    line=dict(width=1.5, color="#0F172A", shape="spline", smoothing=0.85),
+                    mode="lines",
+                    name=f"{cl.clone_id} (CCF {cl.mean_ccf:.2f})",
+                    text=(
+                        f"<b>{cl.clone_label}</b><br>"
+                        f"Parent: {parent_lbl} | CCF: {cl.mean_ccf:.3f} [{cl.ccf_ci_lower:.2f}-{cl.ccf_ci_upper:.2f}]<br>"
+                        f"Mutations: {cl.mutation_count} | Genes: {', '.join(cl.genes[:5]) or 'NA'}"
+                    ),
+                    hoverinfo="text",
                 )
             )
+            fishplot_polygons.append({
+                "clone_id": cl.clone_id,
+                "parent_id": parent_lbl,
+                "color": col,
+                "x": poly_x,
+                "y_top": yt,
+                "y_bottom": yb,
+                "mean_ccf": cl.mean_ccf,
+            })
+
+        fig_rib.update_xaxes(tickvals=t_steps, ticktext=stage_labels)
+
     fig_rib.update_layout(
-        title=f"{sample_id}: Inferred Clonal Architecture Trajectory (Cross-Sectional Bulk Approximation)",
-        yaxis_title="Estimated Cancer Cell Fraction (CCF)",
-        yaxis=dict(range=[0.0, 1.08]),
+        title=f"{sample_id}: Nested Muller Fishplot (Trunk-and-Branch Subclonal Evolution; Cross-Sectional Snapshot)",
+        xaxis_title="Inferred Relative Evolutionary Stage (Not True Longitudinal Time)",
+        yaxis_title="Nested Tumor Cell Population Fraction",
+        yaxis=dict(range=[0.0, 1.04]),
         template="plotly_white",
+        height=500,
     )
     if write_html_files:
         p5 = output_dir / "subclonal_architecture_ribbon.html"
         fig_rib.write_html(str(p5), include_plotlyjs="cdn")
         plot_files["subclonal_ribbon_plot"] = str(p5)
+        p5_fish = output_dir / "subclonal_fishplot.html"
+        fig_rib.write_html(str(p5_fish), include_plotlyjs="cdn")
+        plot_files["subclonal_fishplot_plot"] = str(p5_fish)
 
     plot_data = {
         "hierarchical_tree": {
@@ -362,6 +470,7 @@ def generate_module3_visualizations(
             "edges": hierarchy_edges_json,
             "n_candidate_trees": len(candidate_trees),
         },
+        "fishplot": fishplot_polygons,
         "clones": [c.to_dict() for c in clones],
         "variant_scatter": [
             {
