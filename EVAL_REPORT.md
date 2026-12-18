@@ -1,6 +1,6 @@
 # MED-03 Evaluation Report
 
-> **Scope**: Module 1 (Somatic Mutational Signature Recovery) measured evaluation report. Modules 2–6 are pending implementation and marked explicitly as pending.
+> **Scope**: Measured evaluation report for Module 1 (Somatic Mutational Signature Recovery) and Module 2 (Network-Aware Pathway Aggregation). Modules 3–6 are pending implementation.
 
 ---
 
@@ -127,9 +127,36 @@ An independent development-only diagnostic (`seed=777`, distinct from held-out B
 
 ---
 
-## 7. Pending Modules (Out of Scope for Module 1)
+## 7. Module 2 — Network-Aware Pathway Aggregation Evaluation
 
-- **Module 2** (Variant annotation, MC3 recurrence, protein network & Reactome pathway prioritization): Pending.
-- **Module 3** (Clonal evolution / CCF / candidate trees): Pending.
+### Dataset & Reference Graph Summary
+- **STRING (`9606`, `v12.5`, threshold `>= 700`)**: `19,699` nodes (`2,174` isolated nodes preserved), `282,864` undirected edges (`145,815` physical), `2,256` connected components. Adjacency SHA-256: `52f07499d4a9971d497f26e7cdd7261b4e052d30e524fc91d504cae99a4459c8`.
+- **Reactome (`Homo sapiens`, `R-HSA-*`)**: `2,874` pathways covering `12,015` unique genes (`11,203 / 12,015 = 93.24%` mapped to STRING; `812` Reactome-only genes retained in direct ORA). `1,715` eligible pathways tested (`5 <= size <= 500`).
+- **Downstream Feature Vector**: Fixed-order `11,496` features (`4` metrics × `2,874` pathways) across all samples.
+
+### Controlled Hidden-Case Stress & Ablation Benchmark (`15` Cases, `B = 10,000` Permutations, `seed = 202612`)
+
+| Method | Hit@1 | Hit@3 | Recall@5 | MRR | Negative-Control FPR | Mean Runtime / Sample | Peak Memory (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Baseline_A_Top10_Oncogenes` | `0.000` | `0.000` | `0.000` | `0.000` | `0.250` | `0.011 s` | `0.18` |
+| `Baseline_B_Direct_ORA` | `0.727` | `0.909` | `0.909` | `0.816` | `0.500` | `0.006 s` | `0.21` |
+| `Method_C_Weighted_Direct` | `0.636` | `0.818` | `0.818` | `0.737` | `0.500` | `0.008 s` | `0.11` |
+| `Method_D_Uncorrected_RWR` | `0.727` | `0.909` | `0.909` | `0.797` | `0.750` | `0.015 s` | `1.05` |
+| **`Proposed_Final_Weighted_RWR_Matched_FDR`** | **`0.636`** | **`0.909`** | **`0.909`** | **`0.786`** | **`0.000`** | **`3.661 s`** | **`217.11`** |
+
+- **Subgroup Highlights (`Proposed_Final_Weighted_RWR_Matched_FDR`)**:
+  - **Rare / Non-Hotspot (`6` cases: HRD, MMRd, Cell Cycle, PI3K, Low-VAF, No-Oncogenes)**: Hit@1 = `4/6 (66.7%)`, Hit@3 = `6/6 (100.0%)`, all flagged `supported`.
+  - **Passenger-Contaminated (`CASE_06`, 5 frameshift + 45 passengers)**, **Low-Burden (`CASE_12`, 3 genes)**, **Missing Annotations (`CASE_11`)**: Rank `1` across all three.
+  - **Multi-Pathway (`CASE_05`)**: Rank `2`, `supported`.
+  - **Reactome Non-STRING (`CASE_09`)**: Preserved at Rank `7` via direct Reactome evidence (`conditional`) rather than silently discarded.
+  - **Negative Controls (`CASE_08` random, `CASE_13` high-degree hubs, `CASE_14` long CDS genes, `CASE_15` empty)**: **`0 / 4 = 0.000` FPR** (vs `0.750` uncorrected RWR and `0.500` direct ORA).
+- **Runtime Breakdown**: Cold cache build `12.45 s`; warm cache pickle load `0.176 s`; warm single-sample inference `3.131 s` (`B=10,000`); full cold CLI run with plots + GSEApy comparator `3.93 s`.
+- **Real CLI Sample Verification**: `outputs/module2/demo_nonhotspot_mmrd/module2_result.json` (`8/8` variants, `100.0%` gene coverage, RWR converged in `15` iterations, `47` FDR `<= 0.05` pathways, Rank 1 `Diseases of Mismatch Repair (MMR)` `z=31.64, q=6.71e-03`, 7 interactive Plotly HTML charts).
+
+---
+
+## 8. Pending Modules (Out of Scope for Modules 1–2)
+
+- **Module 3** (Clonal evolution / CCF / downstream integrative ML benchmark): Pending.
 - **Module 4** (Resistance evidence & experimental drug-response modeling): Pending.
 - **Modules 5–6** (Longitudinal forecasting, clinical validation & dashboard): Pending.

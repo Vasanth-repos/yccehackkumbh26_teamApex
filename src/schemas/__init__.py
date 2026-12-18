@@ -7,6 +7,17 @@ from src.schemas.signature_results import (
     ReconstructionMetrics,
     SignatureExposure,
 )
+from src.schemas.pathway_results import (
+    DirectPathwayEvidence,
+    GeneSeedRecord,
+    Module1ConcordanceRecord,
+    Module2Result,
+    NetworkInteractionRecord,
+    NetworkPathwayEvidence,
+    PropagatedGeneRecord,
+    RankedPathway,
+    VariantImpactRecord,
+)
 
 __all__ = [
     "NormalizedVariant",
@@ -15,4 +26,13 @@ __all__ = [
     "ReconstructionMetrics",
     "BiologicalInterpretation",
     "Module1Result",
+    "VariantImpactRecord",
+    "GeneSeedRecord",
+    "PropagatedGeneRecord",
+    "DirectPathwayEvidence",
+    "NetworkPathwayEvidence",
+    "RankedPathway",
+    "NetworkInteractionRecord",
+    "Module1ConcordanceRecord",
+    "Module2Result",
 ]

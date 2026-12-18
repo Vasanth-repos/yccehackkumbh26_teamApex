@@ -1,0 +1,81 @@
+schema_version: "2.0.0"
+config_version: "v2.0-frozen"
+
+datasets:
+  string_dir: "baseline_requirements"
+  string_species_id: 9606
+  string_version: "12.5"
+  string_links_file: "9606.protein.links.v12.5.txt.gz"
+  string_physical_links_file: "9606.protein.physical.links.detailed.v12.5.txt.gz"
+  string_info_file: "9606.protein.info.v12.5.txt.gz"
+  string_aliases_file: "9606.protein.aliases.v12.5.txt.gz"
+  string_enrichment_file: "9606.protein.enrichment.terms.v12.5.txt.gz"
+  reactome_gmt_zip: "ReactomePathways.gmt.zip"
+  reactome_pathways_txt: "ReactomePathways.txt"
+  reactome_relations_txt: "ReactomePathwaysRelation.txt"
+  reactome_complex_txt: "Complex_2_Pathway_human.txt"
+  reactome_ewas_txt: "Ewas2Pathway_human.txt"
+  cache_dir: "data/references/module2"
+
+graph:
+  organism_id: 9606
+  combined_score_threshold: 700
+  normalize_edge_weights: true
+  remove_self_loops: true
+  isolated_node_policy: "self_loop_for_mass_conservation"
+  preserve_isolated_nodes: true
+
+variant_weighting:
+  version: "v1.0-frozen"
+  weights:
+    stop_gained: 1.00
+    frameshift: 1.00
+    essential_splice: 0.90
+    inframe_indel: 0.60
+    start_or_stop_lost: 0.85
+    damaging_missense: 0.70
+    uncertain_missense: 0.25
+    benign_missense: 0.10
+    non_essential_splice_region: 0.40
+    regulatory_or_utr: 0.10
+    synonymous: 0.00
+    non_coding_or_other: 0.00
+  preserve_low_vaf_weight: true
+  gene_aggregation_method: "bounded_saturating"  # "bounded_saturating" or "max"
+  gene_aggregation_extra_alpha: 0.25
+  gene_aggregation_cap: 1.25
+
+rwr:
+  restart_probability: 0.50
+  tolerance: 1.0e-6
+  max_iterations: 1000
+  seed_normalization: "l1"
+
+pathways:
+  species: "Homo sapiens"
+  id_prefix: "R-HSA-"
+  min_pathway_size: 5
+  max_pathway_size: 500
+  score_exponent_size_norm: 1.0
+  hierarchy_overlap_jaccard_threshold: 0.75
+  top_display_limit: 20
+
+statistics:
+  n_permutations: 10000
+  dev_fast_permutations: 100
+  seed: 42
+  n_length_bins: 5
+  n_degree_bins: 5
+  fdr_method: "fdr_bh"
+  q_value_threshold: 0.05
+  exploratory_p_threshold: 0.05
+
+runtime:
+  max_runtime_seconds: 120.0
+  max_subnetwork_nodes: 60
+  max_subnetwork_edges: 150
+
+output:
+  base_dir: "outputs/module2"
+  generate_plots: true
+  export_plot_data: true
