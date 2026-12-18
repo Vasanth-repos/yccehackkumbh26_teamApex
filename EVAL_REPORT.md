@@ -176,7 +176,9 @@ Executed via `scripts/benchmark_module3.py` (`outputs/module3/benchmark_report.j
 | `CASE_09_MISSING_CN_CONDITIONAL_FLAG` | Segment CN absent (explicit conditional flag) | `PASS` | `status=conditional`, flagged in `missing_information` |
 | `CASE_10_EMPTY_PROFILE` | Zero mutations | `PASS` | `status=insufficient`, downstream features `None` |
 
-- **Real CLI & Visual Hierarchy Outputs (`outputs/module3/demo_trunk_branch/`)**: Produces `module3_result.json`, `variant_ccfs.tsv`, `subclonal_clusters.tsv`, `candidate_trees.json`, `14` fixed Module 4 features, and 5 interactive Plotly HTML plots including `clonal_tree_hierarchy.html` and `candidate_trees_gallery.html`.
+- **Real CLI & TCGA Validation**:
+  - **Custom GRCh37 Trunk-Branch Demo** (`outputs/module3/demo_trunk_branch/`): `module3_result.json`, `variant_ccfs.tsv`, `subclonal_clusters.tsv`, `candidate_trees.json`, `14` fixed Module 4 features, and 5 interactive Plotly HTML plots (`clonal_tree_hierarchy.html`, `candidate_trees_gallery.html`, etc.).
+  - **Real TCGA MC3 + ABSOLUTE Validation** (`TCGA-05-4382-01A-01D-1931-08`, `2,155` MC3 variants): Pulled `TCGA_mastercalls.abs_segtabs.fixed.txt` (`253,061,161` bytes) via Git LFS; automatically resolved `purity=0.21`, `ploidy=2.93`, `WGD=True`, mapped `2,020` variants to `89` allele-specific segments (`tcga_abs_segtabs`), and reconstructed unique linear phylogeny `C0_TRUNK (CCF=1.00, n=1,272) -> C1_BRANCH (CCF=0.66, n=880)` (`status=supported`).
 
 ---
 

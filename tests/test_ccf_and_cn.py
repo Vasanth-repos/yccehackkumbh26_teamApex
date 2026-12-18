@@ -35,6 +35,13 @@ def test_tcga_absolute_table_lookup_and_custom_seg(tmp_path: pathlib.Path) -> No
     assert "3" in segs
     assert segs["3"][0].major_cn == 2.0 and segs["3"][0].minor_cn == 0.0
 
+    # Verify real pulled TCGA_mastercalls.abs_segtabs.fixed.txt (Modal_HSCN_1/2 + float chromosomes)
+    abs_seg = _REPO_ROOT / "TCGA_mastercalls.abs_segtabs.fixed.txt"
+    tcga_segs = load_segments_for_sample(abs_seg, sample_id="TCGA-OR-A5J1-01A-11D-A29H-01")
+    assert "1" in tcga_segs and len(tcga_segs["1"]) >= 3
+    assert tcga_segs["1"][0].source == "tcga_abs_segtabs"
+    assert tcga_segs["1"][1].major_cn == 2.0 and tcga_segs["1"][1].minor_cn == 1.0
+
 
 def test_vaf_vs_ccf_calibration_and_missing_purity_abstention() -> None:
     cfg = load_module3_config()["ccf"]

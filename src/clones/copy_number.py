@@ -103,6 +103,17 @@ def lookup_tcga_absolute_sample(
     )
 
 
+def _normalize_seg_chrom(raw_chrom: str) -> Optional[str]:
+    s = raw_chrom.strip()
+    if s.endswith(".0"):
+        s = s[:-2]
+    if s == "23":
+        return "X"
+    if s == "24":
+        return "Y"
+    return normalize_chromosome(s)
+
+
 def load_segments_for_sample(
     seg_path: pathlib.Path,
     sample_id: Optional[str] = None,
@@ -118,6 +129,7 @@ def load_segments_for_sample(
     segments: Dict[str, List[CopyNumberSegment]] = {}
     sid_u = sample_id.strip().upper() if sample_id else None
     prefix15 = sid_u[:15] if sid_u else None
+    seg_src = "tcga_abs_segtabs" if "abs_segtabs" in seg_path.name.lower() else "seg_file"
 
     with opener(seg_path, "rt", encoding="utf-8", errors="replace") as fh:
         header_line = fh.readline().rstrip("\r\n")
@@ -130,22 +142,36 @@ def load_segments_for_sample(
         idx_chr = next((col_l[k] for k in ("chromosome", "chrom", "chr") if k in col_l), None)
         idx_start = next((col_l[k] for k in ("start", "start.bp", "start_position", "loc.start") if k in col_l), None)
         idx_end = next((col_l[k] for k in ("end", "end.bp", "end_position", "loc.end") if k in col_l), None)
-        idx_maj = next((col_l[k] for k in ("major_copy_number", "major_cn", "modal_h2", "h2", "cna_maj") if k in col_l), None)
-        idx_min = next((col_l[k] for k in ("minor_copy_number", "minor_cn", "modal_h1", "h1", "cna_min") if k in col_l), None)
+        idx_maj = next(
+            (col_l[k] for k in ("major_copy_number", "major_cn", "modal_hscn_2", "modal_h2", "h2", "cna_maj") if k in col_l),
+            None,
+        )
+        idx_min = next(
+            (col_l[k] for k in ("minor_copy_number", "minor_cn", "modal_hscn_1", "modal_h1", "h1", "cna_min") if k in col_l),
+            None,
+        )
         idx_tot = next((col_l[k] for k in ("modal_total_cn", "total_cn", "tcn") if k in col_l), None)
 
         if idx_chr is None or idx_start is None or idx_end is None:
             return {}
 
         for line in fh:
+            if sid_u and idx_sample == 0 and prefix15:
+                # Fast prefilter avoids splitting ~2M unrelated TCGA rows
+                if prefix15 not in line[:48].upper():
+                    continue
             parts = line.rstrip("\r\n").split("\t")
             if len(parts) <= max(idx_chr, idx_start, idx_end):
                 continue
             if sid_u and idx_sample is not None:
                 row_s = parts[idx_sample].strip().upper()
-                if row_s != sid_u and not (prefix15 and row_s.startswith(prefix15)):
+                if (
+                    row_s != sid_u
+                    and not (prefix15 and row_s.startswith(prefix15))
+                    and not (row_s and sid_u.startswith(row_s))
+                ):
                     continue
-            chrom = normalize_chromosome(parts[idx_chr])
+            chrom = _normalize_seg_chrom(parts[idx_chr])
             if not chrom:
                 continue
             st = _parse_opt_int(parts[idx_start])
@@ -173,7 +199,7 @@ def load_segments_for_sample(
                     end=en,
                     major_cn=max(0.0, maj),
                     minor_cn=max(0.0, min_c),
-                    source="seg_file",
+                    source=seg_src,
                 )
             )
 
