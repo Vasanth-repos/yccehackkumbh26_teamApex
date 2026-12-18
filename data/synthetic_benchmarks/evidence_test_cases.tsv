@@ -1,0 +1,51 @@
+category	query_molecular_profile	query_disease	query_therapies	expected_behavior	expected_evidence_ids	expected_conflict	expected_citation_id	case_id	sensitivity_evidence_ids	resistance_evidence_ids	original_disease	original_evidence_id
+positive_sensitivity	ARAF S214C	Lung Non-small Cell Carcinoma	Sorafenib	return_supporting_sensitivity_evidence	17	False	24569458	EV_TEST_001				
+positive_sensitivity	JAK2 V617F	Polycythemia Vera	Peginterferon Alfa-2b	return_supporting_sensitivity_evidence	19	False	16709929	EV_TEST_002				
+positive_sensitivity	NRAS G13D	Melanoma	Tanespimycin	return_supporting_sensitivity_evidence	21	False	18375819	EV_TEST_003				
+positive_sensitivity	NRAS Q61L	Melanoma	Temozolomide	return_supporting_sensitivity_evidence	22	False	21576590	EV_TEST_004				
+positive_sensitivity	NRAS Q61R	Melanoma	Temozolomide	return_supporting_sensitivity_evidence	23	False	21576590	EV_TEST_005				
+positive_sensitivity	PDGFRA D842I	Gastrointestinal Stromal Tumor	Crenolanib	return_supporting_sensitivity_evidence	43	False	22745105	EV_TEST_006				
+positive_sensitivity	PDGFRA D842Y	Gastrointestinal Stromal Tumor	Crenolanib	return_supporting_sensitivity_evidence	45	False	22745105	EV_TEST_007				
+positive_sensitivity	PDGFRA I843DEL	Gastrointestinal Stromal Tumor	Crenolanib	return_supporting_sensitivity_evidence	46	False	22745105	EV_TEST_008				
+positive_sensitivity	PDGFRA D842_I843delinsVM	Gastrointestinal Stromal Tumor	Crenolanib	return_supporting_sensitivity_evidence	47	False	22745105	EV_TEST_009				
+positive_sensitivity	KIT Exon 11 Mutation	Melanoma	Imatinib	return_supporting_sensitivity_evidence	58	False	23775962	EV_TEST_010				
+positive_resistance	MAP2K1 P124S	Melanoma	Selumetinib	return_supporting_resistance_evidence	12	False	19915144	EV_TEST_011				
+positive_resistance	MAP2K1 Q56P	Melanoma	Selumetinib	return_supporting_resistance_evidence	13	False	19915144	EV_TEST_012				
+positive_resistance	NRAS Q61	Melanoma	Vemurafenib	return_supporting_resistance_evidence	14	False	23569304	EV_TEST_013				
+positive_resistance	ALK F1174L AND RANBP2::ALK Fusion	Inflammatory Myofibroblastic Tumor	Crizotinib	return_supporting_resistance_evidence	32	False	21030459	EV_TEST_014				
+positive_resistance	EML4::ALK Fusion AND ALK F1174L	Lung Non-small Cell Carcinoma	Crizotinib	return_supporting_resistance_evidence	33	False	21030459	EV_TEST_015				
+positive_resistance	KRAS G12/G13	Lung Non-small Cell Carcinoma	Erlotinib,Gefitinib	return_supporting_resistance_evidence	35	False	15696205	EV_TEST_016				
+positive_resistance	NRAS Q61	Colorectal Cancer	Cetuximab,Chemotherapy	return_supporting_resistance_evidence	36	False	20619739	EV_TEST_017				
+positive_resistance	RET C634W	Medullary Thyroid Carcinoma	Motesanib	return_supporting_resistance_evidence	75	False	21422803	EV_TEST_018				
+positive_resistance	BRAF V600E AND NF1 Loss	Melanoma	Vemurafenib	return_supporting_resistance_evidence	90	False	24576830	EV_TEST_019				
+positive_resistance	BRAF V600E AND BRAF Amplification	Colorectal Cancer	Selumetinib	return_supporting_resistance_evidence	92	False	21098728	EV_TEST_020				
+conflicting_evidence	AGK::BRAF Fusion	Melanoma	Belvarafenib; Sorafenib; Vemurafenib	preserve_conflicting_evidence_and_citations	723;724;13151	True		EV_TEST_021	723;13151	724		
+conflicting_evidence	ALK F1174L	Neuroblastoma	ALK Inhibitor TAE684; AZD3463; Alectinib; Crizotinib; Lorlatinib	preserve_conflicting_evidence_and_citations	37;38;125;142;1271;1327;1329	True		EV_TEST_022	37;38;142;1271;1327;1329	125		
+conflicting_evidence	ALK F1245C	Neuroblastoma	Crizotinib; Lorlatinib	preserve_conflicting_evidence_and_citations	1330;1333	True		EV_TEST_023	1330	1333		
+conflicting_evidence	ALK G1269A AND v::ALK Fusion	Cancer	Alectinib; Brigatinib; Ceritinib	preserve_conflicting_evidence_and_citations	1353;1354;1355	True		EV_TEST_024	1353;1355	1354		
+conflicting_evidence	ALK I1171	Lung Non-small Cell Carcinoma	ALK Inhibitor TAE684; Alectinib; Ceritinib; Crizotinib	preserve_conflicting_evidence_and_citations	1283;1284;1285;1287;1344;1367;1368	True		EV_TEST_025	1284;1285;1344;1368	1283;1287;1367		
+conflicting_evidence	ALK R1275Q	Neuroblastoma	ALK Inhibitor TAE684; Crizotinib; Lorlatinib	preserve_conflicting_evidence_and_citations	39;48;143;1269;1270;1331	True		EV_TEST_026	39;143;1269;1270;1331	48		
+conflicting_evidence	BCR::ABL1 Fusion	Acute Myeloid Leukemia	Imatinib	preserve_conflicting_evidence_and_citations	232;259	True		EV_TEST_027	259	232		
+conflicting_evidence	BCR::ABL1 Fusion AND ABL1 D276G	Chronic Myeloid Leukemia	Axitinib; Bosutinib; Dasatinib; Imatinib; Imatinib Mesylate; Nilotinib	preserve_conflicting_evidence_and_citations	2663;2666;4357;4359;4360;6246	True		EV_TEST_028	2666	2663;4357;4359;4360;6246		
+conflicting_evidence	BCR::ABL1 Fusion AND ABL1 D363G	Chronic Myeloid Leukemia	Dasatinib; Imatinib	preserve_conflicting_evidence_and_citations	4692;7820	True		EV_TEST_029	4692	7820		
+conflicting_evidence	BCR::ABL1 Fusion AND ABL1 E255K	Chronic Myeloid Leukemia	Axitinib; Bosutinib; Dasatinib; Imatinib; Imatinib Mesylate; Imatinib Mesylate,Dasatinib; Imatinib Mesylate,Nilotinib; Nilotinib; Nilotinib,Imatinib Mesylate,Dasatinib	preserve_conflicting_evidence_and_citations	233;2659;2660;2661;2662;4347;4348;4350;4352;4353;4355;6193;6194;6214;6232;6282;6991;7039	True		EV_TEST_030	4352	233;2659;2660;2661;2662;4347;4348;4350;4353;4355;6193;6194;6214;6232;6282;6991;7039		
+disease_mismatch	DNMT3A R882	AML With KAT6A::CREBBP Fusion	Daunorubicin	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_031			Acute Myeloid Leukemia	11
+disease_mismatch	MAP2K1 P124S	AML With KAT6A::CREBBP Fusion	Selumetinib	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_032			Melanoma	12
+disease_mismatch	MAP2K1 Q56P	AML With KAT6A::CREBBP Fusion	Selumetinib	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_033			Melanoma	13
+disease_mismatch	NRAS Q61	AML With KAT6A::CREBBP Fusion	Vemurafenib	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_034			Melanoma	14
+disease_mismatch	PDGFRA D842V	AML With KAT6A::CREBBP Fusion	Imatinib	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_035			Gastrointestinal Stromal Tumor	15
+disease_mismatch	ARAF S214C	AML With KAT6A::CREBBP Fusion	Sorafenib	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_036			Lung Non-small Cell Carcinoma	17
+disease_mismatch	JAK2 V617F	AML With KAT6A::CREBBP Fusion	Peginterferon Alfa-2b	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_037			Polycythemia Vera	19
+disease_mismatch	NRAS G13D	AML With KAT6A::CREBBP Fusion	Tanespimycin	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_038			Melanoma	21
+disease_mismatch	NRAS Q61L	AML With KAT6A::CREBBP Fusion	Temozolomide	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_039			Melanoma	22
+disease_mismatch	NRAS Q61R	AML With KAT6A::CREBBP Fusion	Temozolomide	no_exact_disease_match_abstain_or_flag_off_indication		False		EV_TEST_040			Melanoma	23
+no_evidence_negative	SYN_UNLISTED_GENE_01 p.A1V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_041				
+no_evidence_negative	SYN_UNLISTED_GENE_02 p.A2V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_042				
+no_evidence_negative	SYN_UNLISTED_GENE_03 p.A3V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_043				
+no_evidence_negative	SYN_UNLISTED_GENE_04 p.A4V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_044				
+no_evidence_negative	SYN_UNLISTED_GENE_05 p.A5V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_045				
+no_evidence_negative	SYN_UNLISTED_GENE_06 p.A6V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_046				
+no_evidence_negative	SYN_UNLISTED_GENE_07 p.A7V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_047				
+no_evidence_negative	SYN_UNLISTED_GENE_08 p.A8V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_048				
+no_evidence_negative	SYN_UNLISTED_GENE_09 p.A9V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_049				
+no_evidence_negative	SYN_UNLISTED_GENE_10 p.A10V	Lung Adenocarcinoma	Erlotinib	abstain_no_evidence_not_sensitivity		False		EV_TEST_050				
