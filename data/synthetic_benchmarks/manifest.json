@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "seeds": {
+    "planted_clone": 202612,
+    "null_tumor": 202613
+  },
+  "summary": {
+    "planted_clone_samples": 4,
+    "planted_clone_variants": 355,
+    "null_flat_samples": 5,
+    "null_low_burden_samples": 5,
+    "null_flags_samples": 3,
+    "null_flags_variants": 120,
+    "evidence_cases": 50,
+    "evidence_counts_by_category": {
+      "positive_sensitivity": 10,
+      "positive_resistance": 10,
+      "conflicting_evidence": 10,
+      "disease_mismatch": 10,
+      "no_evidence_negative": 10
+    }
+  },
+  "files": [
+    {
+      "path": "evidence_benchmark.json",
+      "size_bytes": 23891,
+      "sha256": "29b9571530998f30f8d5872808a674a76abf5286095fedc32e50d967c2cabbfe"
+    },
+    {
+      "path": "evidence_test_cases.tsv",
+      "size_bytes": 8419,
+      "sha256": "aa69ed713d747cca73c9d139312ffb289ac7dec1e4da3fe8e850a6895e3fa2e7"
+    },
+    {
+      "path": "null_tumor_benchmark.json",
+      "size_bytes": 86721,
+      "sha256": "bbdee245b3af145b841b0b36f8c3772312de033343321eb4529fbe760c1f9b94"
+    },
+    {
+      "path": "null_tumor_flags_variants.tsv",
+      "size_bytes": 13943,
+      "sha256": "559ae216f8b97689f8fbacf688586f693b865b437b52019ebf40b1f03f71810d"
+    },
+    {
+      "path": "planted_clone_truth.json",
+      "size_bytes": 262414,
+      "sha256": "641582b077224a93c7975fe89f59cd1de3bc7b932bc7c8f53cfd40d597833d93"
+    },
+    {
+      "path": "planted_clone_variants.tsv",
+      "size_bytes": 58069,
+      "sha256": "494f1c495c911eacbd23ff8e5313ae983c29d2a7d1fa15583ba45eacecc96de7"
+    }
+  ]
+}

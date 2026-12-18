@@ -1,0 +1,756 @@
+{
+  "benchmark_name": "evidence_test",
+  "civic_snapshot": "01-Dec-2026-AcceptedClinicalEvidenceSummaries.tsv",
+  "n_cases": 50,
+  "counts_by_category": {
+    "positive_sensitivity": 10,
+    "positive_resistance": 10,
+    "conflicting_evidence": 10,
+    "disease_mismatch": 10,
+    "no_evidence_negative": 10
+  },
+  "test_cases": [
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "ARAF S214C",
+      "query_disease": "Lung Non-small Cell Carcinoma",
+      "query_therapies": "Sorafenib",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "17"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "24569458",
+      "case_id": "EV_TEST_001"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "JAK2 V617F",
+      "query_disease": "Polycythemia Vera",
+      "query_therapies": "Peginterferon Alfa-2b",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "19"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "16709929",
+      "case_id": "EV_TEST_002"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "NRAS G13D",
+      "query_disease": "Melanoma",
+      "query_therapies": "Tanespimycin",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "21"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "18375819",
+      "case_id": "EV_TEST_003"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "NRAS Q61L",
+      "query_disease": "Melanoma",
+      "query_therapies": "Temozolomide",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "22"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "21576590",
+      "case_id": "EV_TEST_004"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "NRAS Q61R",
+      "query_disease": "Melanoma",
+      "query_therapies": "Temozolomide",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "23"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "21576590",
+      "case_id": "EV_TEST_005"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "PDGFRA D842I",
+      "query_disease": "Gastrointestinal Stromal Tumor",
+      "query_therapies": "Crenolanib",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "43"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "22745105",
+      "case_id": "EV_TEST_006"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "PDGFRA D842Y",
+      "query_disease": "Gastrointestinal Stromal Tumor",
+      "query_therapies": "Crenolanib",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "45"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "22745105",
+      "case_id": "EV_TEST_007"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "PDGFRA I843DEL",
+      "query_disease": "Gastrointestinal Stromal Tumor",
+      "query_therapies": "Crenolanib",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "46"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "22745105",
+      "case_id": "EV_TEST_008"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "PDGFRA D842_I843delinsVM",
+      "query_disease": "Gastrointestinal Stromal Tumor",
+      "query_therapies": "Crenolanib",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "47"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "22745105",
+      "case_id": "EV_TEST_009"
+    },
+    {
+      "category": "positive_sensitivity",
+      "query_molecular_profile": "KIT Exon 11 Mutation",
+      "query_disease": "Melanoma",
+      "query_therapies": "Imatinib",
+      "expected_behavior": "return_supporting_sensitivity_evidence",
+      "expected_evidence_ids": [
+        "58"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "23775962",
+      "case_id": "EV_TEST_010"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "MAP2K1 P124S",
+      "query_disease": "Melanoma",
+      "query_therapies": "Selumetinib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "12"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "19915144",
+      "case_id": "EV_TEST_011"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "MAP2K1 Q56P",
+      "query_disease": "Melanoma",
+      "query_therapies": "Selumetinib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "13"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "19915144",
+      "case_id": "EV_TEST_012"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "NRAS Q61",
+      "query_disease": "Melanoma",
+      "query_therapies": "Vemurafenib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "14"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "23569304",
+      "case_id": "EV_TEST_013"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "ALK F1174L AND RANBP2::ALK Fusion",
+      "query_disease": "Inflammatory Myofibroblastic Tumor",
+      "query_therapies": "Crizotinib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "32"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "21030459",
+      "case_id": "EV_TEST_014"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "EML4::ALK Fusion AND ALK F1174L",
+      "query_disease": "Lung Non-small Cell Carcinoma",
+      "query_therapies": "Crizotinib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "33"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "21030459",
+      "case_id": "EV_TEST_015"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "KRAS G12/G13",
+      "query_disease": "Lung Non-small Cell Carcinoma",
+      "query_therapies": "Erlotinib,Gefitinib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "35"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "15696205",
+      "case_id": "EV_TEST_016"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "NRAS Q61",
+      "query_disease": "Colorectal Cancer",
+      "query_therapies": "Cetuximab,Chemotherapy",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "36"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "20619739",
+      "case_id": "EV_TEST_017"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "RET C634W",
+      "query_disease": "Medullary Thyroid Carcinoma",
+      "query_therapies": "Motesanib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "75"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "21422803",
+      "case_id": "EV_TEST_018"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "BRAF V600E AND NF1 Loss",
+      "query_disease": "Melanoma",
+      "query_therapies": "Vemurafenib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "90"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "24576830",
+      "case_id": "EV_TEST_019"
+    },
+    {
+      "category": "positive_resistance",
+      "query_molecular_profile": "BRAF V600E AND BRAF Amplification",
+      "query_disease": "Colorectal Cancer",
+      "query_therapies": "Selumetinib",
+      "expected_behavior": "return_supporting_resistance_evidence",
+      "expected_evidence_ids": [
+        "92"
+      ],
+      "expected_conflict": false,
+      "expected_citation_id": "21098728",
+      "case_id": "EV_TEST_020"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "AGK::BRAF Fusion",
+      "query_disease": "Melanoma",
+      "query_therapies": "Belvarafenib; Sorafenib; Vemurafenib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "723",
+        "724",
+        "13151"
+      ],
+      "sensitivity_evidence_ids": [
+        "723",
+        "13151"
+      ],
+      "resistance_evidence_ids": [
+        "724"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_021"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "ALK F1174L",
+      "query_disease": "Neuroblastoma",
+      "query_therapies": "ALK Inhibitor TAE684; AZD3463; Alectinib; Crizotinib; Lorlatinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "37",
+        "38",
+        "125",
+        "142",
+        "1271",
+        "1327",
+        "1329"
+      ],
+      "sensitivity_evidence_ids": [
+        "37",
+        "38",
+        "142",
+        "1271",
+        "1327",
+        "1329"
+      ],
+      "resistance_evidence_ids": [
+        "125"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_022"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "ALK F1245C",
+      "query_disease": "Neuroblastoma",
+      "query_therapies": "Crizotinib; Lorlatinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "1330",
+        "1333"
+      ],
+      "sensitivity_evidence_ids": [
+        "1330"
+      ],
+      "resistance_evidence_ids": [
+        "1333"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_023"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "ALK G1269A AND v::ALK Fusion",
+      "query_disease": "Cancer",
+      "query_therapies": "Alectinib; Brigatinib; Ceritinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "1353",
+        "1354",
+        "1355"
+      ],
+      "sensitivity_evidence_ids": [
+        "1353",
+        "1355"
+      ],
+      "resistance_evidence_ids": [
+        "1354"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_024"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "ALK I1171",
+      "query_disease": "Lung Non-small Cell Carcinoma",
+      "query_therapies": "ALK Inhibitor TAE684; Alectinib; Ceritinib; Crizotinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "1283",
+        "1284",
+        "1285",
+        "1287",
+        "1344",
+        "1367",
+        "1368"
+      ],
+      "sensitivity_evidence_ids": [
+        "1284",
+        "1285",
+        "1344",
+        "1368"
+      ],
+      "resistance_evidence_ids": [
+        "1283",
+        "1287",
+        "1367"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_025"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "ALK R1275Q",
+      "query_disease": "Neuroblastoma",
+      "query_therapies": "ALK Inhibitor TAE684; Crizotinib; Lorlatinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "39",
+        "48",
+        "143",
+        "1269",
+        "1270",
+        "1331"
+      ],
+      "sensitivity_evidence_ids": [
+        "39",
+        "143",
+        "1269",
+        "1270",
+        "1331"
+      ],
+      "resistance_evidence_ids": [
+        "48"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_026"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "BCR::ABL1 Fusion",
+      "query_disease": "Acute Myeloid Leukemia",
+      "query_therapies": "Imatinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "232",
+        "259"
+      ],
+      "sensitivity_evidence_ids": [
+        "259"
+      ],
+      "resistance_evidence_ids": [
+        "232"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_027"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "BCR::ABL1 Fusion AND ABL1 D276G",
+      "query_disease": "Chronic Myeloid Leukemia",
+      "query_therapies": "Axitinib; Bosutinib; Dasatinib; Imatinib; Imatinib Mesylate; Nilotinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "2663",
+        "2666",
+        "4357",
+        "4359",
+        "4360",
+        "6246"
+      ],
+      "sensitivity_evidence_ids": [
+        "2666"
+      ],
+      "resistance_evidence_ids": [
+        "2663",
+        "4357",
+        "4359",
+        "4360",
+        "6246"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_028"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "BCR::ABL1 Fusion AND ABL1 D363G",
+      "query_disease": "Chronic Myeloid Leukemia",
+      "query_therapies": "Dasatinib; Imatinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "4692",
+        "7820"
+      ],
+      "sensitivity_evidence_ids": [
+        "4692"
+      ],
+      "resistance_evidence_ids": [
+        "7820"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_029"
+    },
+    {
+      "category": "conflicting_evidence",
+      "query_molecular_profile": "BCR::ABL1 Fusion AND ABL1 E255K",
+      "query_disease": "Chronic Myeloid Leukemia",
+      "query_therapies": "Axitinib; Bosutinib; Dasatinib; Imatinib; Imatinib Mesylate; Imatinib Mesylate,Dasatinib; Imatinib Mesylate,Nilotinib; Nilotinib; Nilotinib,Imatinib Mesylate,Dasatinib",
+      "expected_behavior": "preserve_conflicting_evidence_and_citations",
+      "expected_evidence_ids": [
+        "233",
+        "2659",
+        "2660",
+        "2661",
+        "2662",
+        "4347",
+        "4348",
+        "4350",
+        "4352",
+        "4353",
+        "4355",
+        "6193",
+        "6194",
+        "6214",
+        "6232",
+        "6282",
+        "6991",
+        "7039"
+      ],
+      "sensitivity_evidence_ids": [
+        "4352"
+      ],
+      "resistance_evidence_ids": [
+        "233",
+        "2659",
+        "2660",
+        "2661",
+        "2662",
+        "4347",
+        "4348",
+        "4350",
+        "4353",
+        "4355",
+        "6193",
+        "6194",
+        "6214",
+        "6232",
+        "6282",
+        "6991",
+        "7039"
+      ],
+      "expected_conflict": true,
+      "case_id": "EV_TEST_030"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "DNMT3A R882",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Daunorubicin",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Acute Myeloid Leukemia",
+      "original_evidence_id": "11",
+      "case_id": "EV_TEST_031"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "MAP2K1 P124S",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Selumetinib",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Melanoma",
+      "original_evidence_id": "12",
+      "case_id": "EV_TEST_032"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "MAP2K1 Q56P",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Selumetinib",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Melanoma",
+      "original_evidence_id": "13",
+      "case_id": "EV_TEST_033"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "NRAS Q61",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Vemurafenib",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Melanoma",
+      "original_evidence_id": "14",
+      "case_id": "EV_TEST_034"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "PDGFRA D842V",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Imatinib",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Gastrointestinal Stromal Tumor",
+      "original_evidence_id": "15",
+      "case_id": "EV_TEST_035"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "ARAF S214C",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Sorafenib",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Lung Non-small Cell Carcinoma",
+      "original_evidence_id": "17",
+      "case_id": "EV_TEST_036"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "JAK2 V617F",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Peginterferon Alfa-2b",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Polycythemia Vera",
+      "original_evidence_id": "19",
+      "case_id": "EV_TEST_037"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "NRAS G13D",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Tanespimycin",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Melanoma",
+      "original_evidence_id": "21",
+      "case_id": "EV_TEST_038"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "NRAS Q61L",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Temozolomide",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Melanoma",
+      "original_evidence_id": "22",
+      "case_id": "EV_TEST_039"
+    },
+    {
+      "category": "disease_mismatch",
+      "query_molecular_profile": "NRAS Q61R",
+      "query_disease": "AML With KAT6A::CREBBP Fusion",
+      "query_therapies": "Temozolomide",
+      "expected_behavior": "no_exact_disease_match_abstain_or_flag_off_indication",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "original_disease": "Melanoma",
+      "original_evidence_id": "23",
+      "case_id": "EV_TEST_040"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_01 p.A1V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_041"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_02 p.A2V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_042"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_03 p.A3V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_043"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_04 p.A4V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_044"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_05 p.A5V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_045"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_06 p.A6V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_046"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_07 p.A7V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_047"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_08 p.A8V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_048"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_09 p.A9V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_049"
+    },
+    {
+      "category": "no_evidence_negative",
+      "query_molecular_profile": "SYN_UNLISTED_GENE_10 p.A10V",
+      "query_disease": "Lung Adenocarcinoma",
+      "query_therapies": "Erlotinib",
+      "expected_behavior": "abstain_no_evidence_not_sensitivity",
+      "expected_evidence_ids": [],
+      "expected_conflict": false,
+      "case_id": "EV_TEST_050"
+    }
+  ]
+}
