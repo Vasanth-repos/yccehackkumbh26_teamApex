@@ -20,7 +20,7 @@ from src.reporting.concordance import (
 from src.resistance.civic_loader import CivicReferenceIndex, load_civic_reference
 from src.resistance.gdsc_model import GDSCTrainedBundle, train_and_cache_gdsc_model
 from src.resistance.pipeline import load_module4_config, run_module4 as run_resistance_rotation
-from src.signatures.pipeline import run_module1 as run_signature_recovery
+from src.signatures.pipeline import load_module1_config, run_module1 as run_signature_recovery
 
 _REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -65,6 +65,7 @@ def run_full_pipeline(
     cancer_type: Optional[str] = None,
     output_dir: Optional[str | pathlib.Path] = None,
     n_permutations: int = 200,
+    fast_interactive: bool = False,
     cache: Optional[PlatformReferenceCache] = None,
     progress_cb: Optional[Callable[[str, str, int], None]] = None,
     repo_root: Optional[str | pathlib.Path] = None,
@@ -91,9 +92,14 @@ def run_full_pipeline(
 
     # 1. Shared Preprocessing + Module 1: Mutational Signature Recovery
     _notify("module1", "Running shared variant QC & COSMIC v3.6 mutational signature recovery...", 12)
+    m1_cfg = load_module1_config(repo_root=root)
+    if fast_interactive:
+        m1_cfg.setdefault("bootstrap", {})["n_resamples"] = 30
+        m1_cfg.setdefault("output", {})["generate_plots"] = False
     m1_res = run_signature_recovery(
         input_path=in_p,
         metadata=meta,
+        config=m1_cfg,
         output_dir=m1_dir,
     )
     m1_dict = m1_res.to_dict()

@@ -21,8 +21,9 @@ def test_module6_concordance_links_dna_repair_axis_and_flags_abstentions():
         m1_dict={
             "sbs_result_status": "supported",
             "id_result_status": "supported",
-            "sbs_signatures": [{"signature_name": "SBS3", "relative_exposure": 0.62, "bootstrap_stability": 0.91}],
-            "id_signatures": [{"signature_name": "ID6", "relative_exposure": 0.55, "bootstrap_stability": 0.88}],
+            "sbs_exposures": [{"signature_id": "SBS3", "relative_exposure": 0.62, "bootstrap_stability": 0.91}],
+            "id_exposures": [{"signature_id": "ID6", "relative_exposure": 0.55, "bootstrap_stability": 0.88}],
+            "biological_interpretations": [{"process_name": "HRD DNA repair", "supporting_signatures": ["SBS3", "ID6"]}],
             "quality_warnings": [],
         },
         m2_dict={
@@ -55,6 +56,8 @@ def test_module6_concordance_links_dna_repair_axis_and_flags_abstentions():
     assert rep["concordant_biological_axes"][0]["concordance_status"] == "strong_concordance"
     assert rep["concordant_biological_axes"][0]["module4_clonal_timing"][0]["shared_drivers"] == ["BRCA1"]
     assert rep["agreements"]
+    assert isinstance(rep.get("oncology_board"), list)
+    assert any(item["drug_name"] == "Olaparib" and item["civic_citations"] and item["reactome_citations"] for item in rep["oncology_board"])
 
 
 def test_full_pipeline_maf_and_ui_dashboard_generation(tmp_path: pathlib.Path):
@@ -93,7 +96,10 @@ def test_fastapi_workstation_endpoints():
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "MED-03 Pan-Cancer Genomic Intelligence" in home.text
+    assert "MED-03 | Pan-Cancer Genomic Intelligence Workbench" in home.text
+
+    pj = client.get("/assets/plotly.min.js")
+    assert pj.status_code == 200
 
     runs = client.get("/api/runs")
     assert runs.status_code == 200

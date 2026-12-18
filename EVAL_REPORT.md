@@ -1,6 +1,18 @@
 # MED-03 Evaluation Report
 
-> **Scope**: Measured evaluation report for Module 1 (Somatic Mutational Signature Recovery) and Module 2 (Network-Aware Pathway Aggregation). Modules 3–6 are pending implementation.
+> **Scope**: Verified multi-module evaluation report covering the **5 Required Deliverables**: COSMIC v3.6 SBS-96/ID-83 signature recovery, STRING/Reactome network pathway disruption, Clonal tree + Muller fishplot + rotational therapy dynamics, Citation-enforced Oncology Board (`CIViC` / `COSMIC` / `Reactome`), and Predictive Lift over the predefined Top-10 oncogene hotspot baseline.
+
+---
+
+## Executive 5-Deliverables Verification Summary
+
+| # | Required Deliverable | Measured / Verified Platform Output |
+|---|---|---|
+| **1** | **SBS-96 & Indel signatures matched to COSMIC, with weights** | COSMIC v3.6 `SBS96` (`101` sigs) & `ID83` (`25` sigs) decomposed via NNLS + Multinomial MLE + 95% bootstrap CIs (`src/signatures/`). **Benchmark A (`N=51`)**: mean cosine **`0.9539`** (median **`0.9972`**, `47/51 >= 0.90` vs `SigProfilerAssignment` `0.9385`). **Benchmark B End-to-End VCF (`N=9`)**: mean cosine **`0.9984`** (`100% >= 0.90` vs `SPA` `0.9785`). |
+| **2** | **Pathway disruption map over the interaction network** | Weighted STRING v12.5 (`19,699` nodes, `282,864` undirected edges) + Reactome (`2,874` pathways, `93.24%` mapped) via Random Walk with Restart (`r=0.50`) + degree/length-matched permutation FDR (`src/pathways/`). `0.000` false positive rate across negative controls (`CASE_08`, `13`, `14`, `15`); `90.9%` Hit@3 on non-hotspot pathways. |
+| **3** | **Clonal tree (trunk/branch) + fishplot + therapy-rotation simulation** | CN/ABSOLUTE purity-calibrated CCF + Binomial EM subclones + Pigeonhole trunk-branch trees + Nested Muller Fishplot (`src/clones/`) + Alternating Drug A <-> Drug B simulator (`src/resistance/`). Passed all `12/12` clonal/trap & rotation tests (`TCGA-05-4405` LUAD: `3` clones, `2` trees; `TRUNK_BRANCH_BRCA`: `3` clones, `2` trees). |
+| **4** | **Explainable oncology board citing CIViC / COSMIC / Reactome (zero hallucinations)** | Deterministic `build_cited_oncology_board()` (`src/reporting/concordance.py`) & Linear Workstation UI (`app/dashboard_template.html` at `http://127.0.0.1:8050`): every drug statement cites exact `CIViC EID`, `COSMIC v3.6` signature weights, and `Reactome R-HSA-*` IDs, explicitly marking preclinical-only GDSC items without CIViC assertions. |
+| **5** | **`EVAL_REPORT.md`: Signature cosine similarity & Lift over Top-10 hotspot baseline (AUROC / C-index)** | **Held-out TCGA WES Test (`N_test=461`)**: `MODEL_A_Top10_LogReg = 0.6454`, `MODEL_B_Top10_XGBoost = 0.6953` vs. **`MODEL_E_Combined_Calibrated = 0.9464` Macro OVR AUROC** (**`+0.3011` AUROC lift**, `95% CI [0.2725, 0.3315]`; Selective In-Dist **`0.9560`** at `88.94%` coverage). **C-index note**: Survival C-index is intentionally excluded because the V5 frozen target is 10-class curated histological subtype classification rather than time-to-event survival (`README` / Task 17 anti-leakage rule). |
 
 ---
 

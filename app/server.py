@@ -11,7 +11,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -26,6 +26,24 @@ _RUNS_ROOT = REPO_ROOT / "outputs" / "full_pipeline"
 _CACHE_LOCK = threading.Lock()
 _CACHE: Optional[PlatformReferenceCache] = None
 _JOBS: Dict[str, Dict[str, Any]] = {}
+
+
+def _find_local_plotly() -> Optional[pathlib.Path]:
+    try:
+        import plotly
+
+        p = pathlib.Path(plotly.__file__).parent / "package_data" / "plotly.min.js"
+        return p if p.exists() else None
+    except Exception:
+        return None
+
+
+@app.get("/assets/plotly.min.js")
+def local_plotly_js() -> FileResponse:
+    p = _find_local_plotly()
+    if p is None:
+        raise HTTPException(status_code=404, detail="Local plotly.min.js asset not found.")
+    return FileResponse(p, media_type="application/javascript")
 
 
 def _get_cache() -> PlatformReferenceCache:
@@ -136,7 +154,8 @@ async def start_analysis(
                 metadata=meta,
                 cancer_type=cancer_type,
                 output_dir=out_dir,
-                n_permutations=200,
+                n_permutations=100,
+                fast_interactive=True,
                 cache=cache,
                 progress_cb=_cb,
                 repo_root=REPO_ROOT,

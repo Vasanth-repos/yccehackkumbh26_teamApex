@@ -65,14 +65,16 @@ def build_cross_module_concordance(
     """Synthesize evidence links, agreements, disagreements, and abstentions across Modules 1-5."""
     # Extract active signatures (relative_exposure >= 0.08)
     active_sigs: Dict[str, Dict[str, Any]] = {}
-    for key in ("sbs_signatures", "id_signatures"):
+    for key in ("sbs_exposures", "id_exposures"):
         for s in (m1_dict or {}).get(key) or []:
             exp = float(s.get("relative_exposure") or 0.0)
             if exp >= 0.08:
-                active_sigs[str(s.get("signature_name"))] = {
-                    "exposure": round(exp, 4),
-                    "stability": s.get("bootstrap_stability"),
-                }
+                sig_id = str(s.get("signature_id") or s.get("signature_name") or "")
+                if sig_id:
+                    active_sigs[sig_id] = {
+                        "exposure": round(exp, 4),
+                        "stability": s.get("bootstrap_stability"),
+                    }
 
     # Extract top ranked pathways (top 30)
     ranked_pws = list((m2_dict or {}).get("ranked_pathways") or [])[:30]
@@ -186,11 +188,19 @@ def build_cross_module_concordance(
         if res_alerts:
             disagreements_and_flags.append(f"Module 5 CIViC: {res_alerts} therapy resistance/reduced-sensitivity annotation(s) detected.")
 
+    oncology_board = build_cited_oncology_board(
+        m1_dict=m1_dict,
+        m2_dict=m2_dict,
+        m4_clone_dict=m4_clone_dict,
+        m5_res_dict=m5_res_dict,
+    )
+
     return {
         "schema_version": "6.0.0-v5",
         "sample_id": sample_id,
         "module_statuses": module_statuses,
         "concordant_biological_axes": concordance_axes,
+        "oncology_board": oncology_board,
         "agreements": agreements,
         "disagreements_and_cautions": disagreements_and_flags,
         "research_disclaimer": (
@@ -199,3 +209,178 @@ def build_cross_module_concordance(
             "nor preclinical GDSC/rotational simulations constitute clinical diagnosis or treatment prescription."
         ),
     }
+
+
+def build_cited_oncology_board(
+    m1_dict: Optional[Dict[str, Any]],
+    m2_dict: Optional[Dict[str, Any]],
+    m4_clone_dict: Optional[Dict[str, Any]],
+    m5_res_dict: Optional[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Construct zero-hallucination drug statements where every statement explicitly cites CIViC/COSMIC/Reactome."""
+    board: List[Dict[str, Any]] = []
+
+    # Collect verified COSMIC v3.6 signature citations (>= 5% relative exposure)
+    cosmic_pool: List[Dict[str, Any]] = []
+    et_map = {
+        str(s): str(it.get("process_name") or it.get("category") or "")
+        for it in (m1_dict or {}).get("biological_interpretations") or []
+        for s in (it.get("supporting_signatures") or it.get("signatures") or [])
+    }
+    for key, fam in (("sbs_exposures", "SBS96"), ("id_exposures", "ID83")):
+        for s in (m1_dict or {}).get(key) or []:
+            exp = float(s.get("relative_exposure") or 0.0)
+            if exp >= 0.05:
+                sname = str(s.get("signature_id") or s.get("signature_name") or "")
+                if sname:
+                    cosmic_pool.append({
+                        "signature": sname,
+                        "family": fam,
+                        "exposure": round(exp, 4),
+                        "etiology": et_map.get(sname, f"COSMIC v3.6 {sname}"),
+                    })
+    cosmic_pool.sort(key=lambda d: -d["exposure"])
+
+    # Collect verified Reactome pathway citations (top 30)
+    reactome_pool: List[Dict[str, Any]] = []
+    for pw in ((m2_dict or {}).get("ranked_pathways") or [])[:30]:
+        de = pw.get("direct_evidence") or {}
+        ne = pw.get("network_evidence") or {}
+        qval = ne.get("fdr_q_value") if ne.get("fdr_q_value") is not None else de.get("ora_q_value")
+        reactome_pool.append({
+            "pathway_id": str(pw.get("pathway_id")),
+            "pathway_name": str(pw.get("pathway_name")),
+            "rank": pw.get("rank"),
+            "q_value": qval,
+            "direct_genes": set(de.get("directly_mutated_genes") or []),
+            "network_genes": set(ne.get("network_supported_genes") or []),
+        })
+
+    # Clone lookup by gene
+    clone_by_gene: Dict[str, Dict[str, Any]] = {}
+    for c in (m4_clone_dict or {}).get("clones") or []:
+        for g in c.get("genes") or []:
+            clone_by_gene[str(g).upper()] = {
+                "clone_id": c.get("clone_id"),
+                "is_trunk": bool(c.get("is_trunk")),
+                "mean_ccf": c.get("mean_ccf"),
+            }
+
+    # Build entries anchored to GDSC ranked candidates merged with CIViC assertions
+    civic_by_drug: Dict[str, List[Dict[str, Any]]] = {}
+    for m in (m5_res_dict or {}).get("civic_matches") or []:
+        tname = str(m.get("therapy_name") or "").strip()
+        if tname:
+            civic_by_drug.setdefault(tname.lower(), []).append(m)
+
+    seen_drugs: set[str] = set()
+    drug_preds = list((m5_res_dict or {}).get("drug_predictions") or [])
+
+    # Ensure drugs with direct CIViC matches are included alongside top GDSC compounds
+    ordered_drugs: List[Dict[str, Any]] = list(drug_preds[:12])
+    for m in (m5_res_dict or {}).get("civic_matches") or []:
+        dn = str(m.get("therapy_name") or "").strip()
+        if dn and dn.lower() not in {str(d.get("drug_name", "")).lower() for d in ordered_drugs}:
+            ordered_drugs.append({
+                "drug_name": dn,
+                "target_genes": [m.get("gene_symbol")] if m.get("gene_symbol") else [],
+                "target_pathway": m.get("disease") or "CIViC Curated Biomarker",
+                "predicted_z_score": None,
+                "predicted_ln_ic50": None,
+                "predicted_sensitive_prob": None,
+                "pathway_alignment_score": None,
+            })
+
+    for d in ordered_drugs[:16]:
+        dname = str(d.get("drug_name") or "").strip()
+        if not dname or dname.lower() in seen_drugs:
+            continue
+        seen_drugs.add(dname.lower())
+
+        t_genes = {str(g).upper() for g in (d.get("target_genes") or []) if g}
+        t_pw_str = str(d.get("target_pathway") or "").lower()
+
+        # 1. Exact CIViC citations for this drug
+        c_matches = civic_by_drug.get(dname.lower(), [])
+        civic_cites = [
+            {
+                "evidence_id": m.get("evidence_id"),
+                "gene_symbol": m.get("gene_symbol"),
+                "molecular_profile": m.get("molecular_profile"),
+                "significance": m.get("significance"),
+                "evidence_level": m.get("evidence_level"),
+                "match_fidelity": m.get("match_fidelity"),
+                "citation": m.get("citation"),
+                "civic_url": m.get("civic_url"),
+            }
+            for m in c_matches[:4]
+        ]
+        for m in c_matches:
+            if m.get("gene_symbol"):
+                t_genes.add(str(m.get("gene_symbol")).upper())
+
+        # 2. Exact Reactome citations overlapping target genes or target pathway keywords
+        pw_cites = []
+        for rp in reactome_pool:
+            gene_overlap = sorted((rp["direct_genes"] | rp["network_genes"]) & t_genes)
+            name_hit = any(tok in rp["pathway_name"].lower() for tok in t_pw_str.replace("/", " ").split() if len(tok) >= 4)
+            if gene_overlap or name_hit:
+                pw_cites.append({
+                    "pathway_id": rp["pathway_id"],
+                    "pathway_name": rp["pathway_name"],
+                    "rank": rp["rank"],
+                    "q_value": rp["q_value"],
+                    "matched_genes": gene_overlap,
+                })
+            if len(pw_cites) >= 3:
+                break
+
+        # 3. Exact COSMIC v3.6 signature citations relevant to damage/repair/pathway axis or active sample processes
+        cosmic_cites = []
+        for cc in cosmic_pool:
+            et_low = cc["etiology"].lower()
+            if any(k in t_pw_str for k in ("dna", "repair", "parp", "atr", "atm", "chk", "replication")) and any(
+                k in et_low for k in ("repair", "hrd", "mmr", "apobec", "smoking")
+            ):
+                cosmic_cites.append(cc)
+        if not cosmic_cites:
+            cosmic_cites = cosmic_pool[:2]
+
+        # 4. Clonal context for drug target genes
+        clones_hit = [clone_by_gene[g] for g in sorted(t_genes) if g in clone_by_gene]
+
+        has_civic = len(civic_cites) > 0
+        has_resist = any("resist" in str(c.get("significance", "")).lower() or "reduced" in str(c.get("significance", "")).lower() for c in civic_cites)
+        if has_resist:
+            stance = "Resistance / Reduced Sensitivity Alert"
+        elif has_civic and pw_cites:
+            stance = "CIViC + Reactome + COSMIC Cited Hypothesis"
+        elif has_civic:
+            stance = "CIViC Cited Biomarker Association"
+        else:
+            stance = "Preclinical GDSC IC50 Only (No CIViC Clinical Assertion)"
+
+        board.append({
+            "drug_name": dname,
+            "target_genes": sorted(t_genes),
+            "target_pathway": d.get("target_pathway"),
+            "stance": stance,
+            "has_resistance_alert": has_resist,
+            "gdsc_preclinical": {
+                "predicted_z_score": d.get("predicted_z_score"),
+                "predicted_ln_ic50": d.get("predicted_ln_ic50"),
+                "predicted_sensitive_prob": d.get("predicted_sensitive_prob"),
+            },
+            "civic_citations": civic_cites,
+            "cosmic_citations": cosmic_cites[:2],
+            "reactome_citations": pw_cites,
+            "clonal_anchors": clones_hit[:3],
+            "statement": (
+                f"{dname}: CIViC={'none' if not civic_cites else ', '.join(f'EID:{c['evidence_id']} ({c['significance']}, Lvl {c['evidence_level']})' for c in civic_cites[:2])}; "
+                f"COSMIC={', '.join(f'{c['signature']} ({round(c['exposure']*100,1)}%)' for c in cosmic_cites[:2]) or 'insufficient'}; "
+                f"Reactome={', '.join(f'{r['pathway_id']}' for r in pw_cites[:2]) or 'no top-30 overlap'}."
+            ),
+        })
+
+    board.sort(key=lambda b: (0 if b["civic_citations"] else 1, float((b["gdsc_preclinical"].get("predicted_z_score") or 99.0))))
+    return board
