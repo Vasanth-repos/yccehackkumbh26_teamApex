@@ -8,7 +8,8 @@ Open-access missing datasets downloaded from official sources to fill gaps ident
 |---|---|---|---|
 | **Tier 1** | `tier1_mc3_exome_bed/gencode.v19.basic.exome.bed` | https://api.gdc.cancer.gov/data/7f0d3ab9-8bef-4e3b-928a-6090caae885b | GDC MC3-2017 basic exome target BED (GRCh37 / hg19) |
 | **Tier 1** | `tier1_mc3_exome_bed/gaf_20111020Plusbroad_wex_1.1_hg19.bed` | https://api.gdc.cancer.gov/data/b1e303a5-a542-4389-8ddb-1d151218be75 | GDC MC3-2017 exome capture BED (GRCh37 / hg19) |
-| **Tier 1** | `SHA256SUMS.txt` | Generated locally | SHA-256 checksums for existing root `01-Dec-2026-*` CIViC files + all files under `supplemental_datasets/` |
+| **Tier 1** | `tier1_cosmic_v3_4/COSMIC_v3.4_*.txt` (11 files) & `COSMIC_v3.6_*` missing exome/DBS/CN companions (6 files) | https://github.com/AlexandrovLab/SigProfilerAssignment (BSD-2-Clause) | Loadable COSMIC v3.4 (SBS96/ID83/DBS78/CN/SV) + v3.6 exome/DBS/CN matrices for GRCh37/GRCh38 |
+| **Tier 1** | `tier1_cosmic_v3_4/COSMIC_v3.6_etiologies.tsv` | Exported from `src/signatures/interpretation.py` (`feat/module-1-signature-recovery`) | Standalone 43-row TSV of COSMIC v3.6 signature etiologies || **Tier 1** | `SHA256SUMS.txt` | Generated locally | SHA-256 checksums for existing root `01-Dec-2026-*` CIViC files + all files under `supplemental_datasets/` |
 | **Tier 2** | `tier2_bailey2018/Bailey2018_Cell_1-s2.0-S009286741830237X-mmc1.xlsx` | https://ars.els-cdn.com/content/image/1-s2.0-S009286741830237X-mmc1.xlsx | Bailey et al., *Cell* 2018 (doi:10.1016/j.cell.2018.02.060), Tables S1–S7 (299 driver genes) |
 | **Tier 2** | `tier2_hgnc/hgnc_complete_set.txt` | https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt | Complete HGNC approved symbols, aliases, previous symbols, Entrez/Ensembl IDs |
 | **Tier 2** | `tier2_liftover/hg19ToHg38.over.chain.gz` | https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz | UCSC liftOver chain (hg19 → hg38, LFS-tracked via `*.gz`) |
@@ -26,7 +27,7 @@ Open-access missing datasets downloaded from official sources to fill gaps ident
 
 | Tier | Dataset | Reason | Action / Link |
 |---|---|---|---|
-| **Tier 1** | COSMIC v3.4, ID83 GRCh38, standalone etiology table | Requires registered account login | https://cancer.sanger.ac.uk/signatures/downloads/ |
+| **Tier 1** | COSMIC ID83 GRCh38 (if published) & official Sanger etiology CSV | Requires registered account login; note neither v3.4 nor v3.6 includes `ID_GRCh38` in `SigProfilerAssignment` (use `ID_GRCh37`) | https://cancer.sanger.ac.uk/signatures/downloads/ |
 | **Tier 1** | Reference genomes (`hg19`/`GRCh37`, `hg38` FASTA + `.fai`) | ~3 GB each; intentionally excluded by `.gitignore` on `feat/module-1-signature-recovery` | https://www.ensembl.org/info/data/ftp/index.html or run `python scripts/setup_references.py --genome GRCh37` / `GRCh38` |
 | **Tier 1** | Planted-clone, null-tumor & evidence synthetic generators | Code to author (signature Benchmarks A & B already exist on `feat/module-1-signature-recovery`) | Implement in code branches |
 | **Tier 2** | DepMap copy number (`OmicsCNGeneWGS.csv`) | `depmap.org` download endpoint is gated by Cloudflare Turnstile verification | Download manually in browser from https://depmap.org/portal/data_page/ |
