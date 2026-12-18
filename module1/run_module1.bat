@@ -23,7 +23,7 @@ if "%INPUT_FILE%"=="" (
     echo   MED-03 MODULE 1 - SOMATIC MUTATIONAL SIGNATURE RECOVERY LAUNCHER
     echo ============================================================================
     echo.
-    echo Available sample files in module1\sample_inputs\:
+    echo Available sample files in module1\sample_inputs\ (all GRCh37):
     set "COUNT=0"
     for %%F in ("%REPO_ROOT%\module1\sample_inputs\*.*") do (
         set /a COUNT+=1
@@ -47,28 +47,32 @@ if "%INPUT_FILE%"=="" (
         exit /b 1
     )
 
-    set /p "GENOME_BUILD=Genome build [GRCh37 / GRCh38] (default GRCh37): "
-    if "!GENOME_BUILD!"=="" set "GENOME_BUILD=GRCh37"
+    set /p "GENOME_BUILD=Genome build [GRCh37 / GRCh38] (press Enter to auto-detect from file): "
 
     set /p "ASSAY_TYPE=Assay type [WGS / WES / TARGETED] (default WGS): "
     if "!ASSAY_TYPE!"=="" set "ASSAY_TYPE=WGS"
 
     set /p "SAMPLE_ID=Sample ID (press Enter to auto-detect for single-sample files): "
 ) else (
-    if "%GENOME_BUILD%"=="" set "GENOME_BUILD=GRCh37"
     if "%ASSAY_TYPE%"=="" set "ASSAY_TYPE=WGS"
 )
 
 echo.
 echo [INFO] Running Module 1 on: "%INPUT_FILE%"
-echo [INFO] Genome Build: %GENOME_BUILD% ^| Assay: %ASSAY_TYPE%
+if "%GENOME_BUILD%"=="" (
+    echo [INFO] Genome Build: auto-detect from file ^| Assay: %ASSAY_TYPE%
+) else (
+    echo [INFO] Genome Build: %GENOME_BUILD% ^| Assay: %ASSAY_TYPE%
+)
 echo.
 
-if "%SAMPLE_ID%"=="" (
-    "%PYTHON_EXE%" "%REPO_ROOT%\scripts\run_module1.py" --input "%INPUT_FILE%" --genome-build "%GENOME_BUILD%" --assay-type "%ASSAY_TYPE%"
-) else (
-    "%PYTHON_EXE%" "%REPO_ROOT%\scripts\run_module1.py" --input "%INPUT_FILE%" --genome-build "%GENOME_BUILD%" --assay-type "%ASSAY_TYPE%" --sample-id "%SAMPLE_ID%"
-)
+set "BUILD_ARG="
+if not "%GENOME_BUILD%"=="" set "BUILD_ARG=--genome-build "%GENOME_BUILD%""
+
+set "SAMPLE_ARG="
+if not "%SAMPLE_ID%"=="" set "SAMPLE_ARG=--sample-id "%SAMPLE_ID%""
+
+"%PYTHON_EXE%" "%REPO_ROOT%\scripts\run_module1.py" --input "%INPUT_FILE%" %BUILD_ARG% --assay-type "%ASSAY_TYPE%" %SAMPLE_ARG%
 
 set "EXIT_CODE=%ERRORLEVEL%"
 echo.

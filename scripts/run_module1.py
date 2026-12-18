@@ -12,8 +12,14 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from src.preprocessing.quality_control import (
+    GenomeBuildError,
+    MalformedInputError,
+    SampleSelectionError,
+)
 from src.schemas.signature_results import Module1Result, SignatureExposure
 from src.signatures.interpretation import get_cosmic_etiology
+from src.signatures.matrix_generator import ReferenceGenomeNotInstalledError
 from src.signatures.pipeline import run_module1
 
 
@@ -122,7 +128,11 @@ def _print_report(res: Module1Result) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run MED-03 Module 1 Mutational Signature Recovery.")
     parser.add_argument("--input", required=True, help="Path to input MAF or VCF (.maf/.maf.gz/.vcf/.vcf.gz).")
-    parser.add_argument("--genome-build", required=True, help="Declared genome build (GRCh37/hg19 or GRCh38/hg38).")
+    parser.add_argument(
+        "--genome-build",
+        default=None,
+        help="Declared genome build (GRCh37/hg19 or GRCh38/hg38). Omit to read from input file headers.",
+    )
     parser.add_argument("--sample-id", default=None, help="Sample / tumour sample ID (required for multi-sample inputs).")
     parser.add_argument("--assay-type", default=None, help="Assay type: WGS, WES, or TARGETED.")
     parser.add_argument("--bed-file", default=None, help="Optional capture/callable-region BED file.")
@@ -134,9 +144,9 @@ def main() -> int:
     parser.add_argument("--json-only", action="store_true", help="Print only compact JSON summary to stdout.")
     args = parser.parse_args()
 
-    metadata = {
-        "genome_build": args.genome_build,
-    }
+    metadata = {}
+    if args.genome_build:
+        metadata["genome_build"] = args.genome_build
     if args.sample_id:
         metadata["sample_id"] = args.sample_id
     if args.assay_type:
@@ -162,12 +172,32 @@ def main() -> int:
     else:
         cfg_arg = config_override or None
 
-    res = run_module1(
-        input_path=args.input,
-        metadata=metadata,
-        config=cfg_arg,
-        output_dir=args.output_dir,
-    )
+    try:
+        res = run_module1(
+            input_path=args.input,
+            metadata=metadata,
+            config=cfg_arg,
+            output_dir=args.output_dir,
+        )
+    except GenomeBuildError as exc:
+        print(f"\n[ERROR] {exc}", file=sys.stderr)
+        print(
+            "[HINT] Use the genome build matching the input file (e.g. --genome-build GRCh37) "
+            "or omit --genome-build to read it from the file header/columns.",
+            file=sys.stderr,
+        )
+        return 1
+    except ReferenceGenomeNotInstalledError as exc:
+        print(f"\n[ERROR] {exc}", file=sys.stderr)
+        print(
+            "[HINT] Install the missing reference genome first: "
+            ".\\.venv\\Scripts\\python.exe scripts/setup_references.py --genome GRCh37",
+            file=sys.stderr,
+        )
+        return 1
+    except (SampleSelectionError, MalformedInputError, FileNotFoundError) as exc:
+        print(f"\n[ERROR] {exc}", file=sys.stderr)
+        return 1
 
     if args.json_only:
         summary = {
