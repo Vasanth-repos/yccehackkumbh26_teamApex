@@ -24,6 +24,22 @@ from src.schemas.prediction_results import (
     Module3PredictionResult,
     OODGateSummary,
 )
+from src.schemas.clone_results import (
+    CandidateEvolutionTree,
+    CloneTimingConcordance,
+    Module3Result,
+    SubclonalCluster,
+    TreeEdge,
+    VariantCCFRecord,
+)
+from src.schemas.resistance_results import (
+    CivicEvidenceMatch,
+    CloneResistanceProfile,
+    DrugSensitivityPrediction,
+    Module4Result,
+    RotationalTherapyPlan,
+    TherapyTrajectoryPoint,
+)
 
 __all__ = [
     "NormalizedVariant",
@@ -45,4 +61,16 @@ __all__ = [
     "FeatureContribution",
     "OODGateSummary",
     "Module3PredictionResult",
+    "VariantCCFRecord",
+    "SubclonalCluster",
+    "TreeEdge",
+    "CandidateEvolutionTree",
+    "CloneTimingConcordance",
+    "Module3Result",
+    "CivicEvidenceMatch",
+    "CloneResistanceProfile",
+    "DrugSensitivityPrediction",
+    "TherapyTrajectoryPoint",
+    "RotationalTherapyPlan",
+    "Module4Result",
 ]

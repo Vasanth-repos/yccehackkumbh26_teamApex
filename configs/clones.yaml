@@ -1,0 +1,35 @@
+schema_version: "3.0.0"
+config_version: "v3.0-frozen"
+
+references:
+  tcga_absolute_table: "TCGA_mastercalls.abs_tables_JSedit.fixed.txt"
+  tcga_absolute_segments: "TCGA_mastercalls.abs_segtabs.fixed.txt"
+
+ccf:
+  grid_points: 101                  # 0.00 .. 1.00 step 0.01
+  min_depth_for_ccf: 10             # Below 10x read depth, flag low-confidence CCF
+  clonal_ccf_threshold: 0.85        # Variants/clones >= 0.85 considered truncal/clonal
+  clonal_prob_threshold: 0.70
+  multiplicity_ambiguity_delta_ll: 2.0
+  prior_concentration: 1.0          # Uniform prior over CCF in [0.01, 1.0]
+
+clustering:
+  seed: 42
+  max_clones: 6
+  min_variants_per_subclone: 2
+  min_cluster_ccf_separation: 0.12  # Merge subclonal peaks closer than 0.12 to avoid Binomial noise over-splitting
+  bic_improvement_threshold: 6.0    # Require genuine BIC gain to split a cluster
+  neutral_tail_max_ccf: 0.22        # Low-CCF subclonal cluster without high-impact hits flagged as neutral/tail
+  em_max_iter: 100
+  em_tol: 1.0e-5
+
+tree_inference:
+  sum_rule_tolerance: 0.06          # Slack on sum(children CCF) <= parent CCF accounting for estimation SE
+  crossing_rule_tolerance: 0.05
+  max_candidate_trees: 24           # Exhaustive enumeration up to max_candidate_trees
+  trunk_min_ccf: 0.80
+
+output:
+  base_dir: "outputs/module3"
+  generate_plots: true
+  export_plot_data: true

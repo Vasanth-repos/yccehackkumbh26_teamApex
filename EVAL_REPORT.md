@@ -182,6 +182,10 @@ An independent development-only diagnostic (`seed=777`, distinct from held-out B
 
 ---
 
-## 9. Pending Modules (Out of Scope for Modules 1–3)
+## 9. Integrated Platform: Modules 4–6 & Interactive Oncology UI (`feat/v5-integrated-platform`)
 
-- **Modules 4–6** (Clonal evolution / therapy response / clinical evidence harmonization & dashboard): Pending.
+- **Clonal Evolution & Muller Fishplot (`src/clones/`)**: Copy-number & TCGA ABSOLUTE purity-calibrated CCF estimation, Binomial EM subclonal clustering, Pigeonhole trunk-and-branch tree enumeration, and nested Muller fishplot visualization verified across 12 automated tests (`tests/test_ccf_and_cn.py`, `test_clustering_and_traps.py`, `test_tree_builder.py`, `test_clones_integration.py`).
+- **Drug Resistance & Rotational Therapy (`src/resistance/`)**: Accepted CIViC (`01-Dec-2026`) biomarker mapping onto clonal lineages, GDSC IC50 response modeling (`data/references/module4/gdsc_response_model.pkl`), and alternating monotherapy vs. rotational schedule trajectory simulation (`tests/test_module4_resistance.py`).
+- **Cross-Module Concordance Hub & Interactive Oncology Workstation (`src/reporting/`, `app/server.py`, `app/dashboard_template.html`)**:
+  - End-to-end orchestration (`scripts/run_full_pipeline.py`) verified on real held-out TCGA non-hotspot WES MAF (`TCGA-05-4405-01A-21D-1855-08`: predicted `Lung Adenocarcinoma`, `p=0.560892`, `3` resolved clones, `59` CIViC links, `95.81 s`), clonal trunk-branch MAF+SEG (`DEMO_TRUNK_BRANCH`: `5` convergent axes, `42.26 s`), and APOBEC WGS VCF (`DEMO_APOBEC_01`: `SBS=supported n=500`, `65.06 s`).
+  - Live FastAPI Workstation (`http://127.0.0.1:8050`, launcher `run_dashboard.bat`) supporting sample switching, interactive MAF/VCF upload with live progress, Plotly interactive spectra/network/SHAP/rotation/fishplot panels, and self-contained standalone `dashboard.html` exports.
