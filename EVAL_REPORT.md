@@ -1,6 +1,6 @@
 # MED-03 Evaluation Report
 
-> **Scope**: Measured evaluation report for Module 1 (Somatic Mutational Signature Recovery) and Module 2 (Network-Aware Pathway Aggregation). Modules 3–6 are pending implementation.
+> **Scope**: Measured evaluation report for Module 1 (Somatic Mutational Signature Recovery), Module 2 (Network-Aware Pathway Aggregation), and Module 3 (Clonal Evolution & Subclonal CCF Tree Inference). Modules 4–6 are pending implementation.
 
 ---
 
@@ -155,8 +155,32 @@ An independent development-only diagnostic (`seed=777`, distinct from held-out B
 
 ---
 
-## 8. Pending Modules (Out of Scope for Modules 1–2)
+## 8. Module 3 — Clonal Evolution, CCF & Hierarchical Trunk-Branch Tree Evaluation
 
-- **Module 3** (Clonal evolution / CCF / downstream integrative ML benchmark): Pending.
+### Controlled 10-Case Clonal Reconstruction & Trap-Resistance Benchmark (`seed = 202630`)
+
+Executed via `scripts/benchmark_module3.py` (`outputs/module3/benchmark_report.json`):
+- **Cases Passed**: **`10 / 10 (100.0%)`**
+- **Mean Clone CCF MAE**: **`0.0314`**
+
+| Case | Scenario / Scientific Trap Tested | Result | Measured Outcome |
+|---|---|---|---|
+| `CASE_01_MONOCLONAL_TRUNK` | Single clonal MRCA trunk (`CCF=1.0`, `80x`) | `PASS` | `clones=1`, `trunk_only` |
+| `CASE_02_PIGEONHOLE_UNIQUE_LINEAR` | Sum-rule constraint (`0.72 + 0.42 = 1.14 > 1.0`) | `PASS` | `clones=3`, `trees=1`, `linear_chain` (`unique`) |
+| `CASE_03_AMBIGUOUS_TREE_ENUMERATION` | Single-sample non-uniqueness (`0.46, 0.24`) | `PASS` | `clones=3`, `trees=2` (`branched_parallel` + `linear_chain`) |
+| `CASE_04_WGD_PRE_GAIN_CALIBRATION` | Pre-WGD `m=2` (`2+2`) vs diploid `m=1` (`1+1`) | `PASS` | `wgd=True`, unified `trunk_ccf=1.0` |
+| `CASE_05_LOW_DEPTH_NOISE_GUARD` | Shallow `18x` monoclonal trunk anti-oversplit | `PASS` | `clones=1`, `ccfs=[0.8698]` |
+| `CASE_06_LOW_VAF_SUBCLONE_PRESERVED` | Deep low-VAF subclonal driver (`CCF~0.22`, `200x`) | `PASS` | `clones=2`, recovered `[1.0, 0.2344]` |
+| `CASE_07_NEUTRAL_TAIL_DETECTION` | Low-CCF passenger cluster (`CCF~0.14`) | `PASS` | `is_low_vaf_or_neutral_tail=True` |
+| `CASE_08_MISSING_PURITY_ABSTENTION` | Purity absent (never equate VAF to CCF) | `PASS` | `status=insufficient`, `ccf_evaluable=0` |
+| `CASE_09_MISSING_CN_CONDITIONAL_FLAG` | Segment CN absent (explicit conditional flag) | `PASS` | `status=conditional`, flagged in `missing_information` |
+| `CASE_10_EMPTY_PROFILE` | Zero mutations | `PASS` | `status=insufficient`, downstream features `None` |
+
+- **Real CLI & Visual Hierarchy Outputs (`outputs/module3/demo_trunk_branch/`)**: Produces `module3_result.json`, `variant_ccfs.tsv`, `subclonal_clusters.tsv`, `candidate_trees.json`, `14` fixed Module 4 features, and 5 interactive Plotly HTML plots including `clonal_tree_hierarchy.html` and `candidate_trees_gallery.html`.
+
+---
+
+## 9. Pending Modules (Out of Scope for Modules 1–3)
+
 - **Module 4** (Resistance evidence & experimental drug-response modeling): Pending.
-- **Modules 5–6** (Longitudinal forecasting, clinical validation & dashboard): Pending.
+- **Modules 5–6** (Longitudinal forecasting, clinical validation & dashboard UI enhancement): Pending.

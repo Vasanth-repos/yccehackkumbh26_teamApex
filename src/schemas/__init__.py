@@ -18,6 +18,14 @@ from src.schemas.pathway_results import (
     RankedPathway,
     VariantImpactRecord,
 )
+from src.schemas.clone_results import (
+    CandidateEvolutionTree,
+    CloneTimingConcordance,
+    Module3Result,
+    SubclonalCluster,
+    TreeEdge,
+    VariantCCFRecord,
+)
 
 __all__ = [
     "NormalizedVariant",
@@ -35,4 +43,10 @@ __all__ = [
     "NetworkInteractionRecord",
     "Module1ConcordanceRecord",
     "Module2Result",
+    "VariantCCFRecord",
+    "SubclonalCluster",
+    "TreeEdge",
+    "CandidateEvolutionTree",
+    "CloneTimingConcordance",
+    "Module3Result",
 ]
