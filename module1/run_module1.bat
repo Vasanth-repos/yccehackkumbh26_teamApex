@@ -23,7 +23,7 @@ if "%INPUT_FILE%"=="" (
     echo   MED-03 MODULE 1 - SOMATIC MUTATIONAL SIGNATURE RECOVERY LAUNCHER
     echo ============================================================================
     echo.
-    echo Available sample files in module1\sample_inputs\ (all GRCh37):
+    echo Available sample files in module1\sample_inputs\ [all GRCh37]:
     set "COUNT=0"
     for %%F in ("%REPO_ROOT%\module1\sample_inputs\*.*") do (
         set /a COUNT+=1
@@ -32,7 +32,7 @@ if "%INPUT_FILE%"=="" (
     )
     echo   [0] Enter a custom .maf / .vcf file path
     echo.
-    set /p "CHOICE=Select a sample number (default 1): "
+    set /p "CHOICE=Select a sample number [default 1]: "
     if "!CHOICE!"=="" set "CHOICE=1"
 
     if "!CHOICE!"=="0" (
@@ -47,12 +47,12 @@ if "%INPUT_FILE%"=="" (
         exit /b 1
     )
 
-    set /p "GENOME_BUILD=Genome build [GRCh37 / GRCh38] (press Enter to auto-detect from file): "
+    set /p "GENOME_BUILD=Genome build [GRCh37 / GRCh38, Enter=auto-detect from file]: "
 
-    set /p "ASSAY_TYPE=Assay type [WGS / WES / TARGETED] (default WGS): "
+    set /p "ASSAY_TYPE=Assay type [WGS / WES / TARGETED, default WGS]: "
     if "!ASSAY_TYPE!"=="" set "ASSAY_TYPE=WGS"
 
-    set /p "SAMPLE_ID=Sample ID (press Enter to auto-detect for single-sample files): "
+    set /p "SAMPLE_ID=Sample ID [Enter=auto-detect for single-sample files]: "
 ) else (
     if "%ASSAY_TYPE%"=="" set "ASSAY_TYPE=WGS"
 )
