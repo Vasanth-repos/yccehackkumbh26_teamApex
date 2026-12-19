@@ -1492,8 +1492,28 @@
 
       function drawRotationTrajectory(maxC) {
         purgePlot('m5RotationPlot');
-        if (!clones.length || !(mono || rots[0]) || !window.Plotly) {
-          document.getElementById('m5RotationPlot').innerHTML = '<div class="alert-box warn">Therapy-rotation simulation is gated (requires valid clonal populations from Module 4 and grounded CIViC clinical evidence).</div>';
+        if (!clones.length) {
+          document.getElementById('m5RotationPlot').innerHTML = '<div class="alert-box warn">Module 4 reconstructed 0 clonal populations (missing tumor purity/read depth); therapy-rotation simulation is gated.</div>';
+          return;
+        }
+        if (!(mono || rots[0]) || !window.Plotly) {
+          const cloneChips = clones.map(c => `<span class="pill ${c.is_trunk ? 'teal' : 'indigo'} mono" style="margin:2px 4px 2px 0;">${esc(c.clone_id)} (${pct(c.mean_ccf)}${c.genes && c.genes.length ? ': ' + esc(c.genes.slice(0, 3).join(', ')) : ''})</span>`).join('');
+          const cType = esc(m5.cancer_type_used || 'OTHER');
+          const m5Warns = (m5.quality_warnings || []).filter(w => w.includes('CIViC') || w.includes('Module 4')).slice(0, 2).map(w => `<div style="margin-top:6px;font-size:12px;color:var(--ink-secondary);">&bull; ${esc(w)}</div>`).join('');
+          document.getElementById('m5RotationPlot').innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:10px;padding:6px 2px;">
+              <div class="alert-box ok" style="margin:0;">
+                <b>Module 4 &rarr; Module 5 Handoff Verified:</b> Received <b>${clones.length}</b> clonal cluster(s) and evaluated <b>${(m5.clone_resistance_profiles || []).length}</b> clone resistance profile(s).<br/>
+                <div style="margin-top:6px;">${cloneChips}</div>
+              </div>
+              <div class="alert-box warn" style="margin:0;">
+                <b>Why Rotational Simulation Is Gated (Data / Evidence Scope):</b> Disease context is <span class="mono"><b>${cType}</b></span> and <b>0</b> exact nucleotide + disease-matched CIViC assertions were present.
+                ${m5Warns}
+                <div style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border-strong);font-size:12px;">
+                  <b>Data Strategy:</b> ${cType === 'OTHER' ? 'Supply a tumor TCGA cancer type (e.g. BRCA, OV, PRAD, LUAD) in <i>+ Analyze MAF / VCF</i> if histology is known, or upload exome-wide gene-annotated variants so Module 3 can infer subtype automatically. Meanwhile, Module 2 pathway-aligned GDSC preclinical drug rankings are shown on the right.' : 'Patient clonal lineages are resolved, while no exact CIViC variant matched this tumor type. Refer to the GDSC pathway-aligned preclinical sensitivity table on the right.'}
+                </div>
+              </div>
+            </div>`;
           return;
         }
         const tr = [];
@@ -1539,6 +1559,7 @@
       drawNestedFishplot(0, Number(slider.value));
       drawRotationTrajectory(12);
 
+      const gdscFallback = (m5.drug_predictions || []).slice(0, 6);
       document.getElementById('m5RotTableWrap').innerHTML = rots.length ? `
         <table>
           <thead><tr><th>Rank</th><th>Schedule</th><th>Final Burden</th><th>Delta vs Mono</th></tr></thead>
@@ -1550,7 +1571,22 @@
               <td class="mono"><span class="pill ${r.relative_burden_reduction_vs_mono >= 0 ? 'teal' : 'amber'}">${r.relative_burden_reduction_vs_mono >= 0 ? '+' : ''}${pct(r.relative_burden_reduction_vs_mono)}</span></td>
             </tr>`).join('')}
           </tbody>
-        </table>` : '<div style="padding:12px; color:var(--muted);">No alternating schedules simulated.</div>';
+        </table>` : (gdscFallback.length ? `
+        <div style="padding:9px 12px;background:var(--surface-alt);border-bottom:1px solid var(--border);font-size:11.5px;font-weight:700;color:var(--muted);">
+          Preclinical GDSC + Module 2 Pathway-Aligned Candidates (Research Screening Only; No Grounded CIViC Simulation)
+        </div>
+        <table>
+          <thead><tr><th>Compound</th><th>Pathway Target</th><th>GDSC Z-Score</th><th>Pathway Align</th><th>Sens Prob</th></tr></thead>
+          <tbody>${gdscFallback.map(d => `
+            <tr>
+              <td><b>${esc(d.drug_name)}</b></td>
+              <td style="font-size:11.5px;">${esc(d.target_pathway || 'Pathway')}</td>
+              <td class="mono"><span class="pill ${d.predicted_z_score < -0.5 ? 'teal' : 'amber'}">${fmt(d.predicted_z_score, 2)}</span></td>
+              <td class="mono">${fmt(d.pathway_alignment_score, 3)}</td>
+              <td class="mono">${pct(d.predicted_sensitive_prob)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>` : '<div style="padding:12px; color:var(--muted);">No alternating schedules simulated.</div>');
 
       document.getElementById('m4CloneTableWrap').innerHTML = clones.length ? `
         <table>

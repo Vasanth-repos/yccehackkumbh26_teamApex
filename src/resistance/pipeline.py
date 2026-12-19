@@ -313,9 +313,28 @@ def run_module4(
         else:
             mono_plan = None
             rot_plans = []
-            warnings.append(
-                "No grounded exact molecular-profile + disease-context CIViC evidence matched; patient-specific rotational therapy simulation is gated."
+            # Read-only diagnostic check to surface data strategy (cross-disease or category-level CIViC coverage)
+            # without mutating grounded civic_matches or fabricating patient-specific clinical rotation.
+            diag_matches, _ = map_civic_evidence_to_clonal_tree(
+                civic_index=civic_idx,
+                variant_ccfs=variant_ccfs,
+                clones=clones,
+                cancer_type=None if eff_cancer == "OTHER" else eff_cancer,
+                require_exact_variant_match=False,
+                require_disease_match=False,
             )
+            if diag_matches:
+                diag_genes = sorted({m.gene_symbol for m in diag_matches if m.gene_symbol})[:5]
+                diag_diseases = sorted({m.disease for m in diag_matches if m.disease})[:4]
+                warnings.append(
+                    f"Module 4 passed {len(clones)} clone(s) to Module 5, but exact+disease CIViC matches were 0 (cancer_type={eff_cancer}). "
+                    f"Exploratory cross-disease/category CIViC entries exist for {', '.join(diag_genes)} in {', '.join(diag_diseases)}; "
+                    "patient-specific rotation simulation remains strictly gated until disease context and exact biomarkers match."
+                )
+            else:
+                warnings.append(
+                    f"Module 4 passed {len(clones)} clone(s) to Module 5, but zero grounded CIViC matches were found (cancer_type={eff_cancer}); patient-specific rotational therapy simulation is gated."
+                )
 
     has_exact_civic = any(m.match_fidelity == "exact_variant_match" and m.disease_context_match for m in civic_matches)
     if not civic_matches:
