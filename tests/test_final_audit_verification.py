@@ -290,8 +290,10 @@ def test_markdown_report_export_and_ui_overlap_guards(tmp_path: pathlib.Path) ->
     assert out_md.exists() and out_md.stat().st_size > 200
 
     html = (_REPO_ROOT / "app" / "dashboard_template.html").read_text(encoding="utf-8")
-    for token in ("downloadMdBtn", "buildMarkdownReport(", "colGap = 208", "radialTextPos", "m4FishplotLegendStrip", "@media print"):
+    for token in ("downloadMdBtn", "buildMarkdownReport(", "colGap = 208", "radialTextPos", "m4FishplotLegendStrip", "@media print", "themeToggleBtn", "moduleReadinessMatrix"):
         assert token in html, f"Missing UI enhancement token: {token}"
+    assert (_REPO_ROOT / "start_dashboard.bat").exists()
+    assert (_REPO_ROOT / "run_dashboard.bat").exists()
 
     client = TestClient(app)
     runs_resp = client.get("/api/runs")
