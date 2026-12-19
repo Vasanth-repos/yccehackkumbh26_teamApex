@@ -1,0 +1,17 @@
+{
+  "schema_version": "3.0.0-v5",
+  "config_version": "v5.0-frozen",
+  "seed": 42,
+  "reference_versions": {
+    "cosmic": "3.6",
+    "sbs_matrix": "COSMIC_v3.6_SBS_GRCh37_exome.txt",
+    "id_matrix": "COSMIC_v3.6_ID_GRCh37.txt",
+    "string_version": "12.5",
+    "graph_sha256": "52f07499d4a9971d497f26e7cdd7261b4e052d30e524fc91d504cae99a4459c8"
+  },
+  "artifact_checksums": {
+    "xgboost_subtype_model_sha256": "a3a89afb0b199cb32bc3ec0884794c9b43dbea657ff8d5ccab3f4d8ee4eabbcf",
+    "full_feature_schema_sha256": "5539786771b9b6adc5b196dc1280f11e827b00e133df1828e194af5b36a76035",
+    "selected_feature_schema_sha256": "9e1a26bd00dca77b71194a1a66d00e8a655353a08e081c9aeb7ecffd4fa21699"
+  }
+}

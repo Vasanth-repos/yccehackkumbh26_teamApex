@@ -1,0 +1,2169 @@
+{
+  "training_runtime_seconds": 176.49,
+  "cohort_summary": {
+    "target_name": "tcga_curated_histological_subtype",
+    "label_source": "TCGA-CDR-SupplementalTableS1.xlsx (sheet='TCGA-CDR', column='histological_type')",
+    "total_mc3_barcodes_scanned": 10295,
+    "mc3_declared_builds_sample": {
+      "GRCh37": 3600963
+    },
+    "min_mutations_per_patient": 30,
+    "eligible_patient_count": 3222,
+    "unique_patient_count": 3222,
+    "duplicate_patient_samples_removed": 15,
+    "excluded_record_count": 14486,
+    "class_distribution": {
+      "Infiltrating Ductal Carcinoma": 679,
+      "Lung Adenocarcinoma": 500,
+      "Lung Squamous Cell Carcinoma": 477,
+      "Endometrioid endometrial adenocarcinoma": 395,
+      "Kidney Clear Cell Renal Carcinoma": 356,
+      "Kidney Papillary Renal Cell Carcinoma": 266,
+      "Astrocytoma": 153,
+      "Infiltrating Lobular Carcinoma": 144,
+      "Oligodendroglioma": 141,
+      "Serous endometrial adenocarcinoma": 111
+    },
+    "exclusion_reason_counts": {
+      "no_eligible_curated_label": 6818,
+      "excluded_unsupported_or_low_n_class": 6431,
+      "missing_or_ambiguous_histological_type": 925,
+      "below_min_mutations_30": 240,
+      "redacted:Redacted": 57,
+      "duplicate_patient_aliquot_kept_highest_burden": 15
+    }
+  },
+  "split_summary": {
+    "train": 2301,
+    "test": 461,
+    "dev": 460
+  },
+  "feature_dimensions": {
+    "total_m1_features": 126,
+    "total_m2_features": 5748,
+    "selected_m1_features": 126,
+    "selected_m2_features": 600,
+    "selected_total_features": 726
+  },
+  "hyperparameters": {
+    "baseline": {
+      "model_a_logreg_best_C": 1.0,
+      "model_a_dev_mlogloss": 2.0995,
+      "model_b_xgb_best_iteration": 171,
+      "model_b_dev_mlogloss": 1.8507
+    },
+    "model_c_m1_only": {
+      "best_params": {
+        "n_estimators": 500,
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "min_child_weight": 3,
+        "subsample": 0.8,
+        "colsample_bytree": 0.35,
+        "reg_alpha": 0.5,
+        "reg_lambda": 2.0,
+        "best_iteration": 454
+      },
+      "best_dev_mlogloss": 1.3848,
+      "dev_macro_auroc": 0.8827,
+      "trials": [
+        {
+          "params": {
+            "n_estimators": 500,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "min_child_weight": 3,
+            "subsample": 0.8,
+            "colsample_bytree": 0.35,
+            "reg_alpha": 0.5,
+            "reg_lambda": 2.0
+          },
+          "best_iteration": 454,
+          "dev_mlogloss": 1.3848,
+          "dev_macro_auroc": 0.8827
+        },
+        {
+          "params": {
+            "n_estimators": 600,
+            "max_depth": 5,
+            "learning_rate": 0.04,
+            "min_child_weight": 4,
+            "subsample": 0.8,
+            "colsample_bytree": 0.25,
+            "reg_alpha": 1.0,
+            "reg_lambda": 3.0
+          },
+          "best_iteration": 593,
+          "dev_mlogloss": 1.4051,
+          "dev_macro_auroc": 0.8792
+        },
+        {
+          "params": {
+            "n_estimators": 500,
+            "max_depth": 3,
+            "learning_rate": 0.06,
+            "min_child_weight": 5,
+            "subsample": 0.85,
+            "colsample_bytree": 0.4,
+            "reg_alpha": 0.2,
+            "reg_lambda": 1.5
+          },
+          "best_iteration": 459,
+          "dev_mlogloss": 1.3907,
+          "dev_macro_auroc": 0.8822
+        }
+      ]
+    },
+    "model_d_m2_only": {
+      "best_params": {
+        "n_estimators": 500,
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "min_child_weight": 3,
+        "subsample": 0.8,
+        "colsample_bytree": 0.35,
+        "reg_alpha": 0.5,
+        "reg_lambda": 2.0,
+        "best_iteration": 213
+      },
+      "best_dev_mlogloss": 1.0085,
+      "dev_macro_auroc": 0.931,
+      "trials": [
+        {
+          "params": {
+            "n_estimators": 500,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "min_child_weight": 3,
+            "subsample": 0.8,
+            "colsample_bytree": 0.35,
+            "reg_alpha": 0.5,
+            "reg_lambda": 2.0
+          },
+          "best_iteration": 213,
+          "dev_mlogloss": 1.0085,
+          "dev_macro_auroc": 0.931
+        },
+        {
+          "params": {
+            "n_estimators": 600,
+            "max_depth": 5,
+            "learning_rate": 0.04,
+            "min_child_weight": 4,
+            "subsample": 0.8,
+            "colsample_bytree": 0.25,
+            "reg_alpha": 1.0,
+            "reg_lambda": 3.0
+          },
+          "best_iteration": 315,
+          "dev_mlogloss": 1.0108,
+          "dev_macro_auroc": 0.9309
+        },
+        {
+          "params": {
+            "n_estimators": 500,
+            "max_depth": 3,
+            "learning_rate": 0.06,
+            "min_child_weight": 5,
+            "subsample": 0.85,
+            "colsample_bytree": 0.4,
+            "reg_alpha": 0.2,
+            "reg_lambda": 1.5
+          },
+          "best_iteration": 231,
+          "dev_mlogloss": 1.0189,
+          "dev_macro_auroc": 0.9294
+        }
+      ]
+    },
+    "model_e_combined": {
+      "best_params": {
+        "n_estimators": 500,
+        "max_depth": 3,
+        "learning_rate": 0.06,
+        "min_child_weight": 5,
+        "subsample": 0.85,
+        "colsample_bytree": 0.4,
+        "reg_alpha": 0.2,
+        "reg_lambda": 1.5,
+        "best_iteration": 280
+      },
+      "best_dev_mlogloss": 0.904,
+      "dev_macro_auroc": 0.9443,
+      "trials": [
+        {
+          "params": {
+            "n_estimators": 500,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "min_child_weight": 3,
+            "subsample": 0.8,
+            "colsample_bytree": 0.35,
+            "reg_alpha": 0.5,
+            "reg_lambda": 2.0
+          },
+          "best_iteration": 253,
+          "dev_mlogloss": 0.9048,
+          "dev_macro_auroc": 0.9443
+        },
+        {
+          "params": {
+            "n_estimators": 600,
+            "max_depth": 5,
+            "learning_rate": 0.04,
+            "min_child_weight": 4,
+            "subsample": 0.8,
+            "colsample_bytree": 0.25,
+            "reg_alpha": 1.0,
+            "reg_lambda": 3.0
+          },
+          "best_iteration": 385,
+          "dev_mlogloss": 0.9104,
+          "dev_macro_auroc": 0.9438
+        },
+        {
+          "params": {
+            "n_estimators": 500,
+            "max_depth": 3,
+            "learning_rate": 0.06,
+            "min_child_weight": 5,
+            "subsample": 0.85,
+            "colsample_bytree": 0.4,
+            "reg_alpha": 0.2,
+            "reg_lambda": 1.5
+          },
+          "best_iteration": 280,
+          "dev_mlogloss": 0.904,
+          "dev_macro_auroc": 0.9443
+        }
+      ]
+    }
+  },
+  "calibration_dev_summary": {
+    "method": "temperature_scaling",
+    "temperature": 0.977175,
+    "dev_uncalibrated_mlogloss": 0.904,
+    "dev_calibrated_mlogloss": 0.9038,
+    "dev_uncalibrated_brier": 0.4329,
+    "dev_calibrated_brier": 0.4329,
+    "dev_uncalibrated_ece": 0.0626,
+    "dev_calibrated_ece": 0.0497,
+    "dev_reliability_bins": {
+      "bin_edges": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ],
+      "bin_mean_confidence": [
+        0.05,
+        0.15,
+        0.2572,
+        0.3578,
+        0.4466,
+        0.5459,
+        0.6466,
+        0.7473,
+        0.8573,
+        0.9612
+      ],
+      "bin_empirical_accuracy": [
+        null,
+        null,
+        0.3333,
+        0.4835,
+        0.4375,
+        0.5455,
+        0.575,
+        0.6735,
+        0.9028,
+        0.9554
+      ],
+      "bin_counts": [
+        0,
+        0,
+        9,
+        91,
+        32,
+        55,
+        40,
+        49,
+        72,
+        112
+      ]
+    }
+  },
+  "heldout_test_ablation": {
+    "MODEL_A_Top10_LogReg": {
+      "n_samples": 461,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "macro_ovr_auroc": 0.6454,
+      "per_class_auroc": {
+        "Astrocytoma": 0.7358,
+        "Endometrioid endometrial adenocarcinoma": 0.6668,
+        "Infiltrating Ductal Carcinoma": 0.6,
+        "Infiltrating Lobular Carcinoma": 0.6935,
+        "Kidney Clear Cell Renal Carcinoma": 0.6355,
+        "Kidney Papillary Renal Cell Carcinoma": 0.6198,
+        "Lung Adenocarcinoma": 0.7027,
+        "Lung Squamous Cell Carcinoma": 0.5669,
+        "Oligodendroglioma": 0.5714,
+        "Serous endometrial adenocarcinoma": 0.6612
+      },
+      "macro_f1": 0.1542,
+      "balanced_accuracy": 0.2169,
+      "accuracy": 0.2082,
+      "macro_precision": 0.2993,
+      "macro_recall": 0.2169,
+      "mlogloss": 2.1415,
+      "brier_score": 0.8525,
+      "ece": 0.0327,
+      "confusion_matrix": [
+        [
+          6,
+          1,
+          0,
+          0,
+          14,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          9,
+          2,
+          12,
+          25,
+          0,
+          3,
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          3,
+          3,
+          18,
+          69,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          0,
+          10,
+          6,
+          0,
+          1,
+          0,
+          0,
+          3
+        ],
+        [
+          1,
+          0,
+          0,
+          2,
+          47,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          35,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          2,
+          0,
+          2,
+          41,
+          0,
+          18,
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          2,
+          6,
+          50,
+          0,
+          2,
+          3,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          2,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          6,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reliability_bins": {
+        "bin_edges": [
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "bin_mean_confidence": [
+          0.05,
+          0.1347,
+          0.2632,
+          0.3518,
+          0.4294,
+          0.5746,
+          0.629,
+          0.7333,
+          0.85,
+          0.9455
+        ],
+        "bin_empirical_accuracy": [
+          null,
+          0.1483,
+          0.2105,
+          0.2727,
+          0.0,
+          1.0,
+          0.68,
+          1.0,
+          null,
+          1.0
+        ],
+        "bin_counts": [
+          0,
+          317,
+          76,
+          33,
+          3,
+          1,
+          25,
+          4,
+          0,
+          2
+        ]
+      }
+    },
+    "MODEL_B_Top10_XGBoost": {
+      "n_samples": 461,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "macro_ovr_auroc": 0.6953,
+      "per_class_auroc": {
+        "Astrocytoma": 0.7764,
+        "Endometrioid endometrial adenocarcinoma": 0.7388,
+        "Infiltrating Ductal Carcinoma": 0.7032,
+        "Infiltrating Lobular Carcinoma": 0.7182,
+        "Kidney Clear Cell Renal Carcinoma": 0.6848,
+        "Kidney Papillary Renal Cell Carcinoma": 0.6816,
+        "Lung Adenocarcinoma": 0.7372,
+        "Lung Squamous Cell Carcinoma": 0.6398,
+        "Oligodendroglioma": 0.622,
+        "Serous endometrial adenocarcinoma": 0.6508
+      },
+      "macro_f1": 0.1474,
+      "balanced_accuracy": 0.1831,
+      "accuracy": 0.3015,
+      "macro_precision": 0.1624,
+      "macro_recall": 0.1831,
+      "mlogloss": 1.8822,
+      "brier_score": 0.7889,
+      "ece": 0.0291,
+      "confusion_matrix": [
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          5,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          11,
+          26,
+          0,
+          0,
+          0,
+          5,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          49,
+          0,
+          0,
+          0,
+          1,
+          43,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          12,
+          0,
+          0,
+          0,
+          1,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          2,
+          46,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          2,
+          35,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          4,
+          0,
+          0,
+          0,
+          25,
+          42,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          8,
+          0,
+          0,
+          0,
+          4,
+          54,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          1,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          8,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0
+        ]
+      ],
+      "reliability_bins": {
+        "bin_edges": [
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "bin_mean_confidence": [
+          0.05,
+          0.1842,
+          0.2486,
+          0.3534,
+          0.4626,
+          0.5439,
+          0.6171,
+          0.7649,
+          0.8148,
+          0.9436
+        ],
+        "bin_empirical_accuracy": [
+          null,
+          0.1875,
+          0.1111,
+          0.3134,
+          0.5333,
+          0.3043,
+          0.6222,
+          0.72,
+          1.0,
+          1.0
+        ],
+        "bin_counts": [
+          0,
+          272,
+          9,
+          67,
+          15,
+          23,
+          45,
+          25,
+          3,
+          2
+        ]
+      }
+    },
+    "MODEL_C_M1_Signatures_Only": {
+      "n_samples": 461,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "macro_ovr_auroc": 0.8756,
+      "per_class_auroc": {
+        "Astrocytoma": 0.9109,
+        "Endometrioid endometrial adenocarcinoma": 0.8996,
+        "Infiltrating Ductal Carcinoma": 0.8314,
+        "Infiltrating Lobular Carcinoma": 0.8253,
+        "Kidney Clear Cell Renal Carcinoma": 0.8898,
+        "Kidney Papillary Renal Cell Carcinoma": 0.8971,
+        "Lung Adenocarcinoma": 0.8789,
+        "Lung Squamous Cell Carcinoma": 0.9051,
+        "Oligodendroglioma": 0.903,
+        "Serous endometrial adenocarcinoma": 0.8153
+      },
+      "macro_f1": 0.4257,
+      "balanced_accuracy": 0.4419,
+      "accuracy": 0.4751,
+      "macro_precision": 0.4309,
+      "macro_recall": 0.4419,
+      "mlogloss": 1.4204,
+      "brier_score": 0.6617,
+      "ece": 0.0566,
+      "confusion_matrix": [
+        [
+          9,
+          2,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          5,
+          1
+        ],
+        [
+          7,
+          25,
+          11,
+          0,
+          4,
+          0,
+          1,
+          0,
+          5,
+          3
+        ],
+        [
+          6,
+          8,
+          41,
+          11,
+          4,
+          4,
+          4,
+          4,
+          4,
+          11
+        ],
+        [
+          1,
+          0,
+          5,
+          9,
+          3,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          0,
+          2,
+          0,
+          25,
+          17,
+          2,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          18,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          7,
+          0,
+          37,
+          23,
+          1,
+          2
+        ],
+        [
+          0,
+          0,
+          2,
+          4,
+          5,
+          0,
+          11,
+          45,
+          1,
+          1
+        ],
+        [
+          9,
+          0,
+          1,
+          2,
+          1,
+          0,
+          0,
+          0,
+          5,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          2,
+          0,
+          0,
+          0,
+          2,
+          0,
+          5
+        ]
+      ],
+      "reliability_bins": {
+        "bin_edges": [
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "bin_mean_confidence": [
+          0.05,
+          0.1803,
+          0.2674,
+          0.3535,
+          0.4473,
+          0.5482,
+          0.6445,
+          0.7527,
+          0.8441,
+          0.9477
+        ],
+        "bin_empirical_accuracy": [
+          null,
+          0.25,
+          0.25,
+          0.378,
+          0.4,
+          0.4462,
+          0.5918,
+          0.6279,
+          0.7143,
+          0.9286
+        ],
+        "bin_counts": [
+          0,
+          4,
+          52,
+          127,
+          65,
+          65,
+          49,
+          43,
+          28,
+          28
+        ]
+      }
+    },
+    "MODEL_D_M2_Pathways_Only": {
+      "n_samples": 461,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "macro_ovr_auroc": 0.9288,
+      "per_class_auroc": {
+        "Astrocytoma": 0.9369,
+        "Endometrioid endometrial adenocarcinoma": 0.9493,
+        "Infiltrating Ductal Carcinoma": 0.9136,
+        "Infiltrating Lobular Carcinoma": 0.9137,
+        "Kidney Clear Cell Renal Carcinoma": 0.9573,
+        "Kidney Papillary Renal Cell Carcinoma": 0.9227,
+        "Lung Adenocarcinoma": 0.9142,
+        "Lung Squamous Cell Carcinoma": 0.9178,
+        "Oligodendroglioma": 0.9478,
+        "Serous endometrial adenocarcinoma": 0.9145
+      },
+      "macro_f1": 0.6456,
+      "balanced_accuracy": 0.6254,
+      "accuracy": 0.6681,
+      "macro_precision": 0.6852,
+      "macro_recall": 0.6254,
+      "mlogloss": 1.0317,
+      "brier_score": 0.488,
+      "ece": 0.0664,
+      "confusion_matrix": [
+        [
+          15,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          34,
+          12,
+          1,
+          0,
+          2,
+          2,
+          1,
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          76,
+          1,
+          1,
+          9,
+          3,
+          5,
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          6,
+          11,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          41,
+          7,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          6,
+          25,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          3,
+          2,
+          44,
+          19,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          5,
+          0,
+          0,
+          2,
+          14,
+          45,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          2,
+          0,
+          0,
+          1,
+          1,
+          0,
+          13,
+          0
+        ],
+        [
+          0,
+          1,
+          7,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          4
+        ]
+      ],
+      "reliability_bins": {
+        "bin_edges": [
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "bin_mean_confidence": [
+          0.05,
+          0.15,
+          0.2655,
+          0.3518,
+          0.4556,
+          0.5508,
+          0.6433,
+          0.7497,
+          0.8523,
+          0.9523
+        ],
+        "bin_empirical_accuracy": [
+          null,
+          null,
+          0.3529,
+          0.5301,
+          0.5192,
+          0.5333,
+          0.6739,
+          0.74,
+          0.7576,
+          0.931
+        ],
+        "bin_counts": [
+          0,
+          0,
+          17,
+          83,
+          52,
+          60,
+          46,
+          50,
+          66,
+          87
+        ]
+      }
+    },
+    "MODEL_E_Combined_Uncalibrated": {
+      "n_samples": 461,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "macro_ovr_auroc": 0.9465,
+      "per_class_auroc": {
+        "Astrocytoma": 0.9677,
+        "Endometrioid endometrial adenocarcinoma": 0.9583,
+        "Infiltrating Ductal Carcinoma": 0.9265,
+        "Infiltrating Lobular Carcinoma": 0.9673,
+        "Kidney Clear Cell Renal Carcinoma": 0.9621,
+        "Kidney Papillary Renal Cell Carcinoma": 0.9408,
+        "Lung Adenocarcinoma": 0.9266,
+        "Lung Squamous Cell Carcinoma": 0.9322,
+        "Oligodendroglioma": 0.9661,
+        "Serous endometrial adenocarcinoma": 0.9174
+      },
+      "macro_f1": 0.6617,
+      "balanced_accuracy": 0.6458,
+      "accuracy": 0.6855,
+      "macro_precision": 0.6891,
+      "macro_recall": 0.6458,
+      "mlogloss": 0.9205,
+      "brier_score": 0.4424,
+      "ece": 0.0556,
+      "confusion_matrix": [
+        [
+          14,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          37,
+          11,
+          1,
+          0,
+          0,
+          1,
+          2,
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          79,
+          2,
+          1,
+          6,
+          2,
+          5,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          8,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          40,
+          8,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          9,
+          25,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          6,
+          1,
+          44,
+          18,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          19,
+          46,
+          0,
+          1
+        ],
+        [
+          4,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1,
+          0,
+          13,
+          0
+        ],
+        [
+          0,
+          1,
+          6,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          6
+        ]
+      ],
+      "reliability_bins": {
+        "bin_edges": [
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "bin_mean_confidence": [
+          0.05,
+          0.15,
+          0.2699,
+          0.3529,
+          0.459,
+          0.5489,
+          0.6555,
+          0.7514,
+          0.8536,
+          0.9592
+        ],
+        "bin_empirical_accuracy": [
+          null,
+          null,
+          0.375,
+          0.4933,
+          0.4694,
+          0.4915,
+          0.6444,
+          0.8214,
+          0.7941,
+          0.9406
+        ],
+        "bin_counts": [
+          0,
+          0,
+          8,
+          75,
+          49,
+          59,
+          45,
+          56,
+          68,
+          101
+        ]
+      }
+    },
+    "MODEL_E_Combined_Calibrated": {
+      "n_samples": 461,
+      "coverage": 1.0,
+      "abstention_rate": 0.0,
+      "macro_ovr_auroc": 0.9464,
+      "per_class_auroc": {
+        "Astrocytoma": 0.9673,
+        "Endometrioid endometrial adenocarcinoma": 0.9583,
+        "Infiltrating Ductal Carcinoma": 0.9264,
+        "Infiltrating Lobular Carcinoma": 0.9675,
+        "Kidney Clear Cell Renal Carcinoma": 0.9621,
+        "Kidney Papillary Renal Cell Carcinoma": 0.9406,
+        "Lung Adenocarcinoma": 0.9265,
+        "Lung Squamous Cell Carcinoma": 0.9321,
+        "Oligodendroglioma": 0.9661,
+        "Serous endometrial adenocarcinoma": 0.9173
+      },
+      "macro_f1": 0.6617,
+      "balanced_accuracy": 0.6458,
+      "accuracy": 0.6855,
+      "macro_precision": 0.6891,
+      "macro_recall": 0.6458,
+      "mlogloss": 0.9206,
+      "brier_score": 0.4423,
+      "ece": 0.0515,
+      "confusion_matrix": [
+        [
+          14,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          37,
+          11,
+          1,
+          0,
+          0,
+          1,
+          2,
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          79,
+          2,
+          1,
+          6,
+          2,
+          5,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          8,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          40,
+          8,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          9,
+          25,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          6,
+          1,
+          44,
+          18,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          19,
+          46,
+          0,
+          1
+        ],
+        [
+          4,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1,
+          0,
+          13,
+          0
+        ],
+        [
+          0,
+          1,
+          6,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          6
+        ]
+      ],
+      "reliability_bins": {
+        "bin_edges": [
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "bin_mean_confidence": [
+          0.05,
+          0.15,
+          0.273,
+          0.3552,
+          0.4566,
+          0.5475,
+          0.6535,
+          0.7506,
+          0.8487,
+          0.9568
+        ],
+        "bin_empirical_accuracy": [
+          null,
+          null,
+          0.375,
+          0.493,
+          0.4583,
+          0.5085,
+          0.6222,
+          0.8,
+          0.7937,
+          0.9286
+        ],
+        "bin_counts": [
+          0,
+          0,
+          8,
+          71,
+          48,
+          59,
+          45,
+          55,
+          63,
+          112
+        ]
+      }
+    },
+    "MODEL_E_Selective_Supported": {
+      "n_samples": 410,
+      "coverage": 0.8894,
+      "abstention_rate": 0.1106,
+      "macro_ovr_auroc": 0.956,
+      "per_class_auroc": {
+        "Astrocytoma": 0.9703,
+        "Endometrioid endometrial adenocarcinoma": 0.974,
+        "Infiltrating Ductal Carcinoma": 0.9391,
+        "Infiltrating Lobular Carcinoma": 0.9921,
+        "Kidney Clear Cell Renal Carcinoma": 0.9769,
+        "Kidney Papillary Renal Cell Carcinoma": 0.9341,
+        "Lung Adenocarcinoma": 0.9276,
+        "Lung Squamous Cell Carcinoma": 0.9244,
+        "Oligodendroglioma": 0.9738,
+        "Serous endometrial adenocarcinoma": 0.9479
+      },
+      "macro_f1": 0.6799,
+      "balanced_accuracy": 0.6699,
+      "accuracy": 0.6951,
+      "macro_precision": 0.6932,
+      "macro_recall": 0.6699,
+      "mlogloss": 0.849,
+      "brier_score": 0.4153,
+      "ece": 0.0365,
+      "confusion_matrix": [
+        [
+          14,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          36,
+          0,
+          1,
+          0,
+          0,
+          1,
+          2,
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          51,
+          2,
+          1,
+          6,
+          2,
+          5,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          5,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          40,
+          8,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          9,
+          25,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          6,
+          1,
+          44,
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          19,
+          46,
+          0,
+          1
+        ],
+        [
+          4,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1,
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          5
+        ]
+      ],
+      "reliability_bins": {
+        "bin_edges": [
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "bin_mean_confidence": [
+          0.05,
+          0.15,
+          0.2728,
+          0.3514,
+          0.4566,
+          0.5475,
+          0.6535,
+          0.7506,
+          0.8487,
+          0.9568
+        ],
+        "bin_empirical_accuracy": [
+          null,
+          null,
+          0.2,
+          0.2917,
+          0.4583,
+          0.5085,
+          0.6222,
+          0.8,
+          0.7937,
+          0.9279
+        ],
+        "bin_counts": [
+          0,
+          0,
+          5,
+          24,
+          48,
+          59,
+          45,
+          55,
+          63,
+          111
+        ]
+      }
+    }
+  },
+  "predictive_lift": {
+    "vs_baseline_a_logreg": {
+      "baseline_auroc": 0.6454,
+      "model_auroc": 0.9464,
+      "auroc_lift": 0.3011,
+      "relative_auroc_improvement": 0.8489,
+      "model_auroc_ci95": [
+        0.9337,
+        0.9575
+      ],
+      "auroc_lift_ci95": [
+        0.2725,
+        0.3315
+      ],
+      "bootstrap_resamples_valid": 300
+    },
+    "vs_baseline_b_xgb": {
+      "baseline_auroc": 0.6953,
+      "model_auroc": 0.9464,
+      "auroc_lift": 0.2512,
+      "relative_auroc_improvement": 0.8242,
+      "model_auroc_ci95": [
+        0.9337,
+        0.9575
+      ],
+      "auroc_lift_ci95": [
+        0.2242,
+        0.2769
+      ],
+      "bootstrap_resamples_valid": 300
+    }
+  },
+  "test_ood_gate_counts": {
+    "conditional_prediction": 91,
+    "insufficient_features": 45,
+    "out_of_distribution": 6,
+    "supported_prediction": 319
+  },
+  "global_explainability": {
+    "signature_importance_share": 0.0918,
+    "pathway_importance_share": 0.9082,
+    "top_xgb_gain_features": [
+      {
+        "feature_name": "m2_pw_R-HSA-5637815_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5637815",
+        "biological_label": "Signaling by Ligand-Responsive EGFR Variants in Cancer [Direct Pathway Score]",
+        "xgb_gain_importance": 0.026979
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-389542_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-389542",
+        "biological_label": "NADPH regeneration [Direct Pathway Score]",
+        "xgb_gain_importance": 0.025734
+      },
+      {
+        "feature_name": "m1_SBS96",
+        "source_module": "module1_signature",
+        "biological_id": "SBS96",
+        "biological_label": "COSMIC v3.6 SBS96",
+        "xgb_gain_importance": 0.021121
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9758919_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9758919",
+        "biological_label": "Epithelial-Mesenchymal Transition (EMT) during gastrulation [Direct Pathway Score]",
+        "xgb_gain_importance": 0.019511
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-8948747_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-8948747",
+        "biological_label": "Regulation of PTEN localization [Direct Pathway Score]",
+        "xgb_gain_importance": 0.016084
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-8943723_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-8943723",
+        "biological_label": "Regulation of PTEN mRNA translation [Direct Pathway Score]",
+        "xgb_gain_importance": 0.014057
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5674404_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5674404",
+        "biological_label": "PTEN Loss of Function in Cancer [Direct Pathway Score]",
+        "xgb_gain_importance": 0.013205
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5358747_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5358747",
+        "biological_label": "CTNNB1 S33 mutants aren't phosphorylated [Direct Pathway Score]",
+        "xgb_gain_importance": 0.011566
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-202424_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-202424",
+        "biological_label": "Downstream TCR signaling [Direct Pathway Score]",
+        "xgb_gain_importance": 0.011332
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5358751_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5358751",
+        "biological_label": "CTNNB1 S45 mutants aren't phosphorylated [Direct Pathway Score]",
+        "xgb_gain_importance": 0.010804
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-2978092_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-2978092",
+        "biological_label": "Abnormal conversion of 2-oxoglutarate to 2-hydroxyglutarate [Direct Pathway Score]",
+        "xgb_gain_importance": 0.010753
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-111448_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-111448",
+        "biological_label": "Activation of NOXA and translocation to mitochondria [Direct Pathway Score]",
+        "xgb_gain_importance": 0.010583
+      },
+      {
+        "feature_name": "m1_ID4",
+        "source_module": "module1_signature",
+        "biological_id": "ID4",
+        "biological_label": "COSMIC v3.6 ID4",
+        "xgb_gain_importance": 0.009161
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9027276_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9027276",
+        "biological_label": "Erythropoietin activates Phosphoinositide-3-kinase (PI3K) [Direct Pathway Score]",
+        "xgb_gain_importance": 0.00911
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-196299_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-196299",
+        "biological_label": "Beta-catenin phosphorylation cascade [Direct Pathway Score]",
+        "xgb_gain_importance": 0.008529
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9669938_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9669938",
+        "biological_label": "Signaling by KIT in disease [Direct Pathway Score]",
+        "xgb_gain_importance": 0.008342
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-202403_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-202403",
+        "biological_label": "TCR signaling [Direct Pathway Score]",
+        "xgb_gain_importance": 0.007981
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9034864_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9034864",
+        "biological_label": "Activated NTRK3 signals through RAS [Direct Pathway Score]",
+        "xgb_gain_importance": 0.007869
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5655253_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5655253",
+        "biological_label": "Signaling by FGFR2 in disease [Direct Pathway Score]",
+        "xgb_gain_importance": 0.007787
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9752946_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9752946",
+        "biological_label": "Expression and translocation of olfactory receptors [Direct Pathway Score]",
+        "xgb_gain_importance": 0.007572
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-139915_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-139915",
+        "biological_label": "Activation of PUMA and translocation to mitochondria [Direct Pathway Score]",
+        "xgb_gain_importance": 0.007223
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-8948751_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-8948751",
+        "biological_label": "Regulation of PTEN stability and activity [Direct Pathway Score]",
+        "xgb_gain_importance": 0.007172
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-8876493_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-8876493",
+        "biological_label": "InlA-mediated entry of Listeria monocytogenes into host cells [Direct Pathway Score]",
+        "xgb_gain_importance": 0.006869
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9026519_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9026519",
+        "biological_label": "Activated NTRK2 signals through RAS [Direct Pathway Score]",
+        "xgb_gain_importance": 0.006727
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-6804754_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-6804754",
+        "biological_label": "Regulation of TP53 Expression [Direct Pathway Score]",
+        "xgb_gain_importance": 0.006455
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9753512_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9753512",
+        "biological_label": "Signaling by RAS GTPase mutants [Direct Pathway Score]",
+        "xgb_gain_importance": 0.006422
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-2978092_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-2978092",
+        "biological_label": "Abnormal conversion of 2-oxoglutarate to 2-hydroxyglutarate [RWR Network Score]",
+        "xgb_gain_importance": 0.006235
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5689896_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5689896",
+        "biological_label": "Ovarian tumor domain proteases [Direct Pathway Score]",
+        "xgb_gain_importance": 0.006133
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9723905_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9723905",
+        "biological_label": "Loss of function of TP53 in cancer due to loss of tetramerization ability [RWR Network Score]",
+        "xgb_gain_importance": 0.005788
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9758919_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9758919",
+        "biological_label": "Epithelial-Mesenchymal Transition (EMT) during gastrulation [RWR Network Score]",
+        "xgb_gain_importance": 0.005468
+      }
+    ],
+    "top_permutation_auroc_features": [
+      {
+        "feature_name": "m1_SBS1",
+        "source_module": "module1_signature",
+        "biological_id": "SBS1",
+        "biological_label": "Clock-like (5-methylcytosine deamination)",
+        "permutation_auroc_drop": 0.012546
+      },
+      {
+        "feature_name": "m1_SBS2",
+        "source_module": "module1_signature",
+        "biological_id": "SBS2",
+        "biological_label": "APOBEC cytidine deaminase activity",
+        "permutation_auroc_drop": 0.00413
+      },
+      {
+        "feature_name": "m1_SBS4",
+        "source_module": "module1_signature",
+        "biological_id": "SBS4",
+        "biological_label": "Tobacco smoking-associated pattern",
+        "permutation_auroc_drop": 0.002914
+      },
+      {
+        "feature_name": "m1_SBS13",
+        "source_module": "module1_signature",
+        "biological_id": "SBS13",
+        "biological_label": "APOBEC cytidine deaminase activity",
+        "permutation_auroc_drop": 0.001938
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-6785807_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-6785807",
+        "biological_label": "Interleukin-4 and Interleukin-13 signaling [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.001924
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-8941855_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-8941855",
+        "biological_label": "RUNX3 regulates CDKN1A transcription [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.001636
+      },
+      {
+        "feature_name": "m1_SBS39",
+        "source_module": "module1_signature",
+        "biological_id": "SBS39",
+        "biological_label": "COSMIC v3.6 SBS39",
+        "permutation_auroc_drop": 0.001284
+      },
+      {
+        "feature_name": "m1_SBS100",
+        "source_module": "module1_signature",
+        "biological_id": "SBS100",
+        "biological_label": "COSMIC v3.6 SBS100",
+        "permutation_auroc_drop": 0.001253
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5688426_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5688426",
+        "biological_label": "Deubiquitination [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.001138
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9752946_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9752946",
+        "biological_label": "Expression and translocation of olfactory receptors [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.001125
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-1474165_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-1474165",
+        "biological_label": "Reproduction [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.001098
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5657655_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5657655",
+        "biological_label": "MGMT-mediated DNA damage reversal [RWR Network Score]",
+        "permutation_auroc_drop": 0.001034
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-2978092_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-2978092",
+        "biological_label": "Abnormal conversion of 2-oxoglutarate to 2-hydroxyglutarate [RWR Network Score]",
+        "permutation_auroc_drop": 0.001026
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-381753_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-381753",
+        "biological_label": "Olfactory Signaling Pathway [RWR Network Score]",
+        "permutation_auroc_drop": 0.000997
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9818025_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9818025",
+        "biological_label": "NFE2L2 regulating TCA cycle genes [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.00096
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9945266_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9945266",
+        "biological_label": "Differentiation of T cells [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000893
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9752946_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9752946",
+        "biological_label": "Expression and translocation of olfactory receptors [RWR Network Score]",
+        "permutation_auroc_drop": 0.000891
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9976102_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9976102",
+        "biological_label": "Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells) [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000878
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-381753_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-381753",
+        "biological_label": "Olfactory Signaling Pathway [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000796
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-449147_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-449147",
+        "biological_label": "Signaling by Interleukins [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000781
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-1169410_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-1169410",
+        "biological_label": "Antimicrobial mechanism of IFN-stimulated genes [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000773
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-373760_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-373760",
+        "biological_label": "L1CAM interactions [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000767
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9028335_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9028335",
+        "biological_label": "Activated NTRK2 signals through PI3K [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000764
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-389542_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-389542",
+        "biological_label": "NADPH regeneration [RWR Network Score]",
+        "permutation_auroc_drop": 0.000755
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-8878159_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-8878159",
+        "biological_label": "Transcriptional regulation by RUNX3 [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000722
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5674404_dir",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5674404",
+        "biological_label": "PTEN Loss of Function in Cancer [Direct Pathway Score]",
+        "permutation_auroc_drop": 0.000708
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9709957_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9709957",
+        "biological_label": "Sensory Perception [RWR Network Score]",
+        "permutation_auroc_drop": 0.000701
+      },
+      {
+        "feature_name": "m1_SBS5",
+        "source_module": "module1_signature",
+        "biological_id": "SBS5",
+        "biological_label": "Clock-like (endogenous, unknown mechanism)",
+        "permutation_auroc_drop": 0.000693
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-9764561_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-9764561",
+        "biological_label": "Regulation of CDH1 Function [RWR Network Score]",
+        "permutation_auroc_drop": 0.000691
+      },
+      {
+        "feature_name": "m2_pw_R-HSA-5674404_net",
+        "source_module": "module2_pathway",
+        "biological_id": "R-HSA-5674404",
+        "biological_label": "PTEN Loss of Function in Cancer [RWR Network Score]",
+        "permutation_auroc_drop": 0.000668
+      }
+    ]
+  },
+  "artifact_checksums": {
+    "xgboost_subtype_model_sha256": "a3a89afb0b199cb32bc3ec0884794c9b43dbea657ff8d5ccab3f4d8ee4eabbcf",
+    "full_feature_schema_sha256": "5539786771b9b6adc5b196dc1280f11e827b00e133df1828e194af5b36a76035",
+    "selected_feature_schema_sha256": "9e1a26bd00dca77b71194a1a66d00e8a655353a08e081c9aeb7ecffd4fa21699"
+  }
+}

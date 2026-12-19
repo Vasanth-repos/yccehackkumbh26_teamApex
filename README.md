@@ -295,29 +295,36 @@ Never join patient IDs to cell-line IDs as if they describe the same individual.
 - scikit-learn, XGBoost and survival-analysis libraries for statistical models.
 - FastAPI and a web dashboard for research workflows and report generation.
 
-## Suggested repository structure
+## Implemented repository structure
 
 ```text
-pan-cancer-engine/
-  README.md
-  configs/                 # Dataset manifests, releases, thresholds
-  data/raw/                # Original downloads (not committed)
-  data/processed/          # Normalized tables and Parquet files
-  src/ingestion/
-  src/variants/
-  src/signatures/
-  src/networks/
-  src/pathways/
-  src/clones/
-  src/resistance/
-  src/validation/
-  src/reporting/
-  tests/
-  notebooks/
-  reports/
+yccehackkumbh26_teamApex/
+  app/                     # FastAPI workstation server & warm interactive HTML dashboard
+    server.py
+    dashboard_template.html
+  src/                     # Core MED-03 V5 modular bioinformatics & ML packages
+    preprocessing/         # Shared MAF/VCF parsing, normalization & QC
+    signatures/            # Module 1: COSMIC v3.6 SBS96/ID83 NNLS + MLE + bootstrap
+    pathways/              # Module 2: STRING v12.5 + Reactome RWR + matched permutations
+    prediction/            # Module 3: Frozen V5 XGBoost subtype classifier & OOD gate
+    clones/                # Module 4: Purity/CN-calibrated CCF, clustering & clonal trees
+    resistance/            # Module 5: CIViC evidence matching, GDSC ML & rotation simulator
+    reporting/             # Module 6: Cross-module concordance, MD/HTML export & orchestrator
+    schemas/               # Frozen dataclass schemas across modules
+    benchmarks/            # Synthetic truth generators (evidence, null tumor, planted clones)
+  scripts/                 # CLI runners, benchmark scripts, model trainers & asset audits
+  configs/                 # Frozen YAML configurations (module1-4, clones)
+  module1/                 # Standalone Module 1 batch launchers & sample MAF/VCF inputs
+  tests/                   # Automated unit, integration, stress & UI verification tests
+  docs/                    # Module guides and reference documentation
+  artifacts/               # Frozen M3 XGBoost weights, calibration, OOD & asset manifests
+  data/                    # Reference caches (gitignored) & synthetic benchmark truth sets
+  outputs/                 # Generated reports, benchmarks, figures & standalone dashboards
+  run_eval.py              # Single-command judge evaluation CLI (Modules 1-6)
+  start_dashboard.bat      # Smart FastAPI oncology dashboard launcher (port 8050)
+  run_dashboard.bat        # Alias launcher calling start_dashboard.bat
+  EVAL_REPORT.md           # Verified benchmark metrics, ablation tables & test counts
 ```
-
-This is a proposed layout, not an existing implementation. Installation and execution commands should be added once code and dependency versions are established.
 
 ## Implementation roadmap
 
@@ -357,6 +364,40 @@ Split data by patient or cell line before training; prevent duplicate experiment
 - Report missing inputs, conflicting evidence, out-of-distribution cases and uncertainty rather than generating unsupported conclusions.
 - The system is for research and decision-support exploration, not diagnosis, prescribing or autonomous treatment decisions.
 
-## Project status
+## Project status & Verified Quickstart (`integration/med03-final-e2e`)
 
-Dataset collection and architecture planning. The files listed under "Files currently in this repository" have been collected; archive contents, schemas, release compatibility and sample coverage still require verification. No trained model, benchmark results or clinical validation are claimed in this README.
+All core MED-03 V5 modules (**Shared Preprocessing, Modules 1–6, Unified Pipeline Orchestrator, `run_eval.py` Judge CLI, and FastAPI Interactive Oncology Workstation**) are integrated and verified on branch `integration/med03-final-e2e`.
+
+See detailed architecture, dataset checksums, ablation studies, and stress-test results in:
+- [`EVAL_REPORT.md`](EVAL_REPORT.md)
+- [`artifacts/asset_manifest.json`](artifacts/asset_manifest.json)
+- [`docs/MODULE_1.md`](docs/MODULE_1.md), [`docs/MODULE_2.md`](docs/MODULE_2.md), [`docs/MODULE_3.md`](docs/MODULE_3.md), [`docs/CLONAL_EVOLUTION.md`](docs/CLONAL_EVOLUTION.md), [`docs/MODULE_4.md`](docs/MODULE_4.md), [`docs/FULL_PLATFORM_UI.md`](docs/FULL_PLATFORM_UI.md)
+
+### Verified Windows Setup & Execution Commands
+
+```powershell
+# 1. Create environment & install dependencies
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 2. Verify/install GRCh37 reference genome & build STRING/Reactome + Asset Manifest
+.\.venv\Scripts\python.exe scripts/setup_references.py --genome GRCh37 --check-only
+.\.venv\Scripts\python.exe scripts/setup_pathway_references.py
+.\.venv\Scripts\python.exe scripts/audit_assets.py
+
+# 3. Required Judge Evaluation CLI (single-command end-to-end Modules 1-6)
+.\.venv\Scripts\python.exe run_eval.py --input <judge_file.maf|vcf> --manifest <sample_manifest.json>
+
+# 4. Launch Interactive FastAPI Oncology Workstation (http://127.0.0.1:8050)
+.\run_dashboard.bat
+
+# 5. Reproduce Benchmarks & Automated Validation
+.\.venv\Scripts\python.exe scripts/benchmark_module1.py
+.\.venv\Scripts\python.exe scripts/benchmark_module2.py
+.\.venv\Scripts\python.exe scripts/benchmark_module3.py
+.\.venv\Scripts\python.exe scripts/benchmark_module4.py
+.\.venv\Scripts\python.exe scripts/run_stress_suite.py
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+> **Dataset & Research Scope Note**: Core reference assets (`COSMIC v3.6`, `GRCh37` SigProfiler genome, `STRING v12.5`, `Reactome`, `TCGA MC3`, `TCGA-CDR`, `ABSOLUTE` tables/segments, `CIViC 01-Dec-2026`, `GDSC1/2`, and frozen `Module 3 XGBoost` artifacts) are materialized and verified in [`artifacts/asset_manifest.json`](artifacts/asset_manifest.json). Six large optional Git LFS archive pointers (`cancerhotspots.v2.maf.gz`, `coadread/luad_tcga_pan_can_atlas_2018.tar`, `OmicsSomaticMutations.csv`, `Repurposing_Public_24Q2_LFC.csv`, `broad.mit.edu_PANCAN_Genome_Wide_SNP_6_whitelisted.seg`) are not required for V5 execution and remain unpulled. This system is a research prototype, not a clinical diagnostic or treatment-prescribing tool.

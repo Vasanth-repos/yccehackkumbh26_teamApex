@@ -1,0 +1,311 @@
+{
+  "schema_version": "asset-manifest-v1",
+  "required_assets_ready": true,
+  "missing_required_assets": [],
+  "reference_genomes": {
+    "GRCh37": {
+      "installed": true,
+      "chromosome_files_count": 25
+    },
+    "GRCh38": {
+      "installed": false,
+      "chromosome_files_count": 0
+    }
+  },
+  "assets": [
+    {
+      "path": "COSMIC_catalogue-signatures_SBS96_v3.6.zip",
+      "role": "module1",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 299675,
+      "sha256": "c05b8708ca9b71aefa14a7d9dc7353f4a2ced77d9f38e00ff12507c85c6ccf91",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "COSMIC_catalogue-signatures_ID83_v3.6.zip",
+      "role": "module1",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 23283,
+      "sha256": "675b4b81e1ecbce7a7c473e5723629156172d9cfb75aa594c62826c277820ec9",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "supplemental_datasets/tier1_cosmic_v3_4/COSMIC_v3.6_etiologies.tsv",
+      "role": "module1",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 8891,
+      "sha256": "836b486f152e0fd19e0e17bbe2528a166e3add3acc8c334ef713b30731ed95fe",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "supplemental_datasets/tier1_mc3_exome_bed/gaf_20111020Plusbroad_wex_1.1_hg19.bed",
+      "role": "module1",
+      "required": false,
+      "status": "materialized",
+      "size_bytes": 5195794,
+      "sha256": "8a62ddf744408e45d63ff762fac4016c85917ce3b0a5fceebeb7fbe72d6b6f98",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "baseline_requirements/9606.protein.links.v12.5.txt.gz",
+      "role": "module2",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 62813591,
+      "sha256_first_1mb": "d5a8668c471f6d747fcba41cd5cf4f21ee00d1a7d15b597da7ae2dc994355940",
+      "checksum_scope": "first_1mb"
+    },
+    {
+      "path": "baseline_requirements/9606.protein.aliases.v12.5.txt.gz",
+      "role": "module2",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 19777800,
+      "sha256": "b65f730b993ed0c1bd72edf4565d3d425db42861101b29699704810e8f125680",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "baseline_requirements/9606.protein.info.v12.5.txt.gz",
+      "role": "module2",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 1970090,
+      "sha256": "144de4b0d98c6a7dfde6ddc2591cf88657f27b989eadff4f501450c3ed1f0f1c",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "ReactomePathways.txt",
+      "role": "module2",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 1620355,
+      "sha256": "d991c140a6f9034800f6a835c96a784ba567aafe8ac815c20a9f9cf1beab2e9d",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "ReactomePathwaysRelation.txt",
+      "role": "module2",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 659366,
+      "sha256": "42051371385f923adf9fb255c4a693d5ddc23a6f6026f62bde46df894d53cd06",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "ReactomePathways.gmt.zip",
+      "role": "module2",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 300128,
+      "sha256": "6056fcd95dc8f09740c8bb64c2765bea1386ce91b9b19cd10bcd45d30451805c",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "data/references/module2/reference_bundle.pkl",
+      "role": "module2_cache",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 26455592,
+      "sha256": "52f91e4dd33b9630221b14998daa80b16ca98d8968c46eab9404cf0b21e97968",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "data/references/module2/string_adjacency.npz",
+      "role": "module2_cache",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 1715924,
+      "sha256": "52f07499d4a9971d497f26e7cdd7261b4e052d30e524fc91d504cae99a4459c8",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "mc3.v0.2.8.PUBLIC.maf.gz",
+      "role": "module3_cohort",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 753339089,
+      "sha256_first_1mb": "bd08c8d7e2785a519e178fbbbadd2bec3ed6ce9cc7c29e8f3ada2e5dbce76e28",
+      "checksum_scope": "first_1mb"
+    },
+    {
+      "path": "data/references/mc3/mc3_index.sqlite",
+      "role": "module3_cache",
+      "required": false,
+      "status": "materialized",
+      "size_bytes": 261967872,
+      "sha256_first_1mb": "97009e79dc8b85512c3407d6994010656b82ce4180c8df68bb57e4bb2419ba54",
+      "checksum_scope": "first_1mb"
+    },
+    {
+      "path": "TCGA-CDR-SupplementalTableS1.xlsx",
+      "role": "module3_cohort",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 2945129,
+      "sha256": "ea594c0fbb6731477c7ac511fab449ca9c38b0d42d269591ed9f5c4090e75a5a",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "merged_sample_quality_annotations.tsv",
+      "role": "module3_cohort",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 8542983,
+      "sha256": "eec72b93f3f851628cc3695fa4d270540876ab10dd40d0088f87ea2955c1accd",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "artifacts/module3/frozen/xgboost_subtype_model.json",
+      "role": "module3_frozen",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 3405013,
+      "sha256": "a3a89afb0b199cb32bc3ec0884794c9b43dbea657ff8d5ccab3f4d8ee4eabbcf",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "artifacts/module3/frozen/feature_schema.json",
+      "role": "module3_frozen",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 368052,
+      "sha256": "f0cb21d6456dfb47078c1f691b0a26f93254bab97529a871f86318c3b6ff256f",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "artifacts/module3/frozen/calibration.json",
+      "role": "module3_frozen",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 981,
+      "sha256": "3b36569808f1ffcbb2ec9b1b7a5920febd9eeffa012b86209ae6e6f45082ab37",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "artifacts/module3/frozen/model_evaluation_report.json",
+      "role": "module3_frozen",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 51140,
+      "sha256": "08620a9b2c9f14547040e7d0bf91c6ff04e60cb31310e50492c0705ff9d41ade",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "TCGA_mastercalls.abs_tables_JSedit.fixed.txt",
+      "role": "module4_clones",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 912599,
+      "sha256": "5a4bee58a7624ac84bf75c21fdd2963f685f50dc5ecd4f50d65699f162097d65",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "TCGA_mastercalls.abs_segtabs.fixed.txt",
+      "role": "module4_clones",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 253061161,
+      "sha256_first_1mb": "c3052f999fb53a5ae6076cc11a8e637f75389af2b47d58a454e73b3a33656299",
+      "checksum_scope": "first_1mb"
+    },
+    {
+      "path": "01-Dec-2026-AcceptedClinicalEvidenceSummaries.tsv",
+      "role": "module5_civic",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 4262324,
+      "sha256": "65b75ada40ba0b0ad5fcf0df193855e7747a3db56fd1339a38a5ceb6c1e9a512",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "01-Dec-2026-VariantSummaries.tsv",
+      "role": "module5_civic",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 603663,
+      "sha256": "9706cc902a779175c9ac68e2a24868db91993cec08a2705cac4728bf787dc4bd",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "01-Dec-2026-civic_accepted.vcf",
+      "role": "module5_civic",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 1481067,
+      "sha256": "227dfbcf3eb44fe23edbc6ad3d087ca61fdb5f91acb45df2a592e22e89527c36",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "GDSC1_fitted_dose_response_27Oct23.xlsx",
+      "role": "module5_gdsc",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 29353210,
+      "sha256": "837b0686500fde75179e490de08f034abd9f882d8b0253d637bafe83e156dafd",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "GDSC2_fitted_dose_response_27Oct23.xlsx",
+      "role": "module5_gdsc",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 21330376,
+      "sha256": "f950a7027be265f8a7a74220a27fd18cbd368485349bd8c2048e88bb1cd07560",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "data/references/module4/gdsc_response_model.pkl",
+      "role": "module5_cache",
+      "required": true,
+      "status": "materialized",
+      "size_bytes": 1692926,
+      "sha256": "51b281f8903a2577a78ffe9f452c84617bf0673cf1babc19ebb8dcb2def785ad",
+      "checksum_scope": "full_file"
+    },
+    {
+      "path": "broad.mit.edu_PANCAN_Genome_Wide_SNP_6_whitelisted.seg",
+      "role": "optional_lfs",
+      "required": false,
+      "status": "git_lfs_pointer",
+      "size_bytes": 134
+    },
+    {
+      "path": "cancerhotspots.v2.maf.gz",
+      "role": "optional_lfs",
+      "required": false,
+      "status": "git_lfs_pointer",
+      "size_bytes": 134
+    },
+    {
+      "path": "OmicsSomaticMutations.csv",
+      "role": "optional_lfs",
+      "required": false,
+      "status": "git_lfs_pointer",
+      "size_bytes": 134
+    },
+    {
+      "path": "Repurposing_Public_24Q2_LFC.csv",
+      "role": "optional_lfs",
+      "required": false,
+      "status": "git_lfs_pointer",
+      "size_bytes": 134
+    },
+    {
+      "path": "coadread_tcga_pan_can_atlas_2018.tar",
+      "role": "optional_lfs",
+      "required": false,
+      "status": "git_lfs_pointer",
+      "size_bytes": 134
+    },
+    {
+      "path": "luad_tcga_pan_can_atlas_2018.tar",
+      "role": "optional_lfs",
+      "required": false,
+      "status": "git_lfs_pointer",
+      "size_bytes": 134
+    }
+  ]
+}

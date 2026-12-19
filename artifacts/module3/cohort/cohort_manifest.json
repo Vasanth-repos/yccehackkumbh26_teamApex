@@ -1,0 +1,33 @@
+{
+  "target_name": "tcga_curated_histological_subtype",
+  "label_source": "TCGA-CDR-SupplementalTableS1.xlsx (sheet='TCGA-CDR', column='histological_type')",
+  "total_mc3_barcodes_scanned": 10295,
+  "mc3_declared_builds_sample": {
+    "GRCh37": 3600963
+  },
+  "min_mutations_per_patient": 30,
+  "eligible_patient_count": 3222,
+  "unique_patient_count": 3222,
+  "duplicate_patient_samples_removed": 15,
+  "excluded_record_count": 14486,
+  "class_distribution": {
+    "Infiltrating Ductal Carcinoma": 679,
+    "Lung Adenocarcinoma": 500,
+    "Lung Squamous Cell Carcinoma": 477,
+    "Endometrioid endometrial adenocarcinoma": 395,
+    "Kidney Clear Cell Renal Carcinoma": 356,
+    "Kidney Papillary Renal Cell Carcinoma": 266,
+    "Astrocytoma": 153,
+    "Infiltrating Lobular Carcinoma": 144,
+    "Oligodendroglioma": 141,
+    "Serous endometrial adenocarcinoma": 111
+  },
+  "exclusion_reason_counts": {
+    "no_eligible_curated_label": 6818,
+    "excluded_unsupported_or_low_n_class": 6431,
+    "missing_or_ambiguous_histological_type": 925,
+    "below_min_mutations_30": 240,
+    "redacted:Redacted": 57,
+    "duplicate_patient_aliquot_kept_highest_burden": 15
+  }
+}

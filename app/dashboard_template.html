@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MED-03 | Precision Oncology Intelligence Workbench</title>
+  <script>
+    (function () {
+      var s = document.createElement('script');
+      s.src = (window.location.protocol.indexOf('http') === 0)
+        ? '/assets/plotly.min.js'
+        : 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+      s.async = false;
+      document.head.appendChild(s);
+    })();
+  </script>
+  <style>
+    :root {
+      --background: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-secondary: #F4EFE7;
+
+      --primary: #4F7B55;
+      --primary-hover: #3E6344;
+      --primary-light: #EBF2EC;
+
+      --accent: #C4714A;
+      --accent-hover: #AA5D39;
+      --accent-light: #F5E5DB;
+
+      --text-primary: #2D231E;
+      --text-secondary: #6B5E55;
+      --text-muted: #857A71;
+
+      --border: #DED8CF;
+      --border-light: #EBE6DF;
+
+      --success: #39734A;
+      --success-bg: #EAF2E9;
+
+      --warning: #946018;
+      --warning-bg: #FFF4DD;
+      --warning-border: #E8D09C;
+
+      --error: #A94442;
+      --error-bg: #FCEBE9;
+
+      --info: #345D85;
+      --info-bg: #E8F0F7;
+
+      /* Mapped legacy tokens for inline compatibility */
+      --bg: var(--background);
+      --bg-subtle: var(--surface-secondary);
+      --surface-alt: var(--surface-secondary);
+      --surface-elevated: var(--surface);
+      --header: var(--background);
+      --header-border: var(--border);
+      --ink: var(--text-primary);
+      --ink-secondary: var(--text-secondary);
+      --muted: var(--text-muted);
+      --border-strong: var(--border);
+      --teal: var(--primary);
+      --teal-dark: var(--primary-hover);
+      --teal-soft: var(--primary-light);
+      --teal-text: var(--success);
+      --rose: var(--error);
+      --rose-soft: var(--error-bg);
+      --rose-text: var(--error);
+      --amber: var(--warning);
+      --amber-soft: var(--warning-bg);
+      --amber-text: var(--warning);
+      --indigo: var(--accent);
+      --indigo-soft: var(--accent-light);
+      --indigo-text: var(--accent-hover);
+      --cyan: var(--info);
+      --chart-bg: var(--surface);
+      --chart-grid: var(--border-light);
+      --shadow-sm: none;
+      --shadow: none;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --background: #171311;
+      --surface: #201B18;
+      --surface-secondary: #28221E;
+
+      --primary: #66996D;
+      --primary-hover: #79AD80;
+      --primary-light: rgba(102, 153, 109, 0.16);
+
+      --accent: #D9855E;
+      --accent-hover: #E59874;
+      --accent-light: rgba(217, 133, 94, 0.18);
+
+      --text-primary: #F4EFE7;
+      --text-secondary: #CFC5BC;
+      --text-muted: #9E9389;
+
+      --border: #38302A;
+      --border-light: #2D2621;
+
+      --success: #79B483;
+      --success-bg: rgba(121, 180, 131, 0.15);
+
+      --warning: #E5AE58;
+      --warning-bg: rgba(229, 174, 88, 0.16);
+      --warning-border: #664D25;
+
+      --error: #DE7875;
+      --error-bg: rgba(222, 120, 117, 0.16);
+
+      --info: #78A2C9;
+      --info-bg: rgba(120, 162, 201, 0.16);
+
+      --chart-bg: #1B1613;
+      --chart-grid: #2D2621;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: var(--font-mono); }
+
+    /* Understated Warm Top Navigation */
+    .sticky-shell {
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar {
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: 12px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--background);
+      color: var(--text-primary);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface-secondary);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--accent-hover);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select.picker {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-family: var(--font-sans);
+      min-width: 180px;
+      max-width: 230px;
+      cursor: pointer;
+    }
+    select.picker:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text-primary);
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-ghost { background: var(--surface); color: var(--text-primary); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--surface-secondary); border-color: var(--text-muted); }
+    .btn-light { background: var(--surface); color: var(--text-primary); border-color: var(--border); }
+    .btn-light:hover { background: var(--surface-secondary); }
+
+    .linear-bar-outer {
+      background: var(--surface);
+      border-top: 1px solid var(--border-light);
+    }
+    .linear-bar {
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: 0 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .step-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .step-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      transition: color 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .step-link:hover { color: var(--text-primary); }
+    .step-link.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Compact Sample Summary Strip */
+    .hero-wrap { max-width: 1440px; margin: 20px auto 0; padding: 0 28px; }
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .context-pills { display: flex; flex-wrap: wrap; gap: 0; align-items: center; }
+    .context-pills .pill {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border-light);
+      border-radius: 0;
+      padding: 2px 12px;
+      font-size: 12.5px;
+    }
+    .context-pills .pill:first-child { padding-left: 0; font-weight: 700; color: var(--text-primary); }
+    .context-pills .pill:last-child { border-right: none; }
+    .context-pills .pill.teal,
+    .context-pills .pill.amber,
+    .context-pills .pill.rose,
+    .context-pills .pill.indigo {
+      background: transparent;
+      border-color: var(--border-light);
+    }
+    .context-pills .pill.teal { color: var(--success); }
+    .context-pills .pill.amber { color: var(--warning); }
+    .context-pills .pill.rose { color: var(--error); }
+    .context-pills .pill.indigo { color: var(--text-primary); }
+
+    .module-matrix {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+    }
+    .mod-chip {
+      background: var(--surface-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      font-size: 12px;
+      min-width: 0;
+    }
+    .mod-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-secondary);
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+    .pill.teal { background: var(--success-bg); color: var(--success); border-color: rgba(57, 115, 74, 0.28); }
+    .pill.amber { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+    .pill.rose { background: var(--error-bg); color: var(--error); border-color: rgba(169, 68, 66, 0.28); }
+    .pill.indigo { background: var(--accent-light); color: var(--accent-hover); border-color: rgba(196, 113, 74, 0.30); }
+
+    /* Centered Scientific Content Sections */
+    .main-flow {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 28px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .deliverable-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      scroll-margin-top: 120px;
+      position: relative;
+    }
+    .deliverable-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .deliv-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .deliverable-header h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+    .deliverable-header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 880px;
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; align-items: stretch; }
+    .subcard {
+      background: var(--surface-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 13px 15px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .subcard-white {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .subcard-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--text-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .subcard-cap { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-top: -4px; margin-bottom: 10px; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      line-height: 1.2;
+      word-break: break-word;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); line-height: 1.38; word-break: break-word; }
+
+    .plot-box { width: 100%; height: 375px; min-width: 0; }
+    .svg-box {
+      width: 100%;
+      min-height: 344px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .clone-legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+    .clone-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      background: var(--surface-secondary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .clone-legend-item:hover { border-color: var(--accent); }
+    .clone-legend-item.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    th {
+      background: var(--surface-secondary);
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 600;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 8px 12px; border-bottom: 1px solid var(--border-light); vertical-align: top; color: var(--text-secondary); }
+    tr:last-child td { border-bottom: none; }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover td { background: var(--surface-secondary); color: var(--text-primary); }
+    tr.active-row td { background: var(--primary-light) !important; color: var(--text-primary); font-weight: 600; }
+
+    .alert-box {
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      border: 1px solid;
+      line-height: 1.45;
+    }
+    .alert-box.ok { background: var(--success-bg); border-color: rgba(57, 115, 74, 0.25); color: var(--success); }
+    .alert-box.warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+    .alert-box.info { background: var(--info-bg); border-color: rgba(52, 93, 133, 0.24); color: var(--info); }
+
+    .board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .board-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .board-card.alert { border-left-color: var(--error); }
+    .board-card.preclinical { border-left-color: var(--border); }
+    .cite-row { font-size: 12px; padding: 6px 0; border-top: 1px solid var(--border-light); color: var(--text-secondary); }
+    .fig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .fig-card { background: var(--surface-secondary); border: 1px solid var(--border-light); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .fig-img { width: 100%; height: 175px; object-fit: contain; background: #FFFFFF; border-radius: 4px; cursor: zoom-in; border: 1px solid var(--border-light); }
+    .fig-cap { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); text-align: center; }
+
+    .search-input {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-family: var(--font-sans);
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+    .search-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+    /* Modal Uploader */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 35, 30, 0.55);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 600px;
+      overflow: hidden;
+    }
+    .modal-head {
+      background: var(--surface-secondary);
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body { padding: 20px; }
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 22px;
+      text-align: center;
+      background: var(--surface-secondary);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .dropzone:hover, .dropzone.drag { border-color: var(--primary); background: var(--primary-light); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 13px; background: var(--surface); color: var(--text-primary);
+    }
+    .progress-wrap { display: none; margin-top: 12px; background: var(--surface-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .progress-bar-bg { height: 7px; background: var(--border-light); border-radius: 4px; overflow: hidden; margin: 7px 0; }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.25s ease; }
+
+    @media (max-width: 1180px) {
+      .module-matrix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .board-grid, .fig-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #FFFFFF !important; color: #2D231E !important; }
+      .sticky-shell, .modal-backdrop, .btn, .search-input, #pwFocusSelect, #treeSelector, #rotScheduleSelect { display: none !important; }
+      .hero-wrap, .main-flow { max-width: 100%; padding: 0; }
+      .deliverable-section { break-inside: avoid; border-color: #DED8CF; margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sticky-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">Team Apex</span>
+        <div>
+          <h1>MED-03 | Pan-Cancer Genomic Intelligence Workbench</h1>
+          <div class="brand-sub">Somatic Signature, Pathway, Clonal &amp; Evidence Workbench</div>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="runPicker" class="picker" title="Select analyzed sample"></select>
+        <button id="openUploadBtn" class="btn btn-primary" type="button">+ Analyze MAF / VCF</button>
+        <button id="themeToggleBtn" class="btn btn-ghost" type="button" title="Toggle Light / Dark Theme">Dark Theme</button>
+        <button class="btn btn-ghost" type="button" onclick="window.print()">Print</button>
+        <button id="downloadMdBtn" class="btn btn-ghost" type="button" title="Download structured Markdown report (.md)">Export MD</button>
+        <button id="downloadJsonBtn" class="btn btn-ghost" type="button">Export JSON</button>
+      </div>
+    </header>
+
+    <div class="linear-bar-outer">
+      <nav class="linear-bar">
+        <div class="step-links">
+          <a class="step-link active" href="#deliv-1">Signatures</a>
+          <a class="step-link" href="#deliv-2">Pathways</a>
+          <a class="step-link" href="#deliv-3">Clonal Evolution</a>
+          <a class="step-link" href="#deliv-4">Subtypes &amp; Evidence</a>
+          <a class="step-link" href="#deliv-5">Validation</a>
+          <a class="step-link" href="#deliv-qc">Variant QC</a>
+        </div>
+        <div id="activeFilterChip"></div>
+      </nav>
+    </div>
+  </div>
+
+  <section class="hero-wrap">
+    <div class="hero-card">
+      <div class="context-strip">
+        <div class="context-pills" id="contextPills"></div>
+        <div id="topStatusSummary" style="font-size:12px; color:var(--muted);"></div>
+      </div>
+      <div class="module-matrix" id="moduleReadinessMatrix"></div>
+    </div>
+  </section>
+
+  <main class="main-flow">
+    <!-- DELIVERABLE 1 -->
+    <section class="deliverable-section" id="deliv-1">
+      <div class="deliverable-header">
+        <div>
+          <div class="deliv-badge">Deliverable 1 &middot; COSMIC v3.6 Signature Recovery</div>
+          <h2>SBS-96 &amp; Indel (ID-83) Signatures Matched to COSMIC, with Weights</h2>
+          <p>Trinucleotide and indel spectral decomposition via NNLS + Multinomial MLE refinement with 95% bootstrap uncertainty intervals. Click any signature bar or table row to filter oncology evidence cards below.</p>
+        </div>
+        <span class="pill teal" id="d1StatusPill">Loaded</span>
+      </div>
+      <div class="grid-4" id="m1Kpis"></div>
+      <div class="grid-2">
+        <div class="subcard-white">
+          <div class="subcard-title">Observed SBS-96 Spectrum &amp; Fitted COSMIC Reconstruction</div>
+          <div class="subcard-cap">Grouped across the 6 canonical pyrimidine substitution classes (hover any bar for exact trinucleotide context)</div>
+          <div id="m1SbsSpectrumPlot" class="plot-box"></div>
+        </div>
+        <div class="subcard-white">
+          <div class="subcard-title">Matched COSMIC Signature Weights (%) &amp; 95% Bootstrap CIs</div>
+          <div class="subcard-cap">Horizontal error bars mark 95% bootstrap confidence intervals across 100 resamples</div>
+          <div id="m1ExposuresPlot" class="plot-box"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="subcard-white">
+          <div class="subcard-title">Observed ID-83 Indel Spectrum</div>
+          <div class="subcard-cap">Small insertion/deletion channel distribution for independent indel etiology inference</div>
+          <div id="m1IdSpectrumPlot" class="plot-box"></div>
+        </div>
+        <div class="subcard-white">
+          <div class="subcard-title">COSMIC Signature Weights &amp; Etiology Breakdown</div>
+          <div id="m1WeightTableWrap" class="table-wrap" style="margin-bottom:12px;"></div>
+          <div id="m1Etiologies"></div>
+        </div>
+      </div>
+      <div id="m1FigureGallery" class="subcard-white" style="display:none; margin-top:4px;">
+        <div class="subcard-title">
+          <span>Computed Scientific Figures (COSMIC v3.6 Spectrum &amp; Bootstrap Diagnostics)</span>
+          <span class="pill teal">Rendered PNG Artifacts</span>
+        </div>
+        <div id="m1FigureGrid" class="fig-grid"></div>
+      </div>
+    </section>
+
+    <!-- DELIVERABLE 2 -->
+    <section class="deliverable-section" id="deliv-2">
+      <div class="deliverable-header">
+        <div>
+          <div class="deliv-badge">Deliverable 2 &middot; STRING v12.5 + Reactome Disruption Map</div>
+          <h2>Pathway Disruption Map Over the Protein Interaction Network</h2>
+          <p>Select or click any ranked Reactome pathway row to inspect direct mutated member hits versus Random Walk with Restart (RWR) propagated network neighbors.</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="pill" id="d2StatusPill">Pending</span>
+          <select id="pwFocusSelect" class="search-input" style="max-width:340px;" title="Focus network on pathway"></select>
+          <input id="pwSearchInput" class="search-input" placeholder="Filter pathways or genes..." />
+        </div>
+      </div>
+      <div class="grid-4" id="m2Kpis"></div>
+      <div id="focusedPathwayBanner"></div>
+      <div class="grid-2">
+        <div class="subcard-white">
+          <div class="subcard-title">
+            <span id="networkMapTitle">Pathway-Anchored STRING v12.5 Disruption Map</span>
+            <span class="mono" style="font-size:11px; color:var(--text-muted);">Forest=Hub &middot; Crimson=Direct &middot; Terracotta=RWR</span>
+          </div>
+          <div id="m2NetworkPlot" class="plot-box" style="height:500px;"></div>
+        </div>
+        <div class="subcard-white">
+          <div class="subcard-title">
+            <span>Top Ranked Reactome Pathways (Z-Score &amp; FDR)</span>
+            <select id="pwBarMode" class="search-input" style="font-size:11.5px; padding:4px 8px;" title="Toggle non-redundant pathway leaders vs all ranked">
+              <option value="leaders" selected>Non-Redundant Leaders (Top 8)</option>
+              <option value="all">All Ranked (Top 8)</option>
+            </select>
+          </div>
+          <div id="m2BarPlot" class="plot-box" style="height:500px;"></div>
+        </div>
+      </div>
+      <div class="table-wrap" id="m2PathwayTableWrap"></div>
+    </section>
+
+    <!-- DELIVERABLE 3 -->
+    <section class="deliverable-section" id="deliv-3">
+      <div class="deliverable-header">
+        <div>
+          <div class="deliv-badge">Deliverable 3 &middot; Clonal Phylogenetics &amp; Adaptive Therapy</div>
+          <h2>Clonal Evolution Tree (Trunk/Branch), Nested Muller Fishplot &amp; Therapy-Rotation Simulation</h2>
+          <p>Copy-number and purity calibrated Cancer Cell Fractions (CCF), Pigeonhole-valid candidate trees, exclusive clone fractions, and research-only therapy-rotation simulations.</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="pill" id="d3StatusPill">Pending</span>
+          <select id="treeSelector" class="search-input"></select>
+          <select id="rotScheduleSelect" class="search-input" title="Simulate rotation schedule on fishplot"></select>
+        </div>
+      </div>
+      <div class="grid-4" id="m4Kpis"></div>
+      <div class="grid-2">
+        <div class="subcard-white">
+          <div class="subcard-title">Hierarchical Clonal Evolution Tree (Click any clone node to inspect &amp; filter)</div>
+          <div class="svg-box" id="m4TreeSvgWrap"></div>
+          <div id="cloneInspectorBox" style="margin-top:10px;"></div>
+        </div>
+        <div class="subcard-white">
+          <div class="subcard-title">
+            <span>Nested Clonal Muller Fishplot (Biopsy &rarr; Simulation)</span>
+            <label style="font-size:11.5px; color:var(--muted); font-weight:600;">
+              Cycle: <span id="cycleLabel" class="mono">6</span>
+              <input id="cycleSlider" type="range" min="0" max="12" value="6" style="vertical-align:middle; width:120px;" />
+            </label>
+          </div>
+          <div id="m4FishplotLegendStrip" class="clone-legend-strip"></div>
+          <div class="svg-box" id="m4FishplotSvgWrap"></div>
+          <div id="cycleFractionBar" style="margin-top:10px;"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="subcard-white">
+          <div class="subcard-title">Monotherapy vs. Alternating Rotation Burden Trajectory</div>
+          <div id="m5RotationPlot" class="plot-box"></div>
+        </div>
+        <div class="subcard-white">
+          <div class="subcard-title">Simulated Rotational Schedules Comparison</div>
+          <div class="table-wrap" id="m5RotTableWrap" style="flex:1;"></div>
+        </div>
+      </div>
+      <div class="table-wrap" id="m4CloneTableWrap"></div>
+    </section>
+
+    <!-- DELIVERABLE 4 -->
+    <section class="deliverable-section" id="deliv-4">
+      <div class="deliverable-header">
+        <div>
+          <div class="deliv-badge">Deliverable 4 &middot; Zero-Hallucination Evidence Board</div>
+          <h2>Explainable Oncology Board (Every Drug Statement Cites CIViC / COSMIC / Reactome)</h2>
+          <p>Strict evidence provenance: every clinical drug assertion matches an accepted CIViC molecular profile and disease context, kept cleanly separate from preclinical GDSC research screenings.</p>
+        </div>
+        <span class="pill teal" id="boardCiteCountPill">100% Citation-Audited</span>
+      </div>
+      <div class="grid-2">
+        <div class="subcard-white">
+          <div class="subcard-title">V5 Subtype Classifier, OOD Gate &amp; TreeSHAP Computational Drivers</div>
+          <div id="m3SummaryBox" style="margin-bottom:8px;"></div>
+          <div id="m3ShapPlot" class="plot-box" style="height:320px;"></div>
+        </div>
+        <div class="subcard-white">
+          <div class="subcard-title">Top Preclinical GDSC Compound Sensitivities (LN IC50 Z-Score)</div>
+          <div id="m5GdscPlot" class="plot-box" style="height:375px;"></div>
+        </div>
+      </div>
+      <div class="subcard-title" style="margin-top:6px;">
+        <span>Citation-Audited Oncology Board Statements</span>
+        <input id="boardSearchInput" class="search-input" placeholder="Filter drug, gene, CIViC EID, SBS, or Reactome..." />
+      </div>
+      <div class="board-grid" id="oncologyBoardGrid"></div>
+    </section>
+
+    <!-- DELIVERABLE 5 -->
+    <section class="deliverable-section" id="deliv-5">
+      <div class="deliverable-header">
+        <div>
+          <div class="deliv-badge">Deliverable 5 &middot; Dynamic Quantitative Verification (EVAL_REPORT.md)</div>
+          <h2>Signature Cosine Similarity &amp; Held-Out Lift Over Top-10 Oncogene Baseline</h2>
+          <p>Metrics below are populated dynamically from live measured JSON benchmark outputs (`benchmark_report.json` and frozen `model_evaluation_report.json`).</p>
+        </div>
+        <span class="pill indigo" id="benchSourcePill">Live JSON Verified</span>
+      </div>
+      <div class="grid-4" id="benchKpis"></div>
+      <div class="grid-2">
+        <div class="subcard-white">
+          <div class="subcard-title">Held-Out TCGA Test Ablation: Top-10 Baseline vs. V5 Combined AUROC</div>
+          <div id="m3BenchPlot" class="plot-box"></div>
+        </div>
+        <div class="subcard-white">
+          <div class="subcard-title">Per-Class Held-Out AUROC Across All 10 Curated Subtypes (Model E)</div>
+          <div id="m3PerClassPlot" class="plot-box"></div>
+        </div>
+      </div>
+      <div class="table-wrap" id="benchTableWrap" style="margin-bottom:12px;"></div>
+      <div class="alert-box info">
+        <b>AUROC vs. C-index Scope Clarification:</b> The frozen V5 supervised model evaluates <b>10-class curated histological subtype classification</b> (`TCGA-CDR::histological_type`), so discrimination is measured via Macro OVR AUROC, Macro-F1, Balanced Accuracy, LogLoss, Brier Score, and ECE on held-out patient-grouped test samples (`N=461`). Survival C-index is intentionally excluded to prevent clinical outcome leakage.
+      </div>
+    </section>
+
+    <!-- VARIANT QC & PROVENANCE -->
+    <section class="deliverable-section" id="deliv-qc">
+      <div class="deliverable-header">
+        <div>
+          <div class="deliv-badge">Audit &amp; Variant Traceability</div>
+          <h2>Shared Variant QC, Variant Impact / CCF Table &amp; Provenance</h2>
+          <p>Complete somatic call filtering, low-VAF preservation, reference allele checks, and cryptographic schema hashes.</p>
+        </div>
+        <input id="varSearchInput" class="search-input" placeholder="Search gene, variant, impact, or clone..." />
+      </div>
+      <div class="grid-4" id="qcKpis"></div>
+      <div class="table-wrap" id="variantTableWrap" style="margin-bottom:12px;"></div>
+      <div id="provenancePanel"></div>
+    </section>
+  </main>
+
+  <!-- Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Analyze Unseen Somatic MAF / VCF (Full Linear Pipeline)</strong>
+        <button id="closeModalBtn" class="btn btn-ghost" style="padding:4px 9px;" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="analyzeForm">
+          <div class="dropzone" id="dropzone">
+            <div style="font-weight:700; font-size:14px; margin-bottom:4px;">Drop `.maf`, `.maf.gz`, `.vcf`, or `.vcf.gz` here</div>
+            <div id="fileChosenLabel" style="font-size:12px; color:var(--muted);">or click to browse local file</div>
+            <input type="file" id="variantFileInput" accept=".maf,.vcf,.gz,.tsv,.txt" hidden />
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Genome Build</label><select id="inBuild"><option value="GRCh37" selected>GRCh37 (hg19)</option><option value="GRCh38">GRCh38 (hg38)</option></select></div>
+            <div class="field"><label>Assay Type</label><select id="inAssay"><option value="WES" selected>WES (Whole-Exome)</option><option value="WGS">WGS (Whole-Genome)</option></select></div>
+            <div class="field"><label>Tumor Purity (optional)</label><input type="number" id="inPurity" min="0.05" max="1.0" step="0.01" placeholder="e.g. 0.80" /></div>
+            <div class="field"><label>Sample ID (optional)</label><input type="text" id="inSampleId" placeholder="Auto-detect" /></div>
+            <div class="field"><label>Copy-Number SEG (optional)</label><input type="file" id="segFileInput" accept=".seg,.tsv,.txt" style="font-size:11.5px;" /></div>
+            <div class="field"><label>Cancer Type / TCGA (optional)</label><input type="text" id="inCancerType" placeholder="e.g. OV, LUAD, BRCA" /></div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" id="cancelModalBtn" class="btn btn-light">Cancel</button>
+            <button type="submit" id="submitAnalyzeBtn" class="btn btn-primary">Run End-to-End Pipeline</button>
+          </div>
+        </form>
+        <div class="progress-wrap" id="jobProgressBox">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+            <span id="jobStageLabel">Queued...</span>
+            <span id="jobPctLabel" class="mono">0%</span>
+          </div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="jobBarFill"></div></div>
+          <div id="jobMsgLabel" style="font-size:12px; color:var(--muted);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__INITIAL_REPORT__ = __INITIAL_REPORT_JSON__;
+    window.__AVAILABLE_RUNS__ = __AVAILABLE_RUNS_JSON__;
+    window.__BENCHMARK_DATA__ = __BENCHMARK_DATA_JSON__;
+  </script>
+  <script>
+    const SBS_COLORS = { 'C>A':'#0284c7','C>G':'#1e293b','C>T':'#e11d48','T>A':'#64748b','T>C':'#0d9488','T>G':'#db2777' };
+    const CLONE_PALETTE = ['#4F7B55', '#C4714A', '#345D85', '#946018', '#A94442'];
+
+    let currentReport = window.__INITIAL_REPORT__ || null;
+    let availableRuns = window.__AVAILABLE_RUNS__ || [];
+    let benchmarkData = window.__BENCHMARK_DATA__ || null;
+    let selectedCloneFilter = null;
+    let selectedSigFilter = null;
+    const isHttp = window.location.protocol.startsWith('http');
+
+    // Theme management (Cryo-Porcelain Light <-> Obsidian Dark Genomics)
+    const themeBtn = document.getElementById('themeToggleBtn');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      try { localStorage.setItem('med03_theme', t); } catch (_) {}
+      themeBtn.textContent = t === 'dark' ? 'Light Theme' : 'Dark Theme';
+    }
+    applyTheme((() => { try { return localStorage.getItem('med03_theme') || 'light'; } catch (_) { return 'light'; } })());
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      renderAll();
+    });
+
+    const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+    const chartTheme = () => {
+      const dark = isDark();
+      return {
+        paper_bgcolor: 'transparent',
+        plot_bgcolor: dark ? '#1B1613' : '#FFFFFF',
+        font: {
+          family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+          color: dark ? '#F4EFE7' : '#2D231E',
+          size: 12
+        },
+        gridcolor: dark ? '#2D2621' : '#EBE6DF',
+        hoverlabel: { bgcolor: dark ? '#28221E' : '#2D231E', font: { color: '#FAF7F2', size: 12 } }
+      };
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const fmt = (v, d=4) => (v === null || v === undefined || Number.isNaN(Number(v))) ? 'N/A' : Number(v).toFixed(d);
+    const pct = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? 'N/A' : (Number(v) * 100).toFixed(1) + '%';
+    const wrapName = (s, maxLen=28) => {
+      const words = String(s || '').split(' '), lines = [];
+      let cur = '';
+      words.forEach(w => { if ((cur + ' ' + w).trim().length > maxLen && cur) { lines.push(cur); cur = w; } else { cur = (cur + ' ' + w).trim(); } });
+      if (cur) lines.push(cur);
+      return lines.slice(0, 2).join('<br>');
+    };
+    const pillCls = (s) => {
+      const k = String(s || '').toLowerCase();
+      if (['supported','supported_prediction','strong_concordance'].includes(k)) return 'teal';
+      if (['conditional','conditional_prediction','partial_single_modality','exploratory_pattern_unconfirmed','direct_pathway_exploratory_network'].includes(k)) return 'amber';
+      return 'rose';
+    };
+    const purgePlot = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (window.Plotly) { try { Plotly.purge(el); } catch (_) {} }
+      el.innerHTML = '';
+    };
+
+    function updateFilterChip() {
+      const el = document.getElementById('activeFilterChip');
+      if (selectedCloneFilter) {
+        el.innerHTML = `<span class="pill indigo">Filtered Clone: <b>${esc(selectedCloneFilter)}</b> <button onclick="window.__clearFilters()" style="border:none;background:none;cursor:pointer;font-weight:700;color:inherit;">&times;</button></span>`;
+      } else if (selectedSigFilter) {
+        el.innerHTML = `<span class="pill teal">Filtered COSMIC: <b>${esc(selectedSigFilter)}</b> <button onclick="window.__clearFilters()" style="border:none;background:none;cursor:pointer;font-weight:700;color:inherit;">&times;</button></span>`;
+      } else {
+        el.innerHTML = `<span style="font-size:11.5px;color:var(--muted);">Interactive Workspace &middot; Click signatures, pathways, or clones to cross-filter</span>`;
+      }
+    }
+    window.__clearFilters = () => {
+      selectedCloneFilter = null; selectedSigFilter = null;
+      updateFilterChip();
+      if (currentReport) { renderDeliverable4(currentReport); renderQc(currentReport); }
+    };
+
+    function populatePicker() {
+      const sel = document.getElementById('runPicker'); sel.innerHTML = '';
+      if (!availableRuns.length && currentReport) {
+        availableRuns = [{ run_id: currentReport.sample_id, sample_id: currentReport.sample_id, label: `${currentReport.sample_id} (${currentReport.assay_type})` }];
+      }
+      availableRuns.forEach(r => {
+        const o = document.createElement('option'); o.value = r.run_id; o.textContent = r.label || r.run_id;
+        if (currentReport && (r.run_id === currentReport._run_id || r.sample_id === currentReport.sample_id)) o.selected = true;
+        sel.appendChild(o);
+      });
+    }
+
+    document.getElementById('runPicker').addEventListener('change', async (e) => {
+      if (!isHttp) return;
+      const r = await fetch(`/api/runs/${encodeURIComponent(e.target.value)}`);
+      if (r.ok) { selectedCloneFilter = null; selectedSigFilter = null; currentReport = await r.json(); renderAll(); }
+    });
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      if (!currentReport) return;
+      const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `${currentReport.sample_id || 'med03'}_report.json`; a.click();
+    });
+
+    function buildMarkdownReport(rep, bench) {
+      const m1 = rep.module1_signatures || {}, m2 = rep.module2_pathways || {}, m3 = rep.module3_subtype || {};
+      const m4 = rep.module4_clones || {}, m5 = rep.module5_resistance || {}, m6 = rep.module6_concordance || {}, qc = rep.qc_summary || {};
+      const sid = rep.sample_id || 'UNKNOWN_SAMPLE';
+      const sci = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? 'N/A' : (Number(v) !== 0 && Math.abs(Number(v)) < 1e-3 ? Number(v).toExponential(2) : Number(v).toFixed(4));
+      const lines = [
+        `# MED-03 Precision Oncology Intelligence Report — \`${sid}\``,
+        '',
+        `> **Research Prototype Notice**: ${m6.research_disclaimer || 'Research prototype only; not clinically validated for diagnosis or treatment selection.'}`,
+        '',
+        '## Executive Overview',
+        '',
+        '| Field | Value |',
+        '|---|---|',
+        `| **Sample ID** | \`${sid}\` |`,
+        `| **Input File** | \`${rep.input_file || 'N/A'}\` |`,
+        `| **Genome Build / Assay** | \`${rep.genome_build || 'N/A'}\` / \`${rep.assay_type || 'N/A'}\` |`,
+        `| **Raw / Retained / Excluded Variants** | \`${qc.total_records_read ?? 0}\` / \`${qc.retained_records ?? 0}\` / \`${qc.excluded_records ?? 0}\` |`,
+        `| **Total Runtime** | \`${fmt(rep.total_runtime_seconds, 2)} s\` |`,
+        `| **Module 1 (SBS96 / ID83)** | \`${m1.sbs_result_status || 'N/A'}\` / \`${m1.id_result_status || 'N/A'}\` |`,
+        `| **Module 2 (Pathways)** | \`${m2.module_status || 'N/A'}\` |`,
+        `| **Module 3 (V5 Subtype)** | \`${m3.prediction_status || 'N/A'}\` (${m3.predicted_subtype || 'Abstained'}) |`,
+        `| **Module 4 (Clonal Evolution)** | \`${m4.module_status || 'N/A'}\` (${(m4.clones || []).length} clones) |`,
+        `| **Module 5 (Resistance / MSI)** | \`${m5.module_status || 'N/A'}\` (MSI: \`${m5.msi_status_used || 'UNKNOWN'}\`, \`${m5.msi_status_provenance || 'unconfirmed'}\`) |`,
+        '',
+        '---',
+        '',
+        '## Deliverable 1 — COSMIC v3.6 Mutational Signatures (SBS-96 & ID-83)',
+        '',
+        `- **SBS-96**: \`${m1.sbs96_mutation_count ?? 0}\` mutations | Recon Cosine: \`${fmt((m1.sbs_reconstruction || {}).cosine_similarity, 4)}\``,
+        `- **ID-83**: \`${m1.id83_mutation_count ?? 0}\` mutations | Recon Cosine: \`${fmt((m1.id_reconstruction || {}).cosine_similarity, 4)}\``,
+        ''
+      ];
+      const sigs = [
+        ...(m1.sbs_exposures || []).map(s => ({ ...s, fam: 'SBS96' })),
+        ...(m1.id_exposures || []).map(s => ({ ...s, fam: 'ID83' }))
+      ].filter(s => Number(s.relative_exposure || 0) > 0.01).sort((a, b) => Number(b.relative_exposure || 0) - Number(a.relative_exposure || 0));
+      if (sigs.length) {
+        lines.push('| Signature | Family | Weight | Est. Muts | 95% CI | Stability |', '|---|---|---:|---:|---|---:|');
+        sigs.slice(0, 15).forEach(s => {
+          const lo = s.ci_lower ?? s.ci_lower_95 ?? s.relative_exposure;
+          const hi = s.ci_upper ?? s.ci_upper_95 ?? s.relative_exposure;
+          lines.push(`| \`${s.signature_id || s.signature_name}\` | ${s.fam} | ${pct(s.relative_exposure)} | ${fmt(s.estimated_mutations, 1)} | [${pct(lo)}, ${pct(hi)}] | ${fmt(s.bootstrap_stability, 2)} |`);
+        });
+      }
+      const covRep = m2.annotation_coverage_report || {};
+      lines.push(
+        '', '---', '',
+        '## Deliverable 2 — Network-Aware Reactome Pathway Disruption (STRING v12.5 + RWR)', '',
+        `- **Status**: \`${m2.module_status || 'N/A'}\` | **Permutations**: \`${(m2.permutation_diagnostics || {}).n_permutations ?? 0}\` | **Annotated Gene Map**: \`${pct(covRep.valid_annotated_gene_coverage)}\` | **All-Variant Coverage**: \`${pct(m2.gene_mapping_coverage)}\``, ''
+      );
+      const pws = m2.ranked_pathways || [];
+      if (pws.length) {
+        lines.push('| Rank | Reactome ID | Pathway Name | Hierarchy | Status | Direct Genes | RWR Partners | Z-Score | Net FDR q | Direct ORA q |', '|---:|---|---|---|---|---|---|---:|---:|---:|');
+        pws.slice(0, 25).forEach(p => {
+          const de = p.direct_evidence || {}, ne = p.network_evidence || {};
+          lines.push(`| ${p.rank} | \`${p.pathway_id}\` | ${p.pathway_name} | ${p.is_hierarchy_redundant ? 'Nested' : 'Leader'} | \`${p.confidence_status}\` | \`${(de.directly_mutated_genes || []).slice(0, 5).join(', ') || 'None'}\` | \`${(ne.network_supported_genes || []).slice(0, 4).join(', ') || 'None'}\` | ${fmt(ne.normalized_enrichment_z, 2)} | ${sci(ne.fdr_q_value)} | ${sci(de.ora_q_value)} |`);
+        });
+      } else {
+        lines.push('_No prioritized pathways available (`insufficient` usable seed genes)._');
+      }
+      const clones = m4.clones || [], ptree = m4.primary_tree || {}, excl = ptree.exclusive_clone_fractions || {};
+      lines.push(
+        '', '---', '',
+        '## Deliverable 3 — Clonal Evolution Tree, Fishplot & Therapy-Rotation Simulation', '',
+        `- **Status**: \`${m4.module_status || 'N/A'}\` | **Purity**: \`${fmt(m4.tumor_purity, 2)}\` (${m4.purity_source || 'missing'}) | **Ploidy**: \`${fmt(m4.sample_ploidy, 2)}\` | **Trees**: \`${m4.n_valid_candidate_trees ?? 0}\` (\`${m4.tree_uniqueness_status || 'N/A'}\`)`, ''
+      );
+      if (clones.length) {
+        lines.push('| Clone ID | Role | Inclusive CCF | 95% CI | Exclusive Fraction | Muts | Genes |', '|---|---|---:|---|---:|---:|---|');
+        clones.forEach(c => {
+          lines.push(`| \`${c.clone_id}\` | ${c.is_trunk ? 'TRUNK' : 'BRANCH'} | ${pct(c.mean_ccf)} | [${pct(c.ccf_ci_lower)}, ${pct(c.ccf_ci_upper)}] | ${excl[c.clone_id] !== undefined ? pct(excl[c.clone_id]) : 'N/A'} | ${c.mutation_count} | \`${(c.genes || []).slice(0, 5).join(', ') || 'Passenger'}\` |`);
+        });
+        if (ptree.ascii_tree) lines.push('', '```text', ptree.ascii_tree, '```');
+      }
+      const fcov = m3.feature_coverage || {};
+      lines.push(
+        '', '---', '',
+        '## Deliverable 4 — Subtype Prediction, Concordance & Citation-Audited Oncology Board', '',
+        `- **V5 Subtype**: \`${m3.prediction_status || 'N/A'}\` (\`${m3.predicted_subtype || 'ABSTAINED'}\`) | **Selected Features**: \`${fcov.selected_features_present ?? 0}/${fcov.selected_features_total ?? 0}\` (Missing: \`${(m3.missing_features || []).length}\`)`,
+        `- **Gate Note**: ${m3.explanation_summary || 'N/A'}`,
+        `- **MSI Status**: \`${m5.msi_status_used || 'UNKNOWN'}\` (\`${m5.msi_status_provenance || 'unconfirmed'}\`)${m5.msi_pattern_hint ? ' — ' + m5.msi_pattern_hint : ''}`, ''
+      );
+      const board = m6.oncology_board || [];
+      if (board.length) {
+        lines.push('| Drug | Target | Evidence Status | GDSC Z-Score | CIViC Citations |', '|---|---|---|---:|---|');
+        board.slice(0, 16).forEach(b => {
+          const cids = (b.civic_citations || []).map(c => `EID:${c.evidence_id}`).join(', ') || 'No grounded CIViC clinical match';
+          lines.push(`| **${b.drug_name}** | \`${(b.target_genes || []).join(', ') || b.target_pathway || 'Pathway'}\` | \`${b.stance}\` | ${fmt(b.gdsc_preclinical?.predicted_z_score, 2)} | ${cids} |`);
+        });
+      }
+      if (bench?.module3?.heldout_test_ablation) {
+        const abl = bench.module3.heldout_test_ablation, la = (bench.module3.predictive_lift || {}).vs_baseline_a_logreg || {};
+        lines.push('', '---', '', '## Deliverable 5 — Quantitative Verification (`EVAL_REPORT.md`)', '',
+          `- **Module 1 Benchmark A Mean Cosine**: \`${fmt((bench.module1?.benchmark_a || {}).mean_exposure_cosine, 4)}\` | **Benchmark B Mean Cosine**: \`${fmt((bench.module1?.benchmark_b || {}).mean_exposure_cosine, 4)}\``,
+          `- **Module 3 V5 Held-Out AUROC**: \`${fmt((abl.MODEL_E_Combined_Calibrated || {}).macro_ovr_auroc, 4)}\` vs. Top-10 LogReg \`${fmt((abl.MODEL_A_Top10_LogReg || {}).macro_ovr_auroc, 4)}\` (**Lift +${fmt(la.auroc_lift, 4)}**)`
+        );
+      }
+      const cautions = m6.disagreements_and_cautions || [];
+      if (cautions.length) {
+        lines.push('', '---', '', '## Cautions & Provenance Notes', '');
+        cautions.forEach(c => lines.push(`- ${c}`));
+      }
+      return lines.join('\n') + '\n';
+    }
+
+    document.getElementById('downloadMdBtn').addEventListener('click', () => {
+      if (!currentReport) return;
+      const md = buildMarkdownReport(currentReport, benchmarkData);
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `${currentReport.sample_id || 'med03'}_report.md`; a.click();
+    });
+
+    function renderContext(rep) {
+      const m1 = rep.module1_signatures || {}, m2 = rep.module2_pathways || {}, m3 = rep.module3_subtype || {}, m4 = rep.module4_clones || {}, m5 = rep.module5_resistance || {};
+      const topSub = (m3.calibrated_probabilities || [])[0];
+      document.getElementById('contextPills').innerHTML = [
+        `<span class="pill indigo mono">${esc(rep.sample_id)}</span>`,
+        `<span class="pill">${esc(rep.genome_build)} &middot; ${esc(rep.assay_type)}</span>`,
+        `<span class="pill ${pillCls(m3.prediction_status)}">${m3.predicted_subtype ? esc(m3.predicted_subtype) + ' (' + pct(topSub?.probability) + ')' : 'Subtype Abstained (' + esc(m3.prediction_status) + ')'}</span>`,
+        `<span class="pill">SBS=${m1.sbs96_mutation_count ?? 0} &middot; ID=${m1.id83_mutation_count ?? 0}</span>`,
+        `<span class="pill">Clones=${(m4.clones || []).length}${m4.tumor_purity ? ' &middot; Purity ' + Number(m4.tumor_purity).toFixed(2) : ''}</span>`,
+        `<span class="pill ${(m5.msi_status_provenance === 'confirmed_supplied_metadata') ? 'teal' : 'amber'}">MSI=${esc(m5.msi_status_used || 'UNKNOWN')}</span>`,
+        `<span class="pill">CIViC=${(m5.civic_matches || []).length}</span>`
+      ].join('');
+      document.getElementById('topStatusSummary').textContent = `Runtime: ${Number(rep.total_runtime_seconds || 0).toFixed(2)}s · Source: ${rep.input_file || ''}`;
+
+      const dotCol = (st) => {
+        const cls = pillCls(st);
+        return cls === 'teal' ? '#39734A' : (cls === 'amber' ? '#946018' : '#A94442');
+      };
+      const mods = [
+        ['M1 SBS-96', m1.sbs_result_status || 'unavailable'],
+        ['M1 ID-83', m1.id_result_status || 'unavailable'],
+        ['M2 Pathways', m2.module_status || 'unavailable'],
+        ['M3 V5 Subtype', m3.prediction_status || 'unavailable'],
+        ['M4 Clones', m4.module_status || 'unavailable'],
+        ['M5 Resistance', m5.module_status || 'unavailable'],
+      ];
+      document.getElementById('moduleReadinessMatrix').innerHTML = mods.map(([lbl, st]) => `
+        <div class="mod-chip">
+          <span style="font-weight:600; color:var(--text-primary); font-size:11.5px; white-space:nowrap;">${esc(lbl)}</span>
+          <span style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-secondary);">
+            <span class="mod-dot" style="background:${dotCol(st)};"></span>${esc(String(st).replaceAll('_', ' '))}
+          </span>
+        </div>`).join('');
+      updateFilterChip();
+    }
+
+    function renderDeliverable1(rep) {
+      const m1 = rep.module1_signatures || {};
+      const rs = m1.sbs_reconstruction || {}, ri = m1.id_reconstruction || {};
+      const ct = chartTheme();
+      document.getElementById('d1StatusPill').textContent = `SBS: ${m1.sbs_result_status || 'N/A'} | ID: ${m1.id_result_status || 'N/A'}`;
+      document.getElementById('d1StatusPill').className = 'pill ' + pillCls(m1.sbs_result_status);
+
+      document.getElementById('m1Kpis').innerHTML = `
+        <div class="subcard"><div class="kpi-label">SBS-96 Mutations</div><div class="kpi-val">${m1.sbs96_mutation_count ?? 0}</div><div class="kpi-sub">Status: ${esc(m1.sbs_result_status)}</div></div>
+        <div class="subcard accent-indigo"><div class="kpi-label">SBS Reconstruction Cos</div><div class="kpi-val">${fmt(rs.cosine_similarity, 4)}</div><div class="kpi-sub">RMSE: ${fmt(rs.rmse, 4)}</div></div>
+        <div class="subcard"><div class="kpi-label">Indel (ID-83) Count</div><div class="kpi-val">${m1.id83_mutation_count ?? 0}</div><div class="kpi-sub">Status: ${esc(m1.id_result_status)}</div></div>
+        <div class="subcard accent-indigo"><div class="kpi-label">Indel Reconstruction Cos</div><div class="kpi-val">${fmt(ri.cosine_similarity, 4)}</div><div class="kpi-sub">Reference: COSMIC v${esc(m1.reference_versions?.cosmic || '3.6')}</div></div>
+      `;
+
+      purgePlot('m1SbsSpectrumPlot');
+      const obsS = m1.sbs96_counts || {}, ctxS = Object.keys(obsS), resVecS = rs.residual_vector || [];
+      if (ctxS.length && ctxS.some(k => obsS[k] > 0) && window.Plotly) {
+        const sbsSubtypes = ['C>A', 'C>G', 'C>T', 'T>A', 'T>C', 'T>G'];
+        const tr = [{
+          type: 'bar', name: 'Observed Count', x: ctxS, y: ctxS.map(k => obsS[k]),
+          marker: { color: ctxS.map(k => { const m = k.match(/\[([CT]>[AGT])\]/); return m ? (SBS_COLORS[m[1]] || '#64748b') : '#64748b'; }) },
+          hovertext: ctxS.map((k, idx) => {
+            const fit = resVecS.length === ctxS.length ? Math.max(0, obsS[k] - resVecS[idx]).toFixed(1) : 'N/A';
+            return `${k}<br>Observed: ${obsS[k]}<br>COSMIC Fit: ${fit}`;
+          }),
+          hoverinfo: 'text'
+        }];
+        if (resVecS.length === ctxS.length) {
+          tr.push({
+            type: 'scatter', mode: 'markers', name: 'COSMIC Fit', x: ctxS,
+            y: ctxS.map((k, idx) => Math.max(0, obsS[k] - resVecS[idx])),
+            marker: { color: isDark() ? '#F4EFE7' : '#2D231E', size: 4, symbol: 'diamond' },
+            hoverinfo: 'skip'
+          });
+        }
+        const sbsTicks = sbsSubtypes.map((st, idx) => ctxS[Math.min(ctxS.length - 1, idx * 16 + 7)]).filter(Boolean);
+        const sbsShapes = sbsSubtypes.slice(1).map((_, idx) => ({
+          type: 'line', xref: 'x', yref: 'paper',
+          x0: idx * 16 + 15.5, x1: idx * 16 + 15.5, y0: 0, y1: 1,
+          line: { color: ct.gridcolor, width: 1.5, dash: 'dot' }
+        }));
+        Plotly.newPlot('m1SbsSpectrumPlot', tr, {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 44, r: 16, b: 44, l: 54 }, shapes: sbsShapes,
+          xaxis: { tickmode: 'array', tickvals: sbsTicks, ticktext: sbsSubtypes, tickfont: { size: 11.5 }, showgrid: false },
+          yaxis: { title: 'Mutation Count', automargin: true, gridcolor: ct.gridcolor },
+          legend: { orientation: 'h', x: 1, xanchor: 'right', y: 1.03, yanchor: 'bottom' },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true });
+      } else {
+        document.getElementById('m1SbsSpectrumPlot').innerHTML = '<div class="alert-box warn">No active SBS-96 counts available for spectrum display.</div>';
+      }
+
+      const normExp = (s, fam) => ({
+        name: s.signature_id || s.signature_name, fam, w: Number(s.relative_exposure || 0),
+        lo: s.ci_lower ?? s.ci_lower_95 ?? s.relative_exposure, hi: s.ci_upper ?? s.ci_upper_95 ?? s.relative_exposure,
+        stab: s.bootstrap_stability, muts: s.estimated_mutations
+      });
+      const allSigs = [
+        ...(m1.sbs_exposures || []).map(s => normExp(s, 'SBS96')),
+        ...(m1.id_exposures || []).map(s => normExp(s, 'ID83'))
+      ].filter(s => s.w > 0.01).sort((a, b) => b.w - a.w);
+
+      purgePlot('m1ExposuresPlot');
+      if (allSigs.length && window.Plotly) {
+        const rev = [...allSigs.slice(0, 12)].reverse();
+        Plotly.newPlot('m1ExposuresPlot', [{
+          type: 'bar', orientation: 'h',
+          y: rev.map(s => `${s.name} (${s.fam})`),
+          x: rev.map(s => s.w * 100),
+          error_x: { type: 'data', symmetric: false, array: rev.map(s => Math.max(0, (s.hi - s.w) * 100)), arrayminus: rev.map(s => Math.max(0, (s.w - s.lo) * 100)), color: ct.font.color },
+          marker: { color: rev.map(s => s.fam === 'SBS96' ? '#4F7B55' : '#345D85') },
+          hovertext: rev.map(s => `${s.name} (${s.fam})<br>Weight: ${(s.w * 100).toFixed(1)}% [${(s.lo * 100).toFixed(1)}-${(s.hi * 100).toFixed(1)}%]<br>Stability: ${fmt(s.stab, 2)}`),
+          hoverinfo: 'text'
+        }], {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 18, r: 28, b: 48, l: 132 },
+          yaxis: { automargin: true, tickfont: { size: 11 } },
+          xaxis: { title: 'COSMIC Weight (%) & 95% CI', range: [0, 110], gridcolor: ct.gridcolor },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true });
+        document.getElementById('m1ExposuresPlot').on('plotly_click', (ev) => {
+          const lbl = ev?.points?.[0]?.y || '';
+          const sigId = lbl.split(' ')[0];
+          if (sigId) { selectedSigFilter = sigId; selectedCloneFilter = null; updateFilterChip(); renderDeliverable4(rep); }
+        });
+      } else {
+        document.getElementById('m1ExposuresPlot').innerHTML = '<div class="alert-box warn">Insufficient counts to resolve COSMIC weights stably.</div>';
+      }
+
+      purgePlot('m1IdSpectrumPlot');
+      const obsI = m1.id83_counts || {}, ctxI = Object.keys(obsI);
+      if (ctxI.length && ctxI.some(k => obsI[k] > 0) && window.Plotly) {
+        Plotly.newPlot('m1IdSpectrumPlot', [{
+          type: 'bar', x: ctxI, y: ctxI.map(k => obsI[k]), marker: { color: '#345D85' },
+          hovertext: ctxI.map(k => `${k}: ${obsI[k]} indel(s)`), hoverinfo: 'text'
+        }], {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 22, r: 16, b: 68, l: 54 },
+          xaxis: { nticks: 14, tickangle: -35, tickfont: { size: 9 }, showgrid: false },
+          yaxis: { title: 'INDEL Count', automargin: true, gridcolor: ct.gridcolor },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true });
+      } else {
+        document.getElementById('m1IdSpectrumPlot').innerHTML = '<div class="alert-box info">No active ID-83 counts (status: ' + esc(m1.id_result_status) + ').</div>';
+      }
+
+      document.getElementById('m1WeightTableWrap').innerHTML = allSigs.length ? `
+        <table>
+          <thead><tr><th>COSMIC Sig</th><th>Family</th><th>Weight</th><th>Est. Muts</th><th>95% CI</th><th>Stability</th></tr></thead>
+          <tbody>${allSigs.slice(0, 10).map(s => `
+            <tr class="clickable-row" onclick="window.__filterSig('${esc(s.name)}')">
+              <td class="mono"><b>${esc(s.name)}</b></td><td>${esc(s.fam)}</td><td class="mono">${pct(s.w)}</td><td class="mono">${fmt(s.muts, 1)}</td><td class="mono">[${pct(s.lo)}, ${pct(s.hi)}]</td><td class="mono">${fmt(s.stab, 2)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>` : '<div style="padding:12px; color:var(--muted);">No active COSMIC signatures &gt; 1%.</div>';
+      window.__filterSig = (sigId) => { selectedSigFilter = sigId; selectedCloneFilter = null; updateFilterChip(); renderDeliverable4(rep); };
+
+      document.getElementById('m1Etiologies').innerHTML = (m1.biological_interpretations || []).map(it => `
+        <div class="alert-box ${it.is_artifact_warning ? 'warn' : 'ok'}">
+          <b>${esc(it.process_name)}</b> (${esc(it.confidence_level)}): ${esc(it.evidence_summary)}
+        </div>`).join('') + (m1.quality_warnings || []).slice(0, 2).map(w => `<div class="alert-box warn">${esc(w)}</div>`).join('');
+
+      const galBox = document.getElementById('m1FigureGallery');
+      const galGrid = document.getElementById('m1FigureGrid');
+      if (isHttp && rep._run_id) {
+        fetch('/api/runs/' + encodeURIComponent(rep._run_id) + '/media-list')
+          .then(r => r.ok ? r.json() : [])
+          .then(items => {
+            if (!Array.isArray(items) || !items.length) { galBox.style.display = 'none'; galGrid.innerHTML = ''; return; }
+            galBox.style.display = 'flex';
+            galGrid.innerHTML = items.map(it => `
+              <div class="fig-card">
+                <a href="${esc(it.url)}" target="_blank" title="Open full-resolution figure"><img class="fig-img" src="${esc(it.url)}" alt="${esc(it.title)}" loading="lazy"/></a>
+                <div class="fig-cap">${esc(it.title)}</div>
+              </div>`).join('');
+          })
+          .catch(() => { galBox.style.display = 'none'; });
+      } else {
+        galBox.style.display = 'none';
+      }
+    }
+
+    function renderDeliverable2(rep) {
+      const m2 = rep.module2_pathways || {};
+      const pws = m2.ranked_pathways || [];
+      const ct = chartTheme();
+      const pwQ = (p) => (p.network_evidence || {}).fdr_q_value ?? (p.direct_evidence || {}).ora_q_value;
+      const pwZ = (p) => (p.network_evidence || {}).normalized_enrichment_z ?? (p.network_evidence || {}).raw_network_score ?? 0;
+      const pwDir = (p) => (p.direct_evidence || {}).directly_mutated_genes || [];
+      const pwNet = (p) => (p.network_evidence || {}).network_supported_genes || [];
+      const covRep = m2.annotation_coverage_report || {};
+      const annGeneCov = covRep.valid_annotated_gene_coverage ?? (m2.mapped_gene_count ? 1.0 : 0.0);
+      const nonRedGroups = m2.non_redundant_pathway_groups || [];
+
+      const d2Pill = document.getElementById('d2StatusPill');
+      d2Pill.textContent = `Status: ${m2.module_status || 'N/A'}`;
+      d2Pill.className = 'pill ' + pillCls(m2.module_status);
+
+      document.getElementById('m2Kpis').innerHTML = `
+        <div class="subcard"><div class="kpi-label">Module 2 Status</div><div class="kpi-val">${esc(m2.module_status)}</div><div class="kpi-sub">Permutations: ${(m2.permutation_diagnostics || {}).n_permutations ?? 0}</div></div>
+        <div class="subcard accent-indigo"><div class="kpi-label">Annotated Gene Mapping</div><div class="kpi-val">${pct(annGeneCov)}</div><div class="kpi-sub">${m2.string_mapped_gene_count ?? m2.mapped_gene_count ?? 0}/${covRep.distinct_annotated_genes ?? m2.valid_mutated_gene_count ?? 0} annotated | ${pct(m2.gene_mapping_coverage)} all variants</div></div>
+        <div class="subcard"><div class="kpi-label">FDR &le; 0.05 Pathways</div><div class="kpi-val">${pws.filter(p => (pwQ(p) ?? 1) <= 0.05).length}</div><div class="kpi-sub">Non-redundant groups: ${nonRedGroups.length || pws.filter(p => !p.is_hierarchy_redundant).length}</div></div>
+        <div class="subcard accent-amber"><div class="kpi-label">RWR Convergence</div><div class="kpi-val">${(m2.rwr_diagnostics || {}).iterations ?? 'N/A'} iters</div><div class="kpi-sub">STRING v12.5 (&ge;700 conf)</div></div>
+      `;
+
+      const sel = document.getElementById('pwFocusSelect'); sel.innerHTML = '';
+      pws.slice(0, 40).forEach(p => {
+        const o = document.createElement('option'); o.value = p.pathway_id;
+        o.textContent = `#${p.rank} ${p.pathway_id}: ${p.pathway_name}`;
+        sel.appendChild(o);
+      });
+      if (pws[0]) sel.value = pws[0].pathway_id;
+
+      let activePid = pws[0]?.pathway_id || null;
+
+      function focusPathwayNetwork(pid) {
+        activePid = pid;
+        sel.value = pid;
+        const pw = pws.find(p => p.pathway_id === pid) || pws[0];
+        if (!pw) {
+          document.getElementById('focusedPathwayBanner').innerHTML = '<div class="alert-box warn">No Reactome pathways available for this input.</div>';
+          document.getElementById('m2NetworkPlot').innerHTML = '<div class="alert-box info">No interaction network available.</div>';
+          return;
+        }
+        const dirGenes = pwDir(pw).slice(0, 10);
+        const netGenes = pwNet(pw).filter(g => !dirGenes.includes(g)).slice(0, 12);
+        const allEdges = m2.relevant_network_interactions || [];
+        const pGeneSet = new Set([...dirGenes, ...netGenes]);
+        const ppiEdges = allEdges.filter(e => pGeneSet.has(e.source_gene) && pGeneSet.has(e.target_gene)).slice(0, 16);
+
+        document.getElementById('networkMapTitle').textContent = `Pathway Network: ${pw.pathway_id} — ${pw.pathway_name}`;
+        document.getElementById('focusedPathwayBanner').innerHTML = `
+          <div class="alert-box ok" style="margin-bottom:14px;">
+            <b>Selected Pathway (#${pw.rank}): <span class="mono">${esc(pw.pathway_id)}</span> &mdash; ${esc(pw.pathway_name)}</b>
+            &nbsp;|&nbsp; Z=<span class="mono">${fmt(pwZ(pw), 2)}</span>, FDR q=<span class="mono">${pwQ(pw) !== null && pwQ(pw) !== undefined ? Number(pwQ(pw)).toExponential(2) : 'N/A'}</span><br/>
+            <b>Direct Mutated Genes (${dirGenes.length}):</b> <span class="mono">${esc(dirGenes.join(', ') || 'None (network-inferred)')}</span> &middot;
+            <b>RWR Propagated Partners (${netGenes.length}):</b> <span class="mono">${esc(netGenes.join(', ') || 'None')}</span>
+          </div>`;
+
+        purgePlot('m2NetworkPlot');
+        if (!window.Plotly) return;
+        const pos = { '__PW__': [0, 0] };
+        const angleMap = {};
+        const rDir = 0.65;
+        const rNet = 1.24;
+        dirGenes.forEach((g, i) => {
+          const a = (2 * Math.PI * i) / Math.max(1, dirGenes.length) + Math.PI / 5;
+          pos[g] = [rDir * Math.cos(a), rDir * Math.sin(a)];
+          angleMap[g] = a;
+        });
+        netGenes.forEach((g, i) => {
+          const a = (2 * Math.PI * i) / Math.max(1, netGenes.length) + 0.31;
+          pos[g] = [rNet * Math.cos(a), rNet * Math.sin(a)];
+          angleMap[g] = a;
+        });
+
+        const radialTextPos = (ang) => {
+          const cx = Math.cos(ang), sy = Math.sin(ang);
+          const v = sy > 0.35 ? 'top' : (sy < -0.35 ? 'bottom' : 'middle');
+          const h = cx > 0.35 ? 'right' : (cx < -0.35 ? 'left' : 'center');
+          return (v === 'middle' && h === 'center') ? 'top center' : `${v} ${h}`;
+        };
+
+        const exDir = [], eyDir = [], exNet = [], eyNet = [], exPpi = [], eyPpi = [];
+        dirGenes.forEach(g => { exDir.push(0, pos[g][0], null); eyDir.push(0, pos[g][1], null); });
+        netGenes.forEach(g => { exNet.push(0, pos[g][0], null); eyNet.push(0, pos[g][1], null); });
+        ppiEdges.forEach(e => {
+          const p1 = pos[e.source_gene], p2 = pos[e.target_gene];
+          if (p1 && p2) { exPpi.push(p1[0], p2[0], null); eyPpi.push(p1[1], p2[1], null); }
+        });
+
+        const geneNodes = [...dirGenes, ...netGenes];
+        const ppiColor = isDark() ? 'rgba(207,197,188,0.22)' : 'rgba(107,94,85,0.24)';
+        Plotly.newPlot('m2NetworkPlot', [
+          { type: 'scatter', mode: 'lines', name: 'STRING PPI', x: exPpi, y: eyPpi, line: { width: 1.0, color: ppiColor }, hoverinfo: 'none' },
+          { type: 'scatter', mode: 'lines', name: 'RWR Support', x: exNet, y: eyNet, line: { width: 1.5, color: 'rgba(196,113,74,0.72)', dash: 'dot' }, hoverinfo: 'none' },
+          { type: 'scatter', mode: 'lines', name: 'Direct Hit', x: exDir, y: eyDir, line: { width: 2.6, color: '#A94442' }, hoverinfo: 'none' },
+          {
+            type: 'scatter', mode: 'markers', name: 'Pathway Hub',
+            x: [0], y: [0],
+            marker: { size: 22, symbol: 'diamond', color: '#4F7B55', line: { width: 2.5, color: '#FFFFFF' } },
+            hovertext: `${pw.pathway_id}: ${pw.pathway_name}`, hoverinfo: 'text'
+          },
+          {
+            type: 'scatter', mode: 'markers+text', name: 'Genes',
+            x: geneNodes.map(g => pos[g][0]), y: geneNodes.map(g => pos[g][1]), text: geneNodes,
+            textposition: geneNodes.map(g => radialTextPos(angleMap[g] || 0)),
+            textfont: { size: 11, color: ct.font.color },
+            marker: {
+              size: geneNodes.map(g => dirGenes.includes(g) ? 15 : 11),
+              color: geneNodes.map(g => dirGenes.includes(g) ? '#A94442' : '#C4714A'),
+              line: { width: 1.8, color: '#FFFFFF' }
+            },
+            hovertext: geneNodes.map(g => `${g} (${dirGenes.includes(g) ? 'Direct Mutated Hit' : 'RWR Network Partner'})`),
+            hoverinfo: 'text'
+          }
+        ], {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 18, r: 22, b: 64, l: 22 },
+          xaxis: { visible: false, range: [-1.62, 1.62] }, yaxis: { visible: false, range: [-1.62, 1.62], scaleanchor: 'x' },
+          annotations: [{
+            x: 0, y: -0.18, xref: 'x', yref: 'y', showarrow: false,
+            text: `<b>${esc(pw.pathway_id)}</b>`,
+            bgcolor: ct.plot_bgcolor, bordercolor: '#4F7B55', borderwidth: 1.2, borderpad: 4,
+            font: { size: 10.5, color: '#4F7B55' }
+          }],
+          legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.06, yanchor: 'top' },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true, displayModeBar: false });
+      }
+
+      const shortPwLbl = (p) => {
+        const nm = String(p.pathway_name || p.pathway_id);
+        const clipped = nm.length > 38 ? nm.slice(0, 35).trimEnd() + '…' : nm;
+        return `<b>${clipped}</b><br><span style="font-size:9.5px;color:${isDark() ? '#9E9389' : '#6B5E55'}">${p.pathway_id} · ${pwDir(p).length} direct</span>`;
+      };
+
+      function drawBarPlot() {
+        purgePlot('m2BarPlot');
+        const modeSel = document.getElementById('pwBarMode');
+        const mode = modeSel ? modeSel.value : 'leaders';
+        let pool = mode === 'leaders' ? pws.filter(p => !p.is_hierarchy_redundant) : pws;
+        if (!pool.length) pool = pws;
+        const topList = [...pool].slice(0, 8).reverse();
+        if (topList.length && window.Plotly) {
+          const zVals = topList.map(p => Number(pwZ(p) || 0));
+          const maxZ = Math.max(1, ...zVals);
+          Plotly.newPlot('m2BarPlot', [{
+            type: 'bar', orientation: 'h',
+            y: topList.map(p => shortPwLbl(p)),
+            x: zVals,
+            text: zVals.map(v => v.toFixed(1)),
+            textposition: 'outside',
+            customdata: topList.map(p => p.pathway_id),
+            marker: { color: topList.map(p => (pwQ(p) ?? 1) <= 0.05 ? '#4F7B55' : '#C4714A') },
+            hovertext: topList.map(p => `<b>${p.pathway_id}</b>: ${p.pathway_name}<br>Rank #${p.rank} | Z=${fmt(pwZ(p),2)}<br>Net FDR q=${pwQ(p) !== null && pwQ(p) !== undefined ? Number(pwQ(p)).toExponential(2) : 'N/A'}`),
+            hoverinfo: 'text'
+          }], {
+            autosize: true, font: ct.font, hoverlabel: ct.hoverlabel, bargap: 0.36,
+            margin: { t: 24, r: 44, b: 50, l: 256 },
+            yaxis: { automargin: true, tickfont: { size: 10.5 } },
+            xaxis: { title: 'Permutation Z-Score (Click bar to focus network)', range: [0, maxZ * 1.18], gridcolor: ct.gridcolor },
+            paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+          }, { responsive: true, displayModeBar: false });
+          document.getElementById('m2BarPlot').on('plotly_click', (ev) => {
+            const pid = ev?.points?.[0]?.customdata;
+            if (pid) { focusPathwayNetwork(pid); drawPwTbl(document.getElementById('pwSearchInput').value); }
+          });
+        } else {
+          document.getElementById('m2BarPlot').innerHTML = '<div class="alert-box warn">No usable functionally weighted pathway enrichment scores to display.</div>';
+        }
+      }
+      drawBarPlot();
+      const barModeEl = document.getElementById('pwBarMode');
+      if (barModeEl) barModeEl.onchange = () => drawBarPlot();
+
+      const drawPwTbl = (q) => {
+        const ql = (q || '').toLowerCase();
+        const filt = pws.filter(p => !ql || `${p.pathway_id} ${p.pathway_name} ${pwDir(p).join(' ')} ${pwNet(p).join(' ')}`.toLowerCase().includes(ql)).slice(0, 30);
+        document.getElementById('m2PathwayTableWrap').innerHTML = filt.length ? `
+          <table>
+            <thead><tr><th>Rank</th><th>Reactome ID</th><th>Full Pathway Name</th><th>Hierarchy</th><th>Status</th><th>Direct Hits</th><th>Network Hits</th><th>Z-Score</th><th>Net FDR q / ORA q</th></tr></thead>
+            <tbody>${filt.map(p => {
+              const nq = (p.network_evidence || {}).fdr_q_value;
+              const oq = (p.direct_evidence || {}).ora_q_value;
+              return `
+              <tr class="clickable-row ${p.pathway_id === activePid ? 'active-row' : ''}" onclick="window.__focusPw('${esc(p.pathway_id)}')">
+                <td class="mono">${p.rank}</td>
+                <td class="mono">${esc(p.pathway_id)}</td>
+                <td><b>${esc(p.pathway_name)}</b></td>
+                <td><span class="pill ${p.is_hierarchy_redundant ? '' : 'indigo'}">${p.is_hierarchy_redundant ? 'Nested' : 'Leader'}</span></td>
+                <td><span class="pill ${(pwQ(p) ?? 1) <= 0.05 ? 'teal' : 'amber'}">${esc(String(p.confidence_status || '').replaceAll('_', ' '))}</span></td>
+                <td class="mono">${esc(pwDir(p).slice(0, 5).join(', ') || 'Network-only')}</td>
+                <td class="mono">${esc(pwNet(p).slice(0, 5).join(', ') || 'None')}</td>
+                <td class="mono">${fmt(pwZ(p), 2)}</td>
+                <td class="mono">${nq !== null && nq !== undefined ? Number(nq).toExponential(2) : 'N/A'} / ${oq !== null && oq !== undefined ? Number(oq).toExponential(2) : 'N/A'}</td>
+              </tr>`;
+            }).join('')}
+            </tbody>
+          </table>` : '<div style="padding:12px; color:var(--muted);">No matching pathways.</div>';
+      };
+      window.__focusPw = (pid) => { focusPathwayNetwork(pid); drawPwTbl(document.getElementById('pwSearchInput').value); };
+      sel.onchange = (e) => { focusPathwayNetwork(e.target.value); drawPwTbl(document.getElementById('pwSearchInput').value); };
+      document.getElementById('pwSearchInput').oninput = (e) => drawPwTbl(e.target.value);
+
+      focusPathwayNetwork(activePid);
+      drawPwTbl('');
+    }
+
+    function renderDeliverable3(rep) {
+      const m4 = rep.module4_clones || {}, m5 = rep.module5_resistance || {};
+      const clones = m4.clones || [], trees = m4.candidate_trees || [];
+      const rots = m5.rotational_plans || [], mono = m5.monotherapy_baseline;
+      const allPlans = [...(rots || []), ...(mono ? [mono] : [])];
+      const ct = chartTheme();
+      const dark = isDark();
+
+      const d3Pill = document.getElementById('d3StatusPill');
+      d3Pill.textContent = `Clones: ${m4.module_status || 'N/A'} | Sim: ${rots.length ? 'Available' : 'Gated'}`;
+      d3Pill.className = 'pill ' + pillCls(m4.module_status);
+
+      const cloneColMap = {};
+      clones.forEach((c, idx) => { cloneColMap[c.clone_id] = CLONE_PALETTE[idx % CLONE_PALETTE.length]; });
+
+      document.getElementById('m4Kpis').innerHTML = `
+        <div class="subcard"><div class="kpi-label">Clonal Engine</div><div class="kpi-val">${esc(m4.module_status)}</div><div class="kpi-sub">${esc(m4.purity_source || 'N/A')}</div></div>
+        <div class="subcard accent-indigo"><div class="kpi-label">Purity / Ploidy / WGD</div><div class="kpi-val">${m4.tumor_purity ? Number(m4.tumor_purity).toFixed(2) : 'N/A'} / ${m4.sample_ploidy ? Number(m4.sample_ploidy).toFixed(2) : 'N/A'}</div><div class="kpi-sub">WGD: ${m4.wgd_detected === null || m4.wgd_detected === undefined ? 'N/A' : (m4.wgd_detected ? 'Detected (Pre/Post CCF)' : 'Diploid')}</div></div>
+        <div class="subcard"><div class="kpi-label">Clones &amp; Topology</div><div class="kpi-val">${clones.length} Clones / ${trees.length} Trees</div><div class="kpi-sub">${esc(String(m4.tree_uniqueness_status || '').replaceAll('_', ' '))}</div></div>
+        <div class="subcard accent-amber"><div class="kpi-label">Best Simulated Rotation</div><div class="kpi-val" style="font-size:15px;">${rots[0] && rots[0].drugs ? esc(rots[0].drugs.join(' ↔ ')) : 'Gated (No CIViC)'}</div><div class="kpi-sub">${rots[0] ? 'Delta vs Mono: ' + (rots[0].relative_burden_reduction_vs_mono >= 0 ? '+' : '') + pct(rots[0].relative_burden_reduction_vs_mono) : 'Requires grounded CIViC evidence'}</div></div>
+      `;
+
+      const tSel = document.getElementById('treeSelector'); tSel.innerHTML = '';
+      trees.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${t.tree_id} (${t.topology_type}, w=${pct(t.posterior_plausibility)})`; tSel.appendChild(o); });
+
+      const rSel = document.getElementById('rotScheduleSelect'); rSel.innerHTML = '';
+      allPlans.forEach((p, i) => {
+        const o = document.createElement('option'); o.value = i;
+        o.textContent = p.strategy_type === 'monotherapy' ? `Monotherapy: ${(p.drugs||[])[0]}` : `Rotation #${p.rank}: ${(p.drugs||[]).join(' ↔ ')}`;
+        rSel.appendChild(o);
+      });
+
+      let activeCloneId = clones[0]?.clone_id || null;
+      let activeTreeIdx = 0;
+      let activePlanIdx = 0;
+
+      function updateCloneInspector(cid) {
+        activeCloneId = cid;
+        const c = clones.find(x => x.clone_id === cid) || clones[0];
+        if (!c) {
+          document.getElementById('cloneInspectorBox').innerHTML = '<div class="alert-box warn" style="margin:0;">Module 4 abstained (0 resolved clones) &mdash; supply tumor purity and copy-number SEG inputs to infer clonal populations.</div>';
+          return;
+        }
+        const col = cloneColMap[c.clone_id] || '#4F7B55';
+        document.getElementById('cloneInspectorBox').innerHTML = `
+          <div class="alert-box ok" style="margin:0; border-left:4px solid ${col};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <b><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col};margin-right:5px;"></span>${esc(c.clone_id)} (${c.is_trunk ? 'TRUNK / MRCA' : 'SUBCLONAL BRANCH'})</b>
+              <button class="btn btn-light" style="padding:3px 9px; font-size:11px;" onclick="window.__filterClone('${esc(c.clone_id)}')">Filter Board &amp; Variants to Clone</button>
+            </div>
+            Biopsy Mean CCF: <b>${pct(c.mean_ccf)}</b> (95% CI [${pct(c.ccf_ci_lower)}, ${pct(c.ccf_ci_upper)}]) &middot; Mutations: <b>${c.mutation_count}</b><br/>
+            Genes: <span class="mono">${esc((c.genes || []).slice(0, 8).join(', ') || 'Passenger pool')}</span><br/>
+            Timing: ${esc(c.timing_summary)}
+          </div>`;
+      }
+      window.__filterClone = (cid) => { selectedCloneFilter = cid; selectedSigFilter = null; updateFilterChip(); renderDeliverable4(rep); renderQc(rep); };
+
+      function drawSvgTree(idx) {
+        activeTreeIdx = idx;
+        const wrap = document.getElementById('m4TreeSvgWrap');
+        const tree = trees[idx] || m4.primary_tree;
+        if (!tree || !clones.length) {
+          wrap.innerHTML = '<div class="alert-box warn">Insufficient purity/depth inputs to reconstruct clonal phylogeny.</div>';
+          return;
+        }
+        const cmap = {}; clones.forEach(c => cmap[c.clone_id] = c);
+        const edges = (tree.edges || []).filter(e => e.parent_clone_id !== 'NORMAL_DIPLOID');
+        const kids = {};
+        edges.forEach(e => { (kids[e.parent_clone_id] = kids[e.parent_clone_id] || []).push(e); });
+        const root = clones.find(c => c.is_trunk)?.clone_id || tree.root_clone_id || clones[0].clone_id;
+        const lvls = [], q = [[root, 0]], seen = new Set([root]);
+        while (q.length) {
+          const [id, lv] = q.shift(); (lvls[lv] = lvls[lv] || []).push(id);
+          (kids[id] || []).forEach(ed => { if (!seen.has(ed.child_clone_id)) { seen.add(ed.child_clone_id); q.push([ed.child_clone_id, lv + 1]); } });
+        }
+        clones.forEach(c => { if (!seen.has(c.clone_id)) { (lvls[1] = lvls[1] || []).push(c.clone_id); seen.add(c.clone_id); } });
+
+        const maxCols = Math.max(...lvls.map(r => r.length), 1);
+        const colGap = 208;
+        const W = Math.max(580, maxCols * colGap + 36), rH = 116, pT = 64, H = Math.max(280, lvls.length * rH + 44);
+        const pos = {};
+        lvls.forEach((row, lv) => row.forEach((cid, i) => { pos[cid] = { x: ((i + 1) * W) / (row.length + 1), y: pT + lv * rH }; }));
+        const rc = pos[root];
+        const exclMap = tree.exclusive_clone_fractions || {};
+        const cardBg = dark ? '#201B18' : '#FFFFFF';
+        const pillBg = dark ? '#171311' : '#FFFFFF';
+        const textMain = dark ? '#F4EFE7' : '#2D231E';
+        const textSub = dark ? '#9E9389' : '#6B5E55';
+        const borderSub = dark ? '#38302A' : '#DED8CF';
+
+        let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;" xmlns="http://www.w3.org/2000/svg">`;
+        svg += `<rect x="${rc.x - 104}" y="6" width="208" height="23" rx="6" fill="${dark ? '#28221E' : '#F4EFE7'}" stroke="${borderSub}"/>`;
+        svg += `<text x="${rc.x}" y="21" text-anchor="middle" font-size="10" fill="${textSub}" font-weight="600">NORMAL DIPLOID FOUNDER (100%)</text>`;
+        svg += `<line x1="${rc.x}" y1="29" x2="${rc.x}" y2="${rc.y - 28}" stroke="#857A71" stroke-dasharray="4 3" stroke-width="1.8"/>`;
+
+        edges.forEach((e, eIdx) => {
+          const p = pos[e.parent_clone_id], c = pos[e.child_clone_id];
+          if (!p || !c) return;
+          const my = (p.y + c.y) / 2;
+          const ecol = cloneColMap[e.child_clone_id] || '#C4714A';
+          svg += `<path d="M ${p.x} ${p.y + 28} C ${p.x} ${my}, ${c.x} ${my}, ${c.x} ${c.y - 28}" fill="none" stroke="${ecol}" stroke-width="2.4" opacity="0.85"/>`;
+          const bx = p.x * 0.30 + c.x * 0.70;
+          const by = (p.y + 28) * 0.34 + (c.y - 28) * 0.66 + ((eIdx % 2 === 0) ? -2 : 4);
+          svg += `<rect x="${bx - 30}" y="${by - 8}" width="60" height="16" rx="4" fill="${pillBg}" stroke="${borderSub}"/>`;
+          svg += `<text x="${bx}" y="${by + 3}" text-anchor="middle" font-size="9" fill="${textMain}" font-weight="600">CCF ${pct(e.child_ccf)}</text>`;
+        });
+
+        Object.entries(pos).forEach(([cid, pt]) => {
+          const c = cmap[cid] || {}, col = cloneColMap[cid] || '#4F7B55';
+          const drvs = (c.genes || []).slice(0, 3).join(', ');
+          const exclTag = exclMap[cid] !== undefined ? `Excl ${pct(exclMap[cid])}` : '';
+          const barW = Math.round(166 * Math.max(0.05, Math.min(1, Number(c.mean_ccf || 0))));
+          const isSel = cid === activeCloneId;
+          svg += `<g style="cursor:pointer" onclick="window.__selectTreeClone('${esc(cid)}')">`;
+          svg += `<rect x="${pt.x - 93}" y="${pt.y - 28}" width="186" height="56" rx="8" fill="${cardBg}" stroke="${col}" stroke-width="${isSel ? 2.6 : 1.6}"/>`;
+          svg += `<rect x="${pt.x - 83}" y="${pt.y + 18}" width="166" height="5" rx="2" fill="${dark ? '#2D2621' : '#F4EFE7'}"/>`;
+          svg += `<rect x="${pt.x - 83}" y="${pt.y + 18}" width="${barW}" height="5" rx="2.5" fill="${col}"/>`;
+          svg += `<circle cx="${pt.x - 75}" cy="${pt.y - 9}" r="6" fill="${col}"/>`;
+          svg += `<text x="${pt.x - 64}" y="${pt.y - 6}" font-size="11" font-weight="700" fill="${textMain}">${esc(cid)} &middot; ${pct(c.mean_ccf)}</text>`;
+          svg += `<text x="${pt.x - 83}" y="${pt.y + 10}" font-size="9.5" fill="${textSub}">${c.mutation_count ?? 0} muts${exclTag ? ' &middot; ' + exclTag : ''}${drvs ? ' &middot; ' + esc(drvs.slice(0, 14)) : ''}</text></g>`;
+        });
+        svg += `</svg>`; wrap.innerHTML = svg;
+      }
+
+      function drawNestedFishplot(planIdx, cycleIdx) {
+        activePlanIdx = planIdx;
+        const wrap = document.getElementById('m4FishplotSvgWrap');
+        const legendStrip = document.getElementById('m4FishplotLegendStrip');
+        const fracBar = document.getElementById('cycleFractionBar');
+        const plan = allPlans[planIdx] || rots[0] || mono;
+        if (!clones.length) {
+          legendStrip.innerHTML = '';
+          wrap.innerHTML = '<div class="alert-box warn">No resolved clonal populations for Muller fishplot (requires tumor purity &amp; read-depth CCF reconstruction).</div>';
+          fracBar.innerHTML = '';
+          return;
+        }
+        const tree = trees[activeTreeIdx] || m4.primary_tree;
+        const exclMapLegend = (tree && tree.exclusive_clone_fractions) || {};
+        legendStrip.innerHTML = clones.map(c => {
+          const col = cloneColMap[c.clone_id] || '#4F7B55';
+          const isSel = c.clone_id === activeCloneId;
+          const ex = exclMapLegend[c.clone_id];
+          return `<span class="clone-legend-item ${isSel ? 'active' : ''}" onclick="window.__selectTreeClone('${esc(c.clone_id)}')"><span style="width:9px;height:9px;border-radius:50%;background:${col};display:inline-block;"></span><b>${esc(c.clone_id)}</b> CCF ${pct(c.mean_ccf)}${ex !== undefined ? ' &middot; Excl ' + pct(ex) : ''}</span>`;
+        }).join('');
+
+        const children = {};
+        if (tree && tree.edges) {
+          tree.edges.filter(e => e.parent_clone_id !== 'NORMAL_DIPLOID').forEach(e => {
+            (children[e.parent_clone_id] = children[e.parent_clone_id] || []).push(e.child_clone_id);
+          });
+        }
+        const root = clones.find(c => c.is_trunk)?.clone_id || clones[0].clone_id;
+        const traj = (plan && plan.trajectory) ? plan.trajectory : [];
+        const hasSimTraj = traj.length > 0;
+        const preStages = [-3, -2, -1];
+        const simCycles = hasSimTraj ? traj.map(pt => pt.cycle) : [0];
+        const timeVals = [...preStages, ...simCycles];
+
+        const ccfMap = {}; clones.forEach(c => ccfMap[c.clone_id] = Math.max(0.05, Number(c.mean_ccf || 0)));
+        function valAt(cid, t) {
+          const isTrunk = (clones.find(c => c.clone_id === cid) || {}).is_trunk;
+          const base = ccfMap[cid] || 0.2;
+          if (t === -3) return isTrunk ? 0.04 : 0.0;
+          if (t === -2) return isTrunk ? 0.45 : (base > 0.5 ? base * 0.25 : 0.0);
+          if (t === -1) return isTrunk ? 0.88 : base * 0.72;
+          const pt = traj.find(x => x.cycle === t);
+          if (pt && pt.clone_fractions) {
+            function exclSum(id) {
+              let s = Number(pt.clone_fractions[id] || 0);
+              (children[id] || []).forEach(ch => { s += exclSum(ch); });
+              return s;
+            }
+            const tot = exclSum(root) || 1.0;
+            const totBurden = Number(pt.total_relative_burden ?? 1.0);
+            return Math.max(0.0, Math.min(1.1, exclSum(cid) / Math.max(0.01, tot) * totBurden));
+          }
+          return base;
+        }
+
+        const W = 580, H = 324, padL = 32, padR = 18, padT = 32, padB = 42;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const tMin = timeVals[0], tMax = timeVals[timeVals.length - 1];
+        const xOf = (t) => padL + ((t - tMin) / Math.max(1, tMax - tMin)) * plotW;
+
+        const polySpecs = [];
+        function buildEnvelope(cid, parentOffsetArr) {
+          const wArr = timeVals.map(t => valAt(cid, t));
+          const topArr = timeVals.map((_, i) => parentOffsetArr[i] - wArr[i] * 0.5);
+          const botArr = timeVals.map((_, i) => parentOffsetArr[i] + wArr[i] * 0.5);
+          polySpecs.push({ cid, topArr, botArr });
+          const chs = children[cid] || [];
+          if (chs.length) {
+            const sumCh = timeVals.map((_, i) => Math.max(1e-6, chs.reduce((acc, ch) => acc + valAt(ch, timeVals[i]), 0)));
+            let accStart = timeVals.map((_, i) => topArr[i] + (wArr[i] - Math.min(wArr[i], sumCh[i])) * 0.5);
+            chs.forEach(ch => {
+              const chCenter = timeVals.map((_, i) => {
+                const cw = valAt(ch, timeVals[i]);
+                const cMid = accStart[i] + cw * 0.5;
+                accStart[i] += cw;
+                return cMid;
+              });
+              buildEnvelope(ch, chCenter);
+            });
+          }
+        }
+        buildEnvelope(root, timeVals.map(() => 0.5));
+
+        const axisTxt = dark ? '#9E9389' : '#6B5E55';
+        let svg = `<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;height:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;" xmlns="http://www.w3.org/2000/svg">`;
+        const bx = xOf(0);
+        svg += `<line x1="${bx}" y1="${padT}" x2="${bx}" y2="${H - padB}" stroke="${axisTxt}" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+        svg += `<text x="${bx}" y="${padT - 10}" text-anchor="middle" font-size="9.5" fill="${dark ? '#F4EFE7' : '#2D231E'}" font-weight="600">BIOPSY (Cycle 0)</text>`;
+
+        polySpecs.forEach((sp, spIdx) => {
+          const col = cloneColMap[sp.cid] || '#4F7B55';
+          const topPts = timeVals.map((t, i) => `${xOf(t).toFixed(1)},${(padT + plotH * sp.topArr[i]).toFixed(1)}`);
+          const botPts = timeVals.map((t, i) => `${xOf(t).toFixed(1)},${(padT + plotH * sp.botArr[i]).toFixed(1)}`).reverse();
+          const isSel = sp.cid === activeCloneId;
+          svg += `<polygon points="${topPts.concat(botPts).join(' ')}" fill="${col}" fill-opacity="${isSel ? '0.92' : '0.78'}" stroke="${dark ? '#201B18' : '#FFFFFF'}" stroke-width="${isSel ? '2.4' : '1.4'}" style="cursor:pointer" onclick="window.__selectTreeClone('${esc(sp.cid)}')"/>`;
+          let bestIdx = timeVals.length - 1, bestSpan = -1;
+          timeVals.forEach((t, i) => {
+            if (t < -1) return;
+            const span = (sp.botArr[i] - sp.topArr[i]) * plotH;
+            if (span > bestSpan) { bestSpan = span; bestIdx = i; }
+          });
+          if (bestSpan >= 16) {
+            const xOffset = (spIdx % 2 === 0) ? 0 : -24;
+            const lx = Math.max(padL + 42, Math.min(xOf(tMax) - 10, xOf(timeVals[bestIdx]) + xOffset));
+            const ly = padT + plotH * 0.5 * (sp.topArr[bestIdx] + sp.botArr[bestIdx]);
+            svg += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF" stroke="#2D231E" stroke-width="0.3" style="pointer-events:none;">${esc(sp.cid)}</text>`;
+          }
+        });
+
+        const clampedCycle = Math.max(tMin, Math.min(tMax, Number(cycleIdx || 0)));
+        const sx = xOf(hasSimTraj ? clampedCycle : 0);
+        svg += `<line x1="${sx}" y1="${padT}" x2="${sx}" y2="${H - padB}" stroke="#C4714A" stroke-width="2.2"/>`;
+        svg += `<circle cx="${sx}" cy="${padT}" r="4" fill="#C4714A"/>`;
+        svg += `<text x="${padL}" y="${H - 12}" text-anchor="start" font-size="9.5" fill="${axisTxt}">Founder (Inferred)</text>`;
+        svg += `<text x="${bx}" y="${H - 12}" text-anchor="${hasSimTraj ? 'middle' : 'end'}" font-size="9.5" fill="${dark ? '#F4EFE7' : '#2D231E'}">Biopsy (t=0)</text>`;
+        if (hasSimTraj) svg += `<text x="${xOf(tMax)}" y="${H - 12}" text-anchor="end" font-size="9.5" fill="#C4714A">Sim Cycle ${tMax} (Research Only)</text>`;
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        const pt = hasSimTraj ? (traj.find(x => x.cycle === clampedCycle) || traj[traj.length - 1]) : null;
+        if (pt && pt.clone_fractions) {
+          const entries = Object.entries(pt.clone_fractions);
+          const fracTotal = Math.max(1e-9, entries.reduce((acc, [, v]) => acc + Math.max(0, Number(v || 0)), 0));
+          fracBar.innerHTML = `
+            <div class="alert-box info" style="margin:0;">
+              <b>Simulated Cycle ${pt.cycle} (${esc(pt.active_drug)}) &mdash; RESEARCH SIMULATION ONLY</b> &middot; Remaining Relative Burden vs Pre-Therapy Baseline (1.0): <b>${pct(pt.total_relative_burden)}</b><br/>
+              <b>Within-Tumor Clone Composition (Sums to 100.0%) [Exclusive Shares]:</b> ${entries.map(([k, v]) => `<span class="mono" style="margin-right:8px;"><b>${esc(k)}</b>: ${pct(Math.max(0, Number(v || 0)) / fracTotal)} <span style="color:var(--muted);">(${pct(v)} baseline)</span></span>`).join('')}
+            </div>`;
+        } else {
+          const exclMap = (tree && tree.exclusive_clone_fractions) || {};
+          const exclEntries = clones.map(c => [c.clone_id, exclMap[c.clone_id] !== undefined ? Number(exclMap[c.clone_id]) : Number(c.mean_ccf || 0), Number(c.mean_ccf || 0)]);
+          const exclSum = Math.max(1e-9, exclEntries.reduce((a, x) => a + x[1], 0));
+          fracBar.innerHTML = `
+            <div class="alert-box info" style="margin:0;">
+              <b>Observed Biopsy Snapshot Only (Therapy Simulation Gated &mdash; No Grounded CIViC Assertions):</b><br/>
+              <b>Exclusive Clone Fractions / Inclusive CCF:</b> ${exclEntries.map(([cid, ex, inc]) => `<span class="mono" style="margin-right:10px;"><b>${esc(cid)}</b>: Excl ${pct(ex / exclSum)} (CCF ${pct(inc)})</span>`).join('')}
+            </div>`;
+        }
+      }
+
+      function drawRotationTrajectory(maxC) {
+        purgePlot('m5RotationPlot');
+        if (!clones.length) {
+          document.getElementById('m5RotationPlot').innerHTML = '<div class="alert-box warn">Module 4 reconstructed 0 clonal populations (missing tumor purity/read depth); therapy-rotation simulation is gated.</div>';
+          return;
+        }
+        if (!(mono || rots[0]) || !window.Plotly) {
+          const cloneChips = clones.map(c => `<span class="pill ${c.is_trunk ? 'teal' : 'indigo'} mono" style="margin:2px 4px 2px 0;">${esc(c.clone_id)} (${pct(c.mean_ccf)}${c.genes && c.genes.length ? ': ' + esc(c.genes.slice(0, 3).join(', ')) : ''})</span>`).join('');
+          const cType = esc(m5.cancer_type_used || 'OTHER');
+          const m5Warns = (m5.quality_warnings || []).filter(w => w.includes('CIViC') || w.includes('Module 4')).slice(0, 2).map(w => `<div style="margin-top:6px;font-size:12px;color:var(--ink-secondary);">&bull; ${esc(w)}</div>`).join('');
+          document.getElementById('m5RotationPlot').innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:10px;padding:6px 2px;">
+              <div class="alert-box ok" style="margin:0;">
+                <b>Module 4 &rarr; Module 5 Handoff Verified:</b> Received <b>${clones.length}</b> clonal cluster(s) and evaluated <b>${(m5.clone_resistance_profiles || []).length}</b> clone resistance profile(s).<br/>
+                <div style="margin-top:6px;">${cloneChips}</div>
+              </div>
+              <div class="alert-box warn" style="margin:0;">
+                <b>Why Rotational Simulation Is Gated (Data / Evidence Scope):</b> Disease context is <span class="mono"><b>${cType}</b></span> and <b>0</b> exact nucleotide + disease-matched CIViC assertions were present.
+                ${m5Warns}
+                <div style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border-strong);font-size:12px;">
+                  <b>Data Strategy:</b> ${cType === 'OTHER' ? 'Supply a tumor TCGA cancer type (e.g. BRCA, OV, PRAD, LUAD) in <i>+ Analyze MAF / VCF</i> if histology is known, or upload exome-wide gene-annotated variants so Module 3 can infer subtype automatically. Meanwhile, Module 2 pathway-aligned GDSC preclinical drug rankings are shown on the right.' : 'Patient clonal lineages are resolved, while no exact CIViC variant matched this tumor type. Refer to the GDSC pathway-aligned preclinical sensitivity table on the right.'}
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
+        const tr = [];
+        if (mono && mono.trajectory) {
+          const pts = mono.trajectory.filter(p => p.cycle <= maxC);
+          tr.push({ type: 'scatter', mode: 'lines+markers', name: `Monotherapy (${(mono.drugs||[])[0]})`, x: pts.map(p => p.cycle), y: pts.map(p => p.total_relative_burden), line: { color: '#A94442', width: 2.4, dash: 'dash' } });
+        }
+        rots.slice(0, 2).forEach((rp, idx) => {
+          if (rp.trajectory) {
+            const pts = rp.trajectory.filter(p => p.cycle <= maxC);
+            tr.push({ type: 'scatter', mode: 'lines+markers', name: `Rotation #${idx+1}: ${(rp.drugs||[]).join(' ↔ ')}`, x: pts.map(p => p.cycle), y: pts.map(p => p.total_relative_burden), line: { color: idx === 0 ? '#4F7B55' : '#345D85', width: 3 } });
+          }
+        });
+        Plotly.newPlot('m5RotationPlot', tr, {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 48, r: 18, b: 50, l: 56 },
+          xaxis: { title: 'Simulated Cycle', range: [0, 12.5], gridcolor: ct.gridcolor },
+          yaxis: { title: 'Relative Tumor Burden', automargin: true, gridcolor: ct.gridcolor },
+          legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: 1.03, yanchor: 'bottom' },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true });
+      }
+
+      window.__selectTreeClone = (cid) => {
+        activeCloneId = cid;
+        drawSvgTree(activeTreeIdx);
+        updateCloneInspector(cid);
+        drawNestedFishplot(activePlanIdx, Number(document.getElementById('cycleSlider').value));
+      };
+
+      tSel.onchange = (e) => { drawSvgTree(Number(e.target.value)); drawNestedFishplot(activePlanIdx, Number(document.getElementById('cycleSlider').value)); };
+      rSel.onchange = (e) => { drawNestedFishplot(Number(e.target.value), Number(document.getElementById('cycleSlider').value)); };
+      const slider = document.getElementById('cycleSlider');
+      slider.oninput = (e) => {
+        const cVal = Number(e.target.value);
+        document.getElementById('cycleLabel').textContent = String(cVal);
+        drawNestedFishplot(activePlanIdx, cVal);
+        drawRotationTrajectory(Math.max(1, cVal));
+      };
+
+      drawSvgTree(0);
+      updateCloneInspector(activeCloneId);
+      drawNestedFishplot(0, Number(slider.value));
+      drawRotationTrajectory(12);
+
+      const gdscFallback = (m5.drug_predictions || []).slice(0, 6);
+      document.getElementById('m5RotTableWrap').innerHTML = rots.length ? `
+        <table>
+          <thead><tr><th>Rank</th><th>Schedule</th><th>Final Burden</th><th>Delta vs Mono</th></tr></thead>
+          <tbody>${rots.slice(0, 5).map((r, i) => `
+            <tr class="clickable-row" onclick="document.getElementById('rotScheduleSelect').value='${i}'; document.getElementById('rotScheduleSelect').dispatchEvent(new Event('change'));">
+              <td class="mono">#${r.rank}</td>
+              <td><b>${esc((r.drugs || []).join(' &harr; '))}</b><br/><span style="font-size:11px; color:var(--muted);">${esc(r.evidence_backing_summary)}</span></td>
+              <td class="mono">${fmt(r.final_relative_burden, 3)}</td>
+              <td class="mono"><span class="pill ${r.relative_burden_reduction_vs_mono >= 0 ? 'teal' : 'amber'}">${r.relative_burden_reduction_vs_mono >= 0 ? '+' : ''}${pct(r.relative_burden_reduction_vs_mono)}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>` : (gdscFallback.length ? `
+        <div style="padding:9px 12px;background:var(--surface-alt);border-bottom:1px solid var(--border);font-size:11.5px;font-weight:700;color:var(--muted);">
+          Preclinical GDSC + Module 2 Pathway-Aligned Candidates (Research Screening Only; No Grounded CIViC Simulation)
+        </div>
+        <table>
+          <thead><tr><th>Compound</th><th>Pathway Target</th><th>GDSC Z-Score</th><th>Pathway Align</th><th>Sens Prob</th></tr></thead>
+          <tbody>${gdscFallback.map(d => `
+            <tr>
+              <td><b>${esc(d.drug_name)}</b></td>
+              <td style="font-size:11.5px;">${esc(d.target_pathway || 'Pathway')}</td>
+              <td class="mono"><span class="pill ${d.predicted_z_score < -0.5 ? 'teal' : 'amber'}">${fmt(d.predicted_z_score, 2)}</span></td>
+              <td class="mono">${fmt(d.pathway_alignment_score, 3)}</td>
+              <td class="mono">${pct(d.predicted_sensitive_prob)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>` : '<div style="padding:12px; color:var(--muted);">No alternating schedules simulated.</div>');
+
+      document.getElementById('m4CloneTableWrap').innerHTML = clones.length ? `
+        <table>
+          <thead><tr><th>Clone ID</th><th>Role</th><th>Mean CCF</th><th>95% CI</th><th>Muts</th><th>Genes</th><th>Timing</th></tr></thead>
+          <tbody>${clones.map(c => `
+            <tr class="clickable-row" onclick="window.__selectTreeClone('${esc(c.clone_id)}')">
+              <td class="mono"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${cloneColMap[c.clone_id]};margin-right:5px;"></span><b>${esc(c.clone_id)}</b></td>
+              <td><span class="pill ${c.is_trunk ? 'teal' : 'indigo'}">${c.is_trunk ? 'TRUNK' : 'BRANCH'}</span></td>
+              <td class="mono">${pct(c.mean_ccf)}</td><td class="mono">[${pct(c.ccf_ci_lower)}, ${pct(c.ccf_ci_upper)}]</td><td class="mono">${c.mutation_count}</td>
+              <td class="mono">${esc((c.genes || []).slice(0, 7).join(', ') || 'Passenger')}</td><td>${esc(c.timing_summary)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>` : '<div style="padding:12px; color:var(--muted);">No resolved clones.</div>';
+    }
+
+    function renderDeliverable4(rep) {
+      const m3 = rep.module3_subtype || {}, m5 = rep.module5_resistance || {}, m6 = rep.module6_concordance || {};
+      const top = (m3.calibrated_probabilities || [])[0], ood = m3.ood_diagnostics || {}, fcov = m3.feature_coverage || {};
+      const missCnt = (m3.missing_features || []).length;
+      const ct = chartTheme();
+
+      document.getElementById('m3SummaryBox').innerHTML = `
+        <div class="alert-box ${pillCls(m3.prediction_status) === 'teal' ? 'ok' : 'warn'}" style="margin-bottom:6px;">
+          <b>V5 Subtype:</b> ${m3.predicted_subtype ? esc(m3.predicted_subtype) + ' (p=' + pct(top?.probability) + ')' : 'ABSTAINED'}
+          &middot; Status: <b>${esc(m3.prediction_status)}</b> &middot; Selected Features: <b>${fcov.selected_features_present ?? 0}/${fcov.selected_features_total ?? 726}</b> (missing=${missCnt}) &middot; Variant Coverage: <b>${pct(fcov.overall_variant_gene_coverage ?? ood.pathway_gene_coverage)}</b> (Annotated Genes: ${pct(fcov.annotated_gene_mapping_coverage ?? 0)})
+        </div>
+        <div style="font-size:12px; color:var(--muted);">${esc(m3.explanation_summary)}</div>
+        ${m5.msi_pattern_hint ? `<div class="alert-box warn" style="margin-top:6px;"><b>MSI Status = ${esc(m5.msi_status_used || 'UNKNOWN')}:</b> ${esc(m5.msi_pattern_hint)}</div>` : ''}
+      `;
+
+      purgePlot('m3ShapPlot');
+      const drv = [...(m3.highlighted_signature_features || []).slice(0, 5), ...(m3.highlighted_pathway_features || []).slice(0, 5)].sort((a,b) => a.contribution_magnitude - b.contribution_magnitude);
+      if (drv.length && window.Plotly) {
+        Plotly.newPlot('m3ShapPlot', [{
+          type: 'bar', orientation: 'h',
+          y: drv.map(d => `${d.biological_identifier}<br>${wrapName(d.biological_label, 30)}`),
+          x: drv.map(d => d.contribution_direction === 'opposes_predicted' ? -d.contribution_magnitude : d.contribution_magnitude),
+          marker: { color: drv.map(d => d.contribution_direction === 'opposes_predicted' ? '#A94442' : '#4F7B55') },
+          hovertext: drv.map(d => `${d.biological_identifier}: ${d.biological_label}<br>Direction: ${d.contribution_direction}`),
+          hoverinfo: 'text'
+        }], {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 12, r: 24, b: 44, l: 196 },
+          yaxis: { automargin: true, tickfont: { size: 10 } },
+          xaxis: { title: 'TreeSHAP (- Opposes | + Supports)', gridcolor: ct.gridcolor },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true });
+      } else {
+        document.getElementById('m3ShapPlot').innerHTML = '<div class="alert-box warn">No subtype feature contributions displayed (Module 3 abstained).</div>';
+      }
+
+      purgePlot('m5GdscPlot');
+      const gdsc = (m5.drug_predictions || []).slice(0, 12).reverse();
+      if (gdsc.length && window.Plotly) {
+        Plotly.newPlot('m5GdscPlot', [{
+          type: 'bar', orientation: 'h',
+          y: gdsc.map(d => `${d.drug_name}<br>${wrapName(d.target_pathway || 'GDSC', 28)}`),
+          x: gdsc.map(d => d.predicted_z_score),
+          marker: { color: gdsc.map(d => d.predicted_z_score < -0.5 ? '#4F7B55' : '#857A71') },
+          hovertext: gdsc.map(d => `${d.drug_name} (${d.target_pathway || 'GDSC'})<br>Z=${fmt(d.predicted_z_score, 2)} | Sens Prob=${pct(d.predicted_sensitive_prob)}`),
+          hoverinfo: 'text'
+        }], {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 12, r: 24, b: 44, l: 184 },
+          yaxis: { automargin: true, tickfont: { size: 10 } },
+          xaxis: { title: 'GDSC LN IC50 Z-Score (Negative = Sensitive)', gridcolor: ct.gridcolor },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true });
+      } else {
+        document.getElementById('m5GdscPlot').innerHTML = '<div class="alert-box warn">Preclinical GDSC screen unavailable for this sample.</div>';
+      }
+
+      const board = m6.oncology_board || [];
+      const drawBoard = (q) => {
+        const ql = (q || '').toLowerCase();
+        const filt = board.filter(b => {
+          if (selectedCloneFilter && !(b.clonal_anchors || []).some(a => a.clone_id === selectedCloneFilter)) return false;
+          if (selectedSigFilter && !(b.cosmic_citations || []).some(c => c.signature === selectedSigFilter)) return false;
+          return !ql || `${b.drug_name} ${(b.target_genes || []).join(' ')} ${b.statement}`.toLowerCase().includes(ql);
+        });
+        const groundedCnt = filt.filter(b => b.civic_evidence_status === 'grounded').length;
+        document.getElementById('boardCiteCountPill').textContent = `${groundedCnt} Grounded CIViC | ${filt.length - groundedCnt} Experimental GDSC Only`;
+        document.getElementById('oncologyBoardGrid').innerHTML = filt.length ? filt.map(b => {
+          const isGrounded = b.civic_evidence_status === 'grounded';
+          const cls = b.has_resistance_alert ? 'alert' : (isGrounded ? '' : 'preclinical');
+          const civicHtml = isGrounded && (b.civic_citations || []).length
+            ? b.civic_citations.map(c => `<span class="pill ${String(c.significance).toLowerCase().includes('resist') ? 'rose' : 'teal'}" style="margin:2px 2px 0 0;">CIViC EID:${esc(c.evidence_id)} &middot; ${esc(c.molecular_profile)} &middot; ${esc(c.disease)} &middot; ${esc(c.significance)} (Lvl ${esc(c.evidence_level)})</span>`).join(' ')
+            : '<span class="pill amber" style="margin:2px 2px 0 0;">No grounded evidence available (unmatched variant/disease)</span>';
+          const cosHtml = isGrounded && (b.cosmic_citations || []).length
+            ? b.cosmic_citations.map(c => `<span class="pill indigo" style="margin:2px 2px 0 0;">COSMIC ${esc(c.signature)} (${pct(c.exposure)}: ${esc(c.etiology)})</span>`).join(' ')
+            : '<span style="color:var(--muted);">Not cited as clinical drug evidence</span>';
+          const reaHtml = isGrounded && (b.reactome_citations || []).length
+            ? b.reactome_citations.map(r => `<span class="pill amber" style="margin:2px 2px 0 0;">Reactome ${esc(r.pathway_id)} (${esc(r.pathway_name)}${r.q_value ? ', q=' + Number(r.q_value).toExponential(1) : ''})</span>`).join(' ')
+            : '<span style="color:var(--muted);">Not substituted as clinical drug evidence</span>';
+          return `
+          <div class="board-card ${cls}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+              <div>
+                <strong style="font-size:15px;">${esc(b.drug_name)}</strong>
+                <div style="font-size:11.5px; color:var(--muted);">Target: <span class="mono">${esc((b.target_genes || []).join(', ') || b.target_pathway || 'Pathway')}</span></div>
+              </div>
+              <span class="pill ${b.has_resistance_alert ? 'rose' : ((b.civic_citations || []).length ? 'teal' : '')}">${esc(b.stance)}</span>
+            </div>
+            <div class="cite-row"><b>CIViC Citation:</b> ${civicHtml}</div>
+            <div class="cite-row"><b>COSMIC Citation:</b> ${cosHtml}</div>
+            <div class="cite-row"><b>Reactome Citation:</b> ${reaHtml}</div>
+            <div class="cite-row" style="display:flex; justify-content:space-between; color:var(--muted);">
+              <span><b>GDSC Z:</b> <span class="mono">${fmt(b.gdsc_preclinical?.predicted_z_score, 2)}</span> (Sens: ${pct(b.gdsc_preclinical?.predicted_sensitive_prob)})</span>
+              <span><b>Clonal Anchor:</b> ${(b.clonal_anchors || []).map(a => `${a.clone_id} (${pct(a.mean_ccf)})`).join(', ') || 'Bulk/Unmapped'}</span>
+            </div>
+          </div>`;
+        }).join('') : '<div class="alert-box info">No oncology board items match current filter.</div>';
+      };
+      drawBoard('');
+      document.getElementById('boardSearchInput').oninput = (e) => drawBoard(e.target.value);
+    }
+
+    async function renderDeliverable5Dynamic() {
+      let b = benchmarkData;
+      if (isHttp) {
+        try {
+          const r = await fetch('/api/benchmark');
+          if (r.ok) { b = await r.json(); benchmarkData = b; }
+        } catch (_) {}
+      }
+      const m1a = (b?.module1?.benchmark_a) || {};
+      const m1b = (b?.module1?.benchmark_b) || {};
+      const m3 = b?.module3 || {};
+      const abl = m3.heldout_test_ablation || {};
+      const liftA = (m3.predictive_lift || {}).vs_baseline_a_logreg || {};
+      const liftB = (m3.predictive_lift || {}).vs_baseline_b_xgb || {};
+      const cal = abl.MODEL_E_Combined_Calibrated || {};
+      const sel = abl.MODEL_E_Selective_Supported || {};
+      const ct = chartTheme();
+
+      document.getElementById('benchKpis').innerHTML = `
+        <div class="subcard"><div class="kpi-label">Module 1 Benchmark A Cosine</div><div class="kpi-val">${fmt(m1a.mean_exposure_cosine, 4)}</div><div class="kpi-sub">Median ${fmt(m1a.median_exposure_cosine, 4)} &middot; SPA: ${fmt(m1a.spa_mean_exposure_cosine, 4)}</div></div>
+        <div class="subcard accent-indigo"><div class="kpi-label">Module 1 Benchmark B (VCF)</div><div class="kpi-val">${fmt(m1b.mean_exposure_cosine, 4)}</div><div class="kpi-sub">Median ${fmt(m1b.median_exposure_cosine, 4)} &middot; ${pct(m1b.fraction_ge_0_90)} &ge;0.90</div></div>
+        <div class="subcard"><div class="kpi-label">V5 Subtype AUROC (N=${cal.n_samples || 461})</div><div class="kpi-val">${fmt(cal.macro_ovr_auroc, 4)}</div><div class="kpi-sub">Selective In-Dist (${pct(sel.coverage)}): ${fmt(sel.macro_ovr_auroc, 4)}</div></div>
+        <div class="subcard accent-indigo"><div class="kpi-label">Lift vs Top-10 Hotspot</div><div class="kpi-val">+${fmt(liftA.auroc_lift, 4)}</div><div class="kpi-sub">CI [${(liftA.auroc_lift_ci95 || []).join(', ')}] &middot; vs XGB +${fmt(liftB.auroc_lift, 4)}</div></div>
+      `;
+
+      const order = ['MODEL_A_Top10_LogReg','MODEL_B_Top10_XGBoost','MODEL_C_M1_Signatures_Only','MODEL_D_M2_Pathways_Only','MODEL_E_Combined_Calibrated','MODEL_E_Selective_Supported'];
+      const labels = ['Top-10 LogReg','Top-10 XGB','M1 Sigs Only','M2 Paths Only','V5 Combined','V5 In-Dist'];
+      const cols = ['#A89F96','#857A71','#C4714A','#345D85','#4F7B55','#39734A'];
+      const vals = order.map(k => (abl[k] || {}).macro_ovr_auroc || 0);
+      if (window.Plotly) {
+        purgePlot('m3BenchPlot');
+        Plotly.newPlot('m3BenchPlot', [{
+          type: 'bar', x: labels, y: vals, text: vals.map(v => v.toFixed(4)), textposition: 'outside', marker: { color: cols }
+        }], {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 28, r: 16, b: 68, l: 54 },
+          xaxis: { tickangle: -18, tickfont: { size: 10.5 }, showgrid: false },
+          yaxis: { title: 'Held-Out Macro OVR AUROC', range: [0.5, 1.09], gridcolor: ct.gridcolor },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true });
+
+        purgePlot('m3PerClassPlot');
+        const pc = cal.per_class_auroc || {};
+        const pcKeys = Object.keys(pc).sort((x, y) => pc[x] - pc[y]);
+        Plotly.newPlot('m3PerClassPlot', [{
+          type: 'bar', orientation: 'h', y: pcKeys.map(k => wrapName(k, 30)), x: pcKeys.map(k => pc[k]),
+          text: pcKeys.map(k => pc[k].toFixed(4)), textposition: 'outside', marker: { color: '#4F7B55' }
+        }], {
+          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
+          margin: { t: 16, r: 58, b: 46, l: 196 },
+          yaxis: { automargin: true, tickfont: { size: 10 } },
+          xaxis: { title: 'Per-Class AUROC (Calibrated Model E)', range: [0.75, 1.08], gridcolor: ct.gridcolor },
+          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+        }, { responsive: true });
+      }
+
+      document.getElementById('benchTableWrap').innerHTML = `
+        <table>
+          <thead><tr><th>Model / Benchmark</th><th>AUROC / Cosine</th><th>Macro F1 / Recon</th><th>Balanced Acc</th><th>LogLoss / L1</th><th>ECE</th><th>Coverage</th></tr></thead>
+          <tbody>
+            <tr><td><b>Module 1 Benchmark A (` + (m1a.n_samples || 51) + ` matrices)</b></td><td class="mono"><b>` + fmt(m1a.mean_exposure_cosine, 4) + `</b> (SPA ` + fmt(m1a.spa_mean_exposure_cosine, 4) + `)</td><td class="mono">Recon ` + fmt(m1a.mean_reconstruction_cosine, 4) + `</td><td>Median ` + fmt(m1a.median_exposure_cosine, 4) + `</td><td>92.16% &ge;0.90</td><td>—</td><td>100.0%</td></tr>
+            <tr><td><b>Module 1 Benchmark B (` + (m1b.n_samples || 9) + ` VCFs)</b></td><td class="mono"><b>` + fmt(m1b.mean_exposure_cosine, 4) + `</b> (SPA ` + fmt(m1b.spa_mean_exposure_cosine, 4) + `)</td><td class="mono">Recon ` + fmt(m1b.mean_reconstruction_cosine, 4) + `</td><td>Median ` + fmt(m1b.median_exposure_cosine, 4) + `</td><td>100.0% &ge;0.90</td><td>—</td><td>100.0%</td></tr>
+            ${order.map(k => {
+              const d = abl[k] || {};
+              return `<tr><td><b>${esc(k)}</b></td><td class="mono"><b>${fmt(d.macro_ovr_auroc, 4)}</b></td><td class="mono">${fmt(d.macro_f1, 4)}</td><td class="mono">${fmt(d.balanced_accuracy, 4)}</td><td class="mono">${fmt(d.mlogloss, 4)}</td><td class="mono">${fmt(d.ece, 4)}</td><td class="mono">${pct(d.coverage)}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderQc(rep) {
+      const qc = rep.qc_summary || {}, m2 = rep.module2_pathways || {}, m4 = rep.module4_clones || {}, m3 = rep.module3_subtype || {};
+      document.getElementById('qcKpis').innerHTML = `
+        <div class="subcard"><div class="kpi-label">Raw Variants</div><div class="kpi-val">${qc.total_records_read ?? 0}</div><div class="kpi-sub">${esc(rep.input_file)}</div></div>
+        <div class="subcard accent-indigo"><div class="kpi-label">Retained Calls</div><div class="kpi-val">${qc.retained_records ?? 0}</div><div class="kpi-sub">Excluded: ${qc.excluded_records ?? 0}</div></div>
+        <div class="subcard"><div class="kpi-label">Low-VAF Kept</div><div class="kpi-val">${qc.low_vaf_retained ?? 0}</div><div class="kpi-sub">Non-hotspot coverage kept</div></div>
+        <div class="subcard accent-amber"><div class="kpi-label">Ref Allele Checks</div><div class="kpi-val">${qc.reference_validation_performed ? 'Verified' : 'Skipped'}</div><div class="kpi-sub">Mismatches: ${qc.reference_mismatches ?? 0}</div></div>
+      `;
+
+      const ccfMap = {};
+      (m4.variant_ccfs || []).forEach(v => { ccfMap[`${v.gene_symbol}:${v.chromosome}:${v.start_position}`] = v; });
+      const rows = (m2.variant_impact_scores || []).length
+        ? m2.variant_impact_scores.map(v => ({ gene: v.mapped_gene_symbol || v.raw_gene_symbol || 'Intergenic', id: v.normalized_variant_id, cons: v.impact_category || v.variant_consequence || '', w: v.impact_weight, vaf: v.vaf, ch: v.chromosome, pos: v.start_position }))
+        : (m4.variant_ccfs || []).map(v => ({ gene: v.gene_symbol || 'Intergenic', id: v.normalized_variant_id, cons: v.variant_classification || '', w: null, vaf: v.observed_vaf, ch: v.chromosome, pos: v.start_position }));
+
+      const drawVars = (q) => {
+        const ql = (q || '').toLowerCase();
+        const filt = rows.filter(v => {
+          const cv = ccfMap[`${v.gene}:${v.ch}:${v.pos}`] || {};
+          if (selectedCloneFilter && cv.assigned_clone_id !== selectedCloneFilter) return false;
+          return !ql || `${v.gene} ${v.id} ${v.cons} ${cv.assigned_clone_id || ''}`.toLowerCase().includes(ql);
+        }).slice(0, 60);
+        document.getElementById('variantTableWrap').innerHTML = filt.length ? `
+          <table>
+            <thead><tr><th>Gene</th><th>Variant Locus</th><th>Impact / Class</th><th>Weight</th><th>VAF</th><th>Est. CCF</th><th>Assigned Clone</th></tr></thead>
+            <tbody>${filt.map(v => {
+              const cv = ccfMap[`${v.gene}:${v.ch}:${v.pos}`] || {};
+              return `<tr>
+                <td class="mono"><b>${esc(v.gene)}</b></td><td class="mono">${esc(v.id)}</td><td>${esc(v.cons)}</td>
+                <td class="mono">${v.w !== null && v.w !== undefined ? fmt(v.w, 2) : 'N/A'}</td>
+                <td class="mono">${v.vaf !== null && v.vaf !== undefined ? fmt(v.vaf, 3) : (cv.observed_vaf ? fmt(cv.observed_vaf, 3) : 'N/A')}</td>
+                <td class="mono">${cv.ccf_point_estimate !== null && cv.ccf_point_estimate !== undefined ? pct(cv.ccf_point_estimate) : 'N/A'}</td>
+                <td class="mono">${esc(cv.assigned_clone_id || 'N/A')}</td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table>` : '<div style="padding:12px; color:var(--muted);">No variants match search.</div>';
+      };
+      drawVars('');
+      document.getElementById('varSearchInput').oninput = (e) => drawVars(e.target.value);
+
+      document.getElementById('provenancePanel').innerHTML = `
+        <div class="alert-box info">
+          <b>COSMIC:</b> v${esc((rep.module1_signatures || {}).reference_versions?.cosmic || '3.6')} &middot;
+          <b>Graph:</b> STRING v12.5 + Reactome &middot;
+          <b>V5 Model:</b> <span class="mono">${esc(m3.model_version)}</span> &middot;
+          <b>Schema SHA256:</b> <span class="mono">${esc(m3.feature_schema_sha256)}</span>
+        </div>`;
+    }
+
+    function renderAll() {
+      if (!currentReport) return;
+      selectedCloneFilter = null;
+      selectedSigFilter = null;
+      populatePicker();
+      renderContext(currentReport);
+      renderDeliverable1(currentReport);
+      renderDeliverable2(currentReport);
+      renderDeliverable3(currentReport);
+      renderDeliverable4(currentReport);
+      renderDeliverable5Dynamic();
+      renderQc(currentReport);
+    }
+
+    document.querySelectorAll('.step-link').forEach(a => a.addEventListener('click', () => {
+      document.querySelectorAll('.step-link').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    }));
+    const sectionIds = ['deliv-1', 'deliv-2', 'deliv-3', 'deliv-4', 'deliv-5', 'deliv-qc'];
+    window.addEventListener('scroll', () => {
+      let cur = sectionIds[0];
+      const off = 150;
+      sectionIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= off) cur = id;
+      });
+      document.querySelectorAll('.step-link').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+      });
+    }, { passive: true });
+
+    const modal = document.getElementById('uploadModal'), fileInput = document.getElementById('variantFileInput'), dropzone = document.getElementById('dropzone');
+    document.getElementById('openUploadBtn').onclick = () => {
+      if (!isHttp) { alert('Run start_dashboard.bat to start the local upload server (http://127.0.0.1:8050).'); return; }
+      modal.classList.add('open');
+    };
+    const closeM = () => modal.classList.remove('open');
+    document.getElementById('closeModalBtn').onclick = closeM;
+    document.getElementById('cancelModalBtn').onclick = closeM;
+    dropzone.onclick = () => fileInput.click();
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('drag'); };
+    dropzone.ondragleave = () => dropzone.classList.remove('drag');
+    dropzone.ondrop = (e) => { e.preventDefault(); dropzone.classList.remove('drag'); if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; document.getElementById('fileChosenLabel').textContent = 'Selected: ' + e.dataTransfer.files[0].name; } };
+    fileInput.onchange = () => { if (fileInput.files.length) document.getElementById('fileChosenLabel').textContent = 'Selected: ' + fileInput.files[0].name; };
+
+    document.getElementById('analyzeForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!fileInput.files.length) { alert('Select a .maf or .vcf file first.'); return; }
+      const fd = new FormData();
+      fd.append('variant_file', fileInput.files[0]);
+      const segInput = document.getElementById('segFileInput');
+      if (segInput && segInput.files && segInput.files.length) fd.append('seg_file', segInput.files[0]);
+      fd.append('genome_build', document.getElementById('inBuild').value);
+      fd.append('assay_type', document.getElementById('inAssay').value);
+      if (document.getElementById('inPurity').value) fd.append('purity', document.getElementById('inPurity').value);
+      if (document.getElementById('inSampleId').value) fd.append('sample_id', document.getElementById('inSampleId').value);
+      if (document.getElementById('inCancerType') && document.getElementById('inCancerType').value) fd.append('cancer_type', document.getElementById('inCancerType').value);
+
+      document.getElementById('submitAnalyzeBtn').disabled = true;
+      document.getElementById('jobProgressBox').style.display = 'block';
+      const resp = await fetch('/api/analyze', { method: 'POST', body: fd });
+      const data = await resp.json();
+      if (!resp.ok) { alert(data.detail || 'Upload failed'); document.getElementById('submitAnalyzeBtn').disabled = false; return; }
+      const timer = setInterval(async () => {
+        const jr = await fetch(`/api/jobs/${data.job_id}`);
+        const jd = await jr.json();
+        document.getElementById('jobStageLabel').textContent = jd.stage || 'Running';
+        document.getElementById('jobPctLabel').textContent = (jd.percent || 0) + '%';
+        document.getElementById('jobBarFill').style.width = (jd.percent || 0) + '%';
+        document.getElementById('jobMsgLabel').textContent = jd.message || '';
+        if (jd.status === 'completed') {
+          clearInterval(timer);
+          selectedCloneFilter = null; selectedSigFilter = null;
+          currentReport = jd.report;
+          const rlist = await fetch('/api/runs');
+          if (rlist.ok) availableRuns = await rlist.json();
+          renderAll();
+          document.getElementById('submitAnalyzeBtn').disabled = false;
+          document.getElementById('jobProgressBox').style.display = 'none';
+          closeM();
+        } else if (jd.status === 'failed') {
+          clearInterval(timer);
+          alert('Pipeline failed: ' + jd.error);
+          document.getElementById('submitAnalyzeBtn').disabled = false;
+        }
+      }, 700);
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>

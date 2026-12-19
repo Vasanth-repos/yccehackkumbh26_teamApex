@@ -1,0 +1,61 @@
+{
+  "method": "temperature_scaling",
+  "temperature": 0.977175,
+  "dev_uncalibrated_mlogloss": 0.904,
+  "dev_calibrated_mlogloss": 0.9038,
+  "dev_uncalibrated_brier": 0.4329,
+  "dev_calibrated_brier": 0.4329,
+  "dev_uncalibrated_ece": 0.0626,
+  "dev_calibrated_ece": 0.0497,
+  "dev_reliability_bins": {
+    "bin_edges": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "bin_mean_confidence": [
+      0.05,
+      0.15,
+      0.2572,
+      0.3578,
+      0.4466,
+      0.5459,
+      0.6466,
+      0.7473,
+      0.8573,
+      0.9612
+    ],
+    "bin_empirical_accuracy": [
+      null,
+      null,
+      0.3333,
+      0.4835,
+      0.4375,
+      0.5455,
+      0.575,
+      0.6735,
+      0.9028,
+      0.9554
+    ],
+    "bin_counts": [
+      0,
+      0,
+      9,
+      91,
+      32,
+      55,
+      40,
+      49,
+      72,
+      112
+    ]
+  }
+}

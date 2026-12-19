@@ -1,0 +1,5 @@
+#version 2.4
+Hugo_Symbol	Chromosome	Start_Position	End_Position	Reference_Allele	Tumor_Seq_Allele1	Tumor_Seq_Allele2	Tumor_Sample_Barcode	Variant_Classification	Variant_Type	t_ref_count	t_alt_count	t_depth	Mutation_Status	FILTER	NCBI_Build
+TP53	17	7577120	7577120	C	C	T	FIXTURE_S1	Missense_Mutation	SNP	60	40	100	Somatic	PASS	GRCh37
+TTN	2	179434000	179434000	G	G	A	FIXTURE_S1	Silent	SNP	97	3	100	Somatic	PASS	GRCh37
+BRCA2	13	32914437	32914438	TA	TA	T	FIXTURE_S1	Frame_Shift_Del	DEL	50	25	75	Somatic	PASS	GRCh37

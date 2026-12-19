@@ -1,0 +1,39 @@
+schema_version: "4.0.0"
+config_version: "v4.0-frozen"
+
+datasets:
+  civic_evidence_tsv: "01-Dec-2026-AcceptedClinicalEvidenceSummaries.tsv"
+  civic_variants_tsv: "01-Dec-2026-VariantSummaries.tsv"
+  civic_profiles_tsv: "01-Dec-2026-MolecularProfileSummaries.tsv"
+  civic_vcf: "01-Dec-2026-civic_accepted.vcf"
+  gdsc_zip: "archive (2).zip"
+  gdsc_dataset_csv: "GDSC_DATASET.csv"
+  gdsc_compounds_csv: "Compounds-annotation.csv"
+  cache_dir: "data/references/module4"
+
+ml_model:
+  seed: 42
+  n_cv_folds: 5
+  sensitivity_z_threshold: -1.0
+  min_drug_experiments: 50
+  max_iter: 200
+  learning_rate: 0.06
+  max_leaf_nodes: 31
+
+rotation_simulator:
+  n_cycles: 12                    # Simulated relative treatment cycles (e.g. cycle units)
+  rotation_switch_interval: 2     # Switch between Drug A and Drug B every 2 cycles
+  base_growth_rate: 0.18
+  sensitivity_kill_scale: 0.36
+  pathway_align_bonus: 0.14
+  trunk_target_bonus: 0.18
+  branch_target_bonus: 0.12
+  resistance_escape_boost: 0.45   # Subclonal/truncal escape penalty when CIViC Resistance matches drug
+  cross_resistance_penalty: 0.25
+  top_drugs_pool: 25
+  top_schedules_return: 8
+
+output:
+  base_dir: "outputs/module4"
+  generate_plots: true
+  export_plot_data: true
