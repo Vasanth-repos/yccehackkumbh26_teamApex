@@ -128,6 +128,11 @@ def _load_variants_from_tsv(tsv_path: pathlib.Path) -> Tuple[List[NormalizedVari
             tumor_purity=_clean_opt_float(row.get("tumor_purity")),
             major_copy_number=_clean_opt_float(row.get("major_copy_number")),
             minor_copy_number=_clean_opt_float(row.get("minor_copy_number")),
+            total_copy_number=_clean_opt_float(row.get("total_copy_number")),
+            ensembl_gene_id=_clean_opt_str(row.get("ensembl_gene_id") or row.get("Gene")),
+            transcript_id=_clean_opt_str(row.get("transcript_id")),
+            protein_id=_clean_opt_str(row.get("protein_id")),
+            hgvsp_short=_clean_opt_str(row.get("hgvsp_short")),
             reference_validated=ref_val,
             qc_flags=qc_flags,
             is_retained=is_ret,
@@ -624,8 +629,8 @@ def run_module2(
             assets.pathway_ids[idx],
         )
     )
-    top_explain_limit = min(len(tested_idx_list), max(25, int(pw_cfg.get("top_display_limit", 20)) * 2))
-    top_indices = tested_idx_list[:top_explain_limit]
+    top_export_limit = min(len(tested_idx_list), max(80, int(pw_cfg.get("top_display_limit", 20)) * 4))
+    top_indices = tested_idx_list[:top_export_limit]
 
     # 7. Seed attribution, Leave-One-Seed-Out stability, and Subnetwork interactions
     node_supp_seeds, pw_top_seeds, pw_stability = compute_seed_attribution_and_loso(
@@ -640,7 +645,7 @@ def run_module2(
         tol=tol,
     )
 
-    ordered_pids_for_hier = [assets.pathway_ids[i] for i in tested_idx_list[:100]]
+    ordered_pids_for_hier = [assets.pathway_ids[i] for i in tested_idx_list[:200]]
     hierarchy_red = detect_hierarchy_redundancy(
         ordered_pids_for_hier,
         assets=assets,
@@ -651,7 +656,7 @@ def run_module2(
     focus_genes_subnet: set[str] = set()
     ranked_pathways: List[RankedPathway] = []
 
-    top_display = int(pw_cfg.get("top_display_limit", 20))
+    top_display = min(len(tested_idx_list), top_export_limit)
     for rank_num, pw_idx in enumerate(tested_idx_list[:top_display], start=1):
         pid = assets.pathway_ids[pw_idx]
         pinfo = assets.reactome.pathways[pid]
@@ -797,17 +802,50 @@ def run_module2(
             reactome=assets.reactome,
         )
 
-    # Determine Module 2 status honestly
+    # Determine Module 2 status honestly & handle zero-seed insufficiency
     mapped_genes_cnt = len(weight_summary.gene_seeds)
     string_mapped_cnt = sum(1 for gs in weight_summary.gene_seeds if gs.in_string and gs.bounded_seed_score > 0.0)
-    rx_mapped_cnt = sum(1 for gs in weight_summary.gene_seeds if gs.in_reactome)
+    rx_mapped_cnt = sum(1 for gs in weight_summary.gene_seeds if gs.in_reactome and gs.bounded_seed_score > 0.0)
+    usable_seeds_cnt = sum(1 for gs in weight_summary.gene_seeds if gs.bounded_seed_score > 0.0)
 
-    if len(retained) == 0 or mapped_genes_cnt == 0 or (rwr_res.empty_seed and rx_mapped_cnt == 0):
+    if len(retained) == 0 or mapped_genes_cnt == 0 or usable_seeds_cnt == 0 or (rwr_res.empty_seed and rx_mapped_cnt == 0):
         module_status = "insufficient"
-    elif perm_summary.significant_count_fdr_05 > 0:
-        module_status = "supported"
+        ranked_pathways = []
+        non_redundant_groups: List[Dict[str, Any]] = []
+        quality_warnings.append(
+            "No usable functionally weighted mutated seed genes were present; pathway ranking omitted (insufficient evidence)."
+        )
     else:
-        module_status = "conditional"
+        children_under_leader: Dict[str, List[str]] = {}
+        for pw in ranked_pathways:
+            if pw.redundant_with_pathway_id:
+                children_under_leader.setdefault(pw.redundant_with_pathway_id, []).append(pw.pathway_name)
+        non_redundant_groups = []
+        for pw in ranked_pathways:
+            if not pw.is_hierarchy_redundant:
+                nested = children_under_leader.get(pw.pathway_id, [])
+                non_redundant_groups.append(
+                    {
+                        "group_rank": len(non_redundant_groups) + 1,
+                        "leader_pathway_id": pw.pathway_id,
+                        "leader_pathway_name": pw.pathway_name,
+                        "global_rank": pw.rank,
+                        "confidence_status": pw.confidence_status,
+                        "fdr_q_value": pw.network_evidence.fdr_q_value,
+                        "ora_q_value": pw.direct_evidence.ora_q_value,
+                        "z_score": pw.network_evidence.normalized_enrichment_z,
+                        "direct_mutated_genes": list(pw.direct_evidence.directly_mutated_genes),
+                        "nested_redundant_count": len(nested),
+                        "nested_pathway_examples": nested[:5],
+                    }
+                )
+                if len(non_redundant_groups) >= int(pw_cfg.get("top_display_limit", 20)):
+                    break
+
+        if perm_summary.significant_count_fdr_05 > 0:
+            module_status = "supported"
+        else:
+            module_status = "conditional"
 
     out_files: Dict[str, Optional[str]] = {}
     plot_data: Dict[str, Any] = {}
@@ -957,6 +995,7 @@ def run_module2(
         },
         output_files=out_files,
         plot_data=plot_data,
+        non_redundant_pathway_groups=non_redundant_groups,
     )
 
     if output_dir is not None:

@@ -101,6 +101,8 @@ def enumerate_candidate_evolution_trees(
             posterior_plausibility=1.0,
             ascii_tree=_format_ascii_tree(root.clone_id, ch_map, clone_by_id),
             biological_interpretation="Monoclonal truncal architecture; no statistically distinct subclonal branch resolved.",
+            exclusive_clone_fractions={root.clone_id: round(root.mean_ccf, 4)},
+            inclusive_ccf_fractions={root.clone_id: round(root.mean_ccf, 4)},
         )
         return [tree], "trunk_only"
 
@@ -198,6 +200,14 @@ def enumerate_candidate_evolution_trees(
             f"Candidate #{idx} ({topo}): root {root.clone_id} (CCF={root.mean_ccf:.2f}) branches into {len(ordered) - 1} subclone(s); "
             + ("Pigeonhole sum rule satisfied." if pigeon_ok else "Warning: sum-rule tension detected (single-sample overlap ambiguity).")
         )
+        incl_fracs = {c.clone_id: round(float(c.mean_ccf), 4) for c in ordered}
+        excl_fracs = {
+            c.clone_id: round(
+                max(0.0, float(c.mean_ccf) - float(child_sum_id.get(c.clone_id, 0.0))),
+                4,
+            )
+            for c in ordered
+        }
         candidates.append(
             CandidateEvolutionTree(
                 tree_id=f"TREE_{idx}",
@@ -211,6 +221,8 @@ def enumerate_candidate_evolution_trees(
                 posterior_plausibility=plaus,
                 ascii_tree=_format_ascii_tree(root.clone_id, ch_map, clone_by_id),
                 biological_interpretation=interp,
+                exclusive_clone_fractions=excl_fracs,
+                inclusive_ccf_fractions=incl_fracs,
             )
         )
 

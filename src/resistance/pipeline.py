@@ -51,16 +51,30 @@ def load_module4_config(config_path: Optional[str | pathlib.Path] = None) -> Dic
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
-def _infer_msi_from_module1(module1_dict: Optional[Dict[str, Any]]) -> str:
+def _detect_msi_signature_hint(module1_dict: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Inspect Module 1 MMR signatures solely as an unconfirmed genomic pattern hint (NEVER clinical MSI status)."""
     if not module1_dict:
-        return "UNKNOWN"
-    for it in module1_dict.get("biological_interpretations") or []:
-        if isinstance(it, dict) and not it.get("is_artifact_warning"):
-            cat = str(it.get("category", "")).lower()
-            pname = str(it.get("process_name", "")).lower()
-            if "mmr" in cat or "mismatch repair" in pname:
-                return "MSI-H"
-    return "MSS/MSI-L"
+        return None
+    mmr_sigs: List[str] = []
+    for key in ("sbs_exposures", "id_exposures"):
+        for s in module1_dict.get(key) or []:
+            sid = str(s.get("signature_id") or "")
+            exp = float(s.get("relative_exposure") or 0.0)
+            if sid in {"SBS6", "SBS14", "SBS15", "SBS20", "SBS21", "SBS26", "SBS44", "ID1", "ID2", "ID7"} and exp >= 0.08:
+                mmr_sigs.append(f"{sid} ({exp:.1%})")
+    if mmr_sigs:
+        return (
+            "Unconfirmed MSI-like mutational signature pattern observed ("
+            + ", ".join(mmr_sigs[:4])
+            + "); NOT confirmed MSI-H without clinical PCR/IHC/MSI-specific testing."
+        )
+    return None
+
+
+def _infer_msi_from_module1(module1_dict: Optional[Dict[str, Any]]) -> str:
+    """Strictly return UNKNOWN unless explicit MSI assay metadata is provided."""
+    _ = module1_dict
+    return "UNKNOWN"
 
 
 def _parse_module3_json(m3_dict: Dict[str, Any]) -> tuple[List[VariantCCFRecord], List[SubclonalCluster], Optional[CandidateEvolutionTree]]:
@@ -208,9 +222,17 @@ def run_module4(
         missing_info.append("cancer_type_tcga_label")
         warnings.append("Cancer type (TCGA_DESC) was not supplied; GDSC predictions fall back to pan-cancer priors.")
 
-    eff_msi = (msi_status or meta.get("msi_status") or _infer_msi_from_module1(m1_dict)).strip()
-    if eff_msi == "UNKNOWN":
-        missing_info.append("msi_status")
+    supplied_msi = (msi_status or meta.get("msi_status"))
+    msi_hint = _detect_msi_signature_hint(m1_dict)
+    if supplied_msi and str(supplied_msi).strip().upper() not in {"", "UNKNOWN", "NA", "NONE", "UNCONFIRMED"}:
+        eff_msi = str(supplied_msi).strip()
+        msi_provenance = "confirmed_supplied_metadata"
+    else:
+        eff_msi = "UNKNOWN"
+        msi_provenance = "unconfirmed_signature_hint_only" if msi_hint else "unconfirmed_missing"
+        missing_info.append("confirmed_msi_status")
+        if msi_hint:
+            warnings.append(msi_hint + " GDSC model uses neutral UNKNOWN MSI prior.")
 
     # Handle empty / insufficient Module 3 clone tree gracefully
     if not variant_ccfs and not clones:
@@ -398,6 +420,8 @@ def run_module4(
         },
         output_files=out_files,
         plot_data=plot_data,
+        msi_status_provenance=msi_provenance,
+        msi_pattern_hint=msi_hint,
     )
 
     if output_dir is not None:

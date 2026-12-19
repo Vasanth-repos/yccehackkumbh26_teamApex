@@ -34,6 +34,12 @@ class NormalizedVariant:
     tumor_purity: Optional[float] = None
     major_copy_number: Optional[float] = None
     minor_copy_number: Optional[float] = None
+    total_copy_number: Optional[float] = None
+    ensembl_gene_id: Optional[str] = None
+    transcript_id: Optional[str] = None
+    protein_id: Optional[str] = None
+    hgvsp_short: Optional[str] = None
+    is_confirmed_somatic: Optional[bool] = None
     original_chromosome: Optional[str] = None
     original_start: Optional[int] = None
     original_reference: Optional[str] = None

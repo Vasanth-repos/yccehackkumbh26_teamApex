@@ -218,3 +218,24 @@ An independent development-only diagnostic (`seed=777`, distinct from held-out B
   - GRCh38 genome binaries & GRCh38 ID83 reference matrices are not installed locally; GRCh38 ID83 returns `insufficient`.
   - Survival C-index is intentionally excluded because V5 Module 3 targets 10-class histological subtypes rather than longitudinal survival.
   - Preclinical GDSC sensitivity models and rotational ODE simulations remain research hypotheses and not clinical treatment prescriptions.
+
+---
+
+## 11. Final Pre-Evaluation Scientific & Cross-Format Parity Audit (`APEX_BLIND_07` MAF vs. VCF)
+
+Following blind-test inspection (`APEX_BLIND_07.maf` and `APEX_BLIND_07.vcf`, `2,695` raw variants, `purity=0.76`, mixed `CN=2 (1+1)` and `CN=3 (2+1)` segments), the following platform-wide corrections were implemented and verified across both input formats:
+
+1. **Shared MAF & VCF Preprocessing Parity (`src/preprocessing/vcf_parser.py`, `maf_parser.py`, `quality_control.py`)**:
+   - Added VCF `INFO` parsing for `STATUS` (Somatic/Germline), `SOMATIC`/`GERMLINE`, `GENE`, `CONSEQUENCE`, `PURITY`, `CN`/`TCN`/`MAJOR_CN`/`MINOR_CN`, and header-schema-aware `CSQ`/`ANN` extraction.
+   - `APEX_BLIND_07.maf` and `APEX_BLIND_07.vcf` now yield identical preprocessing (`2,647` retained somatic, `24` `Germline` excluded, `24` `LowQual` excluded, `0` GRCh37 reference mismatches, `2,407` SBS, `240` ID) and downstream results across Modules 1–6.
+2. **Module 2 Coverage Breakdown, Adaptive `B=5,000` Permutations & Redundancy Groups (`src/pathways/`)**:
+   - Excluded literal `"Unknown"` from usable consequences and separated variant-level coverage (`7/2647 = 0.26%`) from annotated-gene mapping coverage (`7/7 = 100%` STRING & Reactome).
+   - Raised interactive default permutations to `5,000` via Stage B sparse adjoint solver (`31` FDR `<= 0.05` pathways at `q = 0.01716`; `Fanconi Anemia Pathway` ranked `#18`, `q_net = 0.01716`, `q_ORA = 4.22e-4`), exported `20` non-redundant pathway leaders, and enforced `insufficient` abstention when zero usable functional seeds exist.
+3. **Module 3 Feature Accounting (`src/prediction/inference.py`, `ood_detection.py`)**:
+   - Resolved the `missing_features` contradiction (`0/726` missing among frozen selected model inputs alongside explicit two-denominator coverage diagnostics while preserving honest `insufficient_features` abstention on 99.7%-unannotated synthetic genomes).
+4. **Module 4 `CN=3` Multiplicity Parsimony & Exclusive Clone Fractions (`src/clones/`)**:
+   - Added clonal point-mass + parsimony multiplicity resolution (`CN=3` clonal `m=1` variants shifted from `223` misassigned `m=2` calls to `467` truncal `m=1` calls, reducing residual tail to `4`, preserving all `4` clusters: `C0_TRUNK=0.9976`, `C1_BRANCH=0.5662`, `C2_BRANCH=0.3021`, `C3_BRANCH=0.1144` with hidden `TP53BP1` in `C3_BRANCH`) and computed explicit `exclusive_clone_fractions`.
+5. **Module 5 MSI Provenance & Module 6 Concordance Gating (`src/resistance/pipeline.py`, `src/reporting/concordance.py`)**:
+   - Stopped inferring clinical `"MSI-H"` / `"MSS/MSI-L"` from Module 1 signatures; enforces `msi_status_used = "UNKNOWN"` (`unconfirmed_signature_hint_only`) when clinical MSI metadata is absent.
+   - Removed generic `"dna repair"` matching from MMRd concordance and removed clock-like `SBS1`/`SBS5` from oncogenic signaling concordance; requires pathway significance + stability before assigning `strong_concordance`.
+6. **Final Regression Test Run (`pytest -v`)**: Verified `89 / 89` automated tests (`tests/test_final_audit_verification.py` + complete platform suite) pass with `0` skips and `0` failures.

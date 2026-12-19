@@ -41,6 +41,11 @@ class RawVariantRecord:
     tumor_purity: Optional[float] = None
     major_copy_number: Optional[float] = None
     minor_copy_number: Optional[float] = None
+    total_copy_number: Optional[float] = None
+    ensembl_gene_id: Optional[str] = None
+    transcript_id: Optional[str] = None
+    protein_id: Optional[str] = None
+    hgvsp_short: Optional[str] = None
     info_somatic_flag: Optional[bool] = None
     info_origin: Optional[str] = None
     multiallelic_split: bool = False
@@ -66,8 +71,13 @@ _COLUMN_ALIASES: Dict[str, List[str]] = {
     "filter": ["FILTER", "Filter"],
     "build": ["NCBI_Build", "Genome_Build", "Assembly", "genome_build"],
     "purity": ["tumor_purity", "Tumor_Purity", "purity"],
-    "major_cn": ["major_copy_number", "Major_CN", "tcn_major"],
-    "minor_cn": ["minor_copy_number", "Minor_CN", "tcn_minor"],
+    "major_cn": ["major_copy_number", "Major_CN", "tcn_major", "major_cn"],
+    "minor_cn": ["minor_copy_number", "Minor_CN", "tcn_minor", "minor_cn"],
+    "total_cn": ["total_cn", "Total_CN", "total_copy_number", "tcn", "TCN", "CN"],
+    "ensembl_gene_id": ["ENSEMBL", "Ensembl_Gene_ID", "ensembl_gene_id", "Gene"],
+    "transcript_id": ["Transcript_ID", "Feature", "transcript_id"],
+    "protein_id": ["ENSP", "protein_id"],
+    "hgvsp_short": ["HGVSp_Short", "HGVSp", "Protein_Change", "AAChange"],
     "db_id": ["dbSNP_RS", "ID", "Variant_ID"],
 }
 
@@ -187,6 +197,11 @@ def parse_maf(
         col_purity = _find_col(header_map, "purity")
         col_maj_cn = _find_col(header_map, "major_cn")
         col_min_cn = _find_col(header_map, "minor_cn")
+        col_tot_cn = _find_col(header_map, "total_cn")
+        col_ensg = _find_col(header_map, "ensembl_gene_id")
+        col_tx = _find_col(header_map, "transcript_id")
+        col_prot = _find_col(header_map, "protein_id")
+        col_hgvsp = _find_col(header_map, "hgvsp_short")
         col_db_id = _find_col(header_map, "db_id")
 
         reader = csv.DictReader(fh, fieldnames=headers, delimiter="\t")
@@ -238,6 +253,10 @@ def parse_maf(
             db_id = _clean_str(row.get(col_db_id)) if col_db_id else None
             orig_id = db_id or f"{sample_val}:{chrom_raw}:{start_val}:{ref_raw}>{alt_raw}"
 
+            ensg_val = _clean_str(row.get(col_ensg)) if col_ensg else None
+            if ensg_val and col_ensg == col_gene and not ensg_val.upper().startswith("ENSG"):
+                ensg_val = None
+
             records.append(
                 RawVariantRecord(
                     sample_id=sample_val,
@@ -262,6 +281,11 @@ def parse_maf(
                     tumor_purity=_safe_float(row.get(col_purity)) if col_purity else None,
                     major_copy_number=_safe_float(row.get(col_maj_cn)) if col_maj_cn else None,
                     minor_copy_number=_safe_float(row.get(col_min_cn)) if col_min_cn else None,
+                    total_copy_number=_safe_float(row.get(col_tot_cn)) if col_tot_cn else None,
+                    ensembl_gene_id=ensg_val,
+                    transcript_id=_clean_str(row.get(col_tx)) if col_tx else None,
+                    protein_id=_clean_str(row.get(col_prot)) if col_prot else None,
+                    hgvsp_short=_clean_str(row.get(col_hgvsp)) if col_hgvsp else None,
                 )
             )
 

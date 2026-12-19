@@ -122,13 +122,30 @@ def assemble_upstream_feature_vector(
             missing.append(fn)
 
     sel_vec = full_vec[bundle.selected_indices]
+    missing_selected = [
+        bundle.selected_feature_names[k]
+        for k in range(len(sel_vec))
+        if not np.isfinite(sel_vec[k])
+    ]
+    cov_report = (m2_dict or {}).get("annotation_coverage_report") or {}
     cov_info = {
         "m1_features_present": m1_present,
         "m2_features_present": m2_present,
         "selected_features_present": int(np.sum(np.isfinite(sel_vec))),
         "selected_features_total": len(bundle.selected_feature_names),
+        "unselected_unmapped_feature_count": len(missing),
+        "overall_variant_gene_coverage": float((m2_dict or {}).get("gene_mapping_coverage") or 0.0),
+        "annotated_gene_mapping_coverage": float(
+            cov_report.get("valid_annotated_gene_coverage")
+            if cov_report.get("valid_annotated_gene_coverage") is not None
+            else (1.0 if ((m2_dict or {}).get("mapped_gene_count") or 0) > 0 else 0.0)
+        ),
+        "usable_annotated_variants": int(cov_report.get("annotated_variants_with_gene") or 0),
+        "total_retained_variants": int(cov_report.get("total_retained_variants") or 0),
+        "mapped_distinct_genes": int(cov_report.get("mapped_distinct_genes") or 0),
+        "distinct_annotated_genes": int(cov_report.get("distinct_annotated_genes") or 0),
     }
-    return sel_vec, missing, cov_info
+    return sel_vec, missing_selected, cov_info
 
 
 def predict_from_frozen_bundle(
@@ -140,7 +157,7 @@ def predict_from_frozen_bundle(
     exec_seconds: float = 0.0,
 ) -> Module3PredictionResult:
     """Execute deterministic calibrated prediction + OOD/uncertainty gating + explanation."""
-    sel_vec, missing_full, cov_info = assemble_upstream_feature_vector(bundle, m1_dict, m2_dict)
+    sel_vec, missing_selected, cov_info = assemble_upstream_feature_vector(bundle, m1_dict, m2_dict)
 
     sbs_muts = int((m1_dict or {}).get("sbs96_mutation_count") or 0)
     id_muts = int((m1_dict or {}).get("id83_mutation_count") or 0)
@@ -161,6 +178,7 @@ def predict_from_frozen_bundle(
             gene_mapping_coverage=m2_cov,
             schema_valid=schema_ok,
             genome_build_compatible=build_ok,
+            coverage_context=cov_info,
         )
         return Module3PredictionResult(
             schema_version="3.0.0-v5",
@@ -174,7 +192,7 @@ def predict_from_frozen_bundle(
             ranked_predictions=[],
             confidence_level="abstained",
             ood_diagnostics=gate,
-            missing_features=missing_full[:25],
+            missing_features=missing_selected[:25],
             feature_coverage=cov_info,
             highlighted_signature_features=[],
             highlighted_pathway_features=[],
@@ -199,6 +217,7 @@ def predict_from_frozen_bundle(
         gene_mapping_coverage=m2_cov,
         schema_valid=True,
         genome_build_compatible=True,
+        coverage_context=cov_info,
     )
 
     order = np.argsort(-cal_probs)
@@ -243,7 +262,7 @@ def predict_from_frozen_bundle(
         ranked_predictions=ranked_names,
         confidence_level=conf_lvl,
         ood_diagnostics=gate,
-        missing_features=missing_full[:25],
+        missing_features=missing_selected[:25],
         feature_coverage=cov_info,
         highlighted_signature_features=top_sig,
         highlighted_pathway_features=top_pw,

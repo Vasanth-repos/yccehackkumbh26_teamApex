@@ -242,31 +242,48 @@ def score_variants_and_aggregate_genes(
     uncertain_cons_count = 0
     ambiguous_count = 0
     unresolved_count = 0
+    annotated_variant_count = 0
+    annotated_mapped_variant_count = 0
+    distinct_raw_annotated_genes: set[str] = set()
     mapping_status_counts: Dict[str, int] = {}
+    _unresolved_terms = {"unknown", ".", "na", "nan", "none", "null", "unresolved", "intergenic"}
 
     for v in retained_variants:
         supp = supp_map.get(v.normalized_variant_id, {})
-        raw_ensg = supp.get("ensembl_gene_id")
+        raw_ensg = supp.get("ensembl_gene_id") or v.ensembl_gene_id
         raw_entrez = supp.get("entrez_gene_id")
         consequence = supp.get("consequence") or v.variant_classification
+        if consequence and str(consequence).strip() in {".", "NA", "na", "nan", "NaN", "None"}:
+            consequence = None
         sift = supp.get("sift")
         polyphen = supp.get("polyphen")
         explicit_pred = supp.get("functional_prediction")
         impact_rating = supp.get("impact")
         pop_af = supp.get("population_af")
-        ann_src = str(supp.get("annotation_source") or ("input_table" if consequence else "missing"))
+        cons_is_usable = bool(consequence and str(consequence).strip().lower() not in _unresolved_terms)
+        ann_src = str(supp.get("annotation_source") or ("input_table" if cons_is_usable else "missing"))
 
-        if consequence:
+        if cons_is_usable:
             consequence_present += 1
         else:
             missing_cons_count += 1
 
+        raw_sym = v.gene_symbol or supp.get("hugo_symbol")
+        if raw_sym and str(raw_sym).strip().lower() in _unresolved_terms:
+            raw_sym = None
+        has_gene_token = bool(raw_sym or raw_ensg)
+        if has_gene_token:
+            annotated_variant_count += 1
+            distinct_raw_annotated_genes.add(str(raw_sym or raw_ensg).strip().upper())
+
         mapping = gene_mapper.resolve(
-            gene_symbol=v.gene_symbol or supp.get("hugo_symbol"),
+            gene_symbol=raw_sym,
             ensembl_gene_id=raw_ensg,
             entrez_gene_id=raw_entrez,
         )
         mapping_status_counts[mapping.mapping_status] = mapping_status_counts.get(mapping.mapping_status, 0) + 1
+        if mapping.mapping_status in {"mapped_string_and_reactome", "mapped_string_only", "mapped_reactome_only"} and has_gene_token:
+            annotated_mapped_variant_count += 1
         if mapping.mapping_status == "ambiguous":
             ambiguous_count += 1
         elif mapping.mapping_status == "unresolved":
@@ -378,8 +395,20 @@ def score_variants_and_aggregate_genes(
     raw_seeds.sort(key=lambda r: (-r.bounded_seed_score, -r.mutation_count, r.gene_symbol))
 
     n_ret = len(variant_records)
+    total_mapped_variants = sum(
+        cnt for st, cnt in mapping_status_counts.items()
+        if st in {"mapped_string_and_reactome", "mapped_string_only", "mapped_reactome_only"}
+    )
+    n_distinct_ann = len(distinct_raw_annotated_genes)
+    n_mapped_genes = len(raw_seeds)
+    n_string_genes = sum(1 for gs in raw_seeds if gs.in_string)
+    n_reactome_genes = sum(1 for gs in raw_seeds if gs.in_reactome)
+    n_usable_seed_genes = sum(1 for gs in raw_seeds if gs.bounded_seed_score > 0.0)
+    n_string_seed_genes = sum(1 for gs in raw_seeds if gs.in_string and gs.bounded_seed_score > 0.0)
+
     coverage_report = {
         "total_retained_variants": n_ret,
+        "annotated_variants_with_gene": annotated_variant_count,
         "variants_with_consequence": consequence_present,
         "variants_with_functional_prediction": prediction_present,
         "low_vaf_variants_preserved": low_vaf_count,
@@ -387,13 +416,24 @@ def score_variants_and_aggregate_genes(
         "uncertain_consequence_variants": uncertain_cons_count,
         "mapping_status_breakdown": mapping_status_counts,
         "consequence_coverage_fraction": round(consequence_present / n_ret, 4) if n_ret > 0 else 0.0,
-        "gene_mapping_coverage_fraction": round(
-            sum(
-                cnt for st, cnt in mapping_status_counts.items()
-                if st in {"mapped_string_and_reactome", "mapped_string_only", "mapped_reactome_only"}
-            ) / n_ret,
-            4,
-        ) if n_ret > 0 else 0.0,
+        "gene_mapping_coverage_fraction": round(total_mapped_variants / n_ret, 4) if n_ret > 0 else 0.0,
+        "overall_variant_annotation_coverage": round(annotated_variant_count / n_ret, 4) if n_ret > 0 else 0.0,
+        "usable_functional_consequence_fraction": round(consequence_present / n_ret, 4) if n_ret > 0 else 0.0,
+        "valid_annotated_gene_coverage": round(n_mapped_genes / n_distinct_ann, 4) if n_distinct_ann > 0 else 0.0,
+        "annotated_variant_mapping_coverage": round(annotated_mapped_variant_count / annotated_variant_count, 4) if annotated_variant_count > 0 else 0.0,
+        "string_mapping_coverage_among_annotated_genes": round(n_string_genes / n_mapped_genes, 4) if n_mapped_genes > 0 else 0.0,
+        "reactome_mapping_coverage_among_annotated_genes": round(n_reactome_genes / n_mapped_genes, 4) if n_mapped_genes > 0 else 0.0,
+        "unresolved_or_intergenic_mutation_fraction": round(unresolved_count / n_ret, 4) if n_ret > 0 else 0.0,
+        "distinct_annotated_genes": n_distinct_ann,
+        "mapped_distinct_genes": n_mapped_genes,
+        "string_mapped_distinct_genes": n_string_genes,
+        "reactome_mapped_distinct_genes": n_reactome_genes,
+        "biological_feature_sufficiency": {
+            "sufficient": n_usable_seed_genes > 0,
+            "usable_seed_gene_count": n_usable_seed_genes,
+            "string_seed_gene_count": n_string_seed_genes,
+            "status": "sufficient_for_pathway_scoring" if n_usable_seed_genes > 0 else "insufficient_no_usable_seeds",
+        },
         "aggregation_method": agg_method,
         "weighting_version": str(cfg.get("version", "v1.0-frozen")),
     }

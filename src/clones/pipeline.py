@@ -202,7 +202,7 @@ def run_module3(
         quality_warnings.append(
             "Tumor purity is missing; abstaining from CCF estimation rather than equating raw VAF to CCF."
         )
-    if not segments and not any(v.major_copy_number is not None for v in retained):
+    if not segments and not any(v.major_copy_number is not None or v.total_copy_number is not None for v in retained):
         missing_info.append("allele_specific_copy_number_segments")
         quality_warnings.append(
             "Allele-specific local copy-number segments were not provided; CCF estimates conditionally assume uniform background ploidy."

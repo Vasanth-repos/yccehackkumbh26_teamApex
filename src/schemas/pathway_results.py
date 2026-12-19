@@ -214,6 +214,7 @@ class Module2Result:
     checksums: Dict[str, str]
     output_files: Dict[str, Optional[str]] = field(default_factory=dict)
     plot_data: Dict[str, Any] = field(default_factory=dict)
+    non_redundant_pathway_groups: List[Dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

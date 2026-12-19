@@ -137,6 +137,8 @@ class Module4Result:
     reference_versions: Dict[str, Any]
     output_files: Dict[str, Optional[str]] = field(default_factory=dict)
     plot_data: Dict[str, Any] = field(default_factory=dict)
+    msi_status_provenance: str = "unconfirmed"
+    msi_pattern_hint: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

@@ -581,6 +581,7 @@
         `<span class="pill ${pillCls(m3.prediction_status)}">${m3.predicted_subtype ? esc(m3.predicted_subtype) + ' (' + pct(topSub?.probability) + ')' : 'Subtype Abstained (' + esc(m3.prediction_status) + ')'}</span>`,
         `<span class="pill">SBS=${m1.sbs96_mutation_count ?? 0} &middot; ID=${m1.id83_mutation_count ?? 0}</span>`,
         `<span class="pill">Clones=${(m4.clones || []).length}${m4.tumor_purity ? ' &middot; Purity ' + Number(m4.tumor_purity).toFixed(2) : ''}</span>`,
+        `<span class="pill ${(m5.msi_status_provenance === 'confirmed_supplied_metadata') ? 'teal' : 'amber'}">MSI=${esc(m5.msi_status_used || 'UNKNOWN')}</span>`,
         `<span class="pill">CIViC=${(m5.civic_matches || []).length}</span>`
       ].join('');
       document.getElementById('topStatusSummary').textContent = `Runtime: ${Number(rep.total_runtime_seconds || 0).toFixed(2)}s · Source: ${rep.input_file || ''}`;
@@ -693,15 +694,19 @@
       const pwDir = (p) => (p.direct_evidence || {}).directly_mutated_genes || [];
       const pwNet = (p) => (p.network_evidence || {}).network_supported_genes || [];
 
+      const covRep = m2.annotation_coverage_report || {};
+      const annGeneCov = covRep.valid_annotated_gene_coverage ?? (m2.mapped_gene_count ? 1.0 : 0.0);
+      const nonRedGroups = m2.non_redundant_pathway_groups || [];
+
       document.getElementById('m2Kpis').innerHTML = `
         <div class="subcard"><div class="kpi-label">Module 2 Status</div><div class="kpi-val">${esc(m2.module_status)}</div><div class="kpi-sub">Permutations: ${(m2.permutation_diagnostics || {}).n_permutations ?? 0}</div></div>
-        <div class="subcard"><div class="kpi-label">Gene Mapping Coverage</div><div class="kpi-val">${pct(m2.gene_mapping_coverage)}</div><div class="kpi-sub">${m2.string_mapped_gene_count ?? m2.mapped_gene_count ?? 0}/${m2.valid_mutated_gene_count ?? 0} STRING nodes</div></div>
-        <div class="subcard"><div class="kpi-label">FDR &le; 0.05 Pathways</div><div class="kpi-val">${pws.filter(p => (pwQ(p) ?? 1) <= 0.05).length}</div><div class="kpi-sub">Top: ${esc(pws[0]?.pathway_name || 'N/A')}</div></div>
+        <div class="subcard"><div class="kpi-label">Annotated Gene Mapping</div><div class="kpi-val">${pct(annGeneCov)}</div><div class="kpi-sub">${m2.string_mapped_gene_count ?? m2.mapped_gene_count ?? 0}/${covRep.distinct_annotated_genes ?? m2.valid_mutated_gene_count ?? 0} annotated | ${pct(m2.gene_mapping_coverage)} all variants</div></div>
+        <div class="subcard"><div class="kpi-label">FDR &le; 0.05 Pathways</div><div class="kpi-val">${pws.filter(p => (pwQ(p) ?? 1) <= 0.05).length}</div><div class="kpi-sub">Non-redundant groups: ${nonRedGroups.length || pws.filter(p => !p.is_hierarchy_redundant).length}</div></div>
         <div class="subcard"><div class="kpi-label">RWR Convergence</div><div class="kpi-val">${(m2.rwr_diagnostics || {}).iterations ?? 'N/A'} iters</div><div class="kpi-sub">STRING v12.5 (&ge;700 conf)</div></div>
       `;
 
       const sel = document.getElementById('pwFocusSelect'); sel.innerHTML = '';
-      pws.slice(0, 25).forEach(p => {
+      pws.slice(0, 40).forEach(p => {
         const o = document.createElement('option'); o.value = p.pathway_id;
         o.textContent = `#${p.rank} ${p.pathway_id}: ${p.pathway_name}`;
         sel.appendChild(o);
@@ -798,25 +803,32 @@
           const pid = ev?.points?.[0]?.customdata;
           if (pid) { focusPathwayNetwork(pid); drawPwTbl(document.getElementById('pwSearchInput').value); }
         });
+      } else {
+        document.getElementById('m2BarPlot').innerHTML = '<div class="alert-box warn">No usable functionally weighted pathway enrichment scores to display.</div>';
       }
 
       const drawPwTbl = (q) => {
         const ql = (q || '').toLowerCase();
-        const filt = pws.filter(p => !ql || `${p.pathway_id} ${p.pathway_name} ${pwDir(p).join(' ')} ${pwNet(p).join(' ')}`.toLowerCase().includes(ql)).slice(0, 20);
+        const filt = pws.filter(p => !ql || `${p.pathway_id} ${p.pathway_name} ${pwDir(p).join(' ')} ${pwNet(p).join(' ')}`.toLowerCase().includes(ql)).slice(0, 30);
         document.getElementById('m2PathwayTableWrap').innerHTML = filt.length ? `
           <table>
-            <thead><tr><th>Rank</th><th>Reactome ID</th><th>Full Pathway Name</th><th>Status</th><th>Direct Hits</th><th>Network Hits</th><th>Z-Score</th><th>FDR q</th></tr></thead>
-            <tbody>${filt.map(p => `
+            <thead><tr><th>Rank</th><th>Reactome ID</th><th>Full Pathway Name</th><th>Hierarchy</th><th>Status</th><th>Direct Hits</th><th>Network Hits</th><th>Z-Score</th><th>Net FDR q / ORA q</th></tr></thead>
+            <tbody>${filt.map(p => {
+              const nq = (p.network_evidence || {}).fdr_q_value;
+              const oq = (p.direct_evidence || {}).ora_q_value;
+              return `
               <tr class="clickable-row ${p.pathway_id === activePid ? 'active-row' : ''}" onclick="window.__focusPw('${esc(p.pathway_id)}')">
                 <td class="mono">${p.rank}</td>
                 <td class="mono">${esc(p.pathway_id)}</td>
                 <td><b>${esc(p.pathway_name)}</b></td>
+                <td><span class="pill ${p.is_hierarchy_redundant ? '' : 'indigo'}">${p.is_hierarchy_redundant ? 'Nested' : 'Leader'}</span></td>
                 <td><span class="pill ${(pwQ(p) ?? 1) <= 0.05 ? 'teal' : 'amber'}">${esc(String(p.confidence_status || '').replaceAll('_', ' '))}</span></td>
                 <td class="mono">${esc(pwDir(p).slice(0, 5).join(', ') || 'Network-only')}</td>
                 <td class="mono">${esc(pwNet(p).slice(0, 5).join(', ') || 'None')}</td>
                 <td class="mono">${fmt(pwZ(p), 2)}</td>
-                <td class="mono">${pwQ(p) !== null && pwQ(p) !== undefined ? Number(pwQ(p)).toExponential(2) : 'N/A'}</td>
-              </tr>`).join('')}
+                <td class="mono">${nq !== null && nq !== undefined ? Number(nq).toExponential(2) : 'N/A'} / ${oq !== null && oq !== undefined ? Number(oq).toExponential(2) : 'N/A'}</td>
+              </tr>`;
+            }).join('')}
             </tbody>
           </table>` : '<div style="padding:12px; color:var(--muted);">No matching pathways.</div>';
       };
@@ -947,16 +959,6 @@
           fracBar.innerHTML = '';
           return;
         }
-        if (!plan || !(plan.trajectory || []).length) {
-          wrap.innerHTML = '<div class="alert-box info">Biopsy clones resolved (' + clones.length + ' clusters), while longitudinal therapy-rotation trajectory is gated (no grounded exact+disease CIViC evidence).</div>';
-          const rawSum = Math.max(1e-9, clones.reduce((a, c) => a + Number(c.mixture_weight || c.mean_ccf || 0), 0));
-          fracBar.innerHTML = `
-            <div class="alert-box info" style="margin:0;">
-              <b>Observed Biopsy Clonal Composition (Sums to 100.0%, Pre-Therapy):</b><br/>
-              ${clones.map(c => `<span class="mono" style="margin-right:10px;"><b>${esc(c.clone_id)}</b>: ${pct(Number(c.mixture_weight || c.mean_ccf || 0) / rawSum)} (CCF ${pct(c.mean_ccf)})</span>`).join('')}
-            </div>`;
-          return;
-        }
         const tree = trees[activeTreeIdx] || m4.primary_tree;
         const children = {};
         if (tree && tree.edges) {
@@ -965,10 +967,11 @@
           });
         }
         const root = clones.find(c => c.is_trunk)?.clone_id || clones[0].clone_id;
-        // Build timepoints: [-3 Founder, -2 Expansion, -1 Pre-Diag, 0 Biopsy, 1..12 Sim Cycles]
+        // Build timepoints: [-3 Founder, -2 Expansion, -1 Pre-Diag, 0 Biopsy] (+ simulated cycles 1..12 only when trajectory exists)
         const traj = (plan && plan.trajectory) ? plan.trajectory : [];
+        const hasSimTraj = traj.length > 0;
         const preStages = [-3, -2, -1];
-        const simCycles = traj.length ? traj.map(pt => pt.cycle) : [0, 2, 4, 6, 8, 10, 12];
+        const simCycles = hasSimTraj ? traj.map(pt => pt.cycle) : [0];
         const timeVals = [...preStages, ...simCycles];
 
         // Compute recursive nested inclusive CCF/fraction envelopes (y0, y1) at every timepoint!
@@ -1053,27 +1056,34 @@
 
         // Scrubber vertical line at clamped cycleIdx
         const clampedCycle = Math.max(tMin, Math.min(tMax, Number(cycleIdx || 0)));
-        const sx = xOf(clampedCycle);
+        const sx = xOf(hasSimTraj ? clampedCycle : 0);
         svg += `<line x1="${sx}" y1="${padT}" x2="${sx}" y2="${H - padB}" stroke="#be123c" stroke-width="2.2"/>`;
         svg += `<circle cx="${sx}" cy="${padT}" r="4" fill="#be123c"/>`;
-        svg += `<text x="${padL}" y="${H - 10}" font-size="9.5" fill="#64748b">Founder</text>`;
-        svg += `<text x="${bx}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#334155">Biopsy</text>`;
-        svg += `<text x="${xOf(tMax)}" y="${H - 10}" text-anchor="end" font-size="9.5" fill="#64748b">Cycle ${tMax}</text>`;
+        svg += `<text x="${padL}" y="${H - 10}" font-size="9.5" fill="#64748b">Founder (Inferred)</text>`;
+        svg += `<text x="${bx}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#334155">Biopsy (t=0)</text>`;
+        if (hasSimTraj) svg += `<text x="${xOf(tMax)}" y="${H - 10}" text-anchor="end" font-size="9.5" fill="#be123c">Sim Cycle ${tMax} (Research Only)</text>`;
         svg += `</svg>`;
         wrap.innerHTML = svg;
 
-        // Live fraction bar under fishplot distinguishing within-tumor 100% shares vs residual baseline burden!
-        const pt = traj.find(x => x.cycle === clampedCycle) || traj[traj.length - 1];
+        // Live fraction bar under fishplot distinguishing exclusive clone shares vs inclusive CCF!
+        const pt = hasSimTraj ? (traj.find(x => x.cycle === clampedCycle) || traj[traj.length - 1]) : null;
         if (pt && pt.clone_fractions) {
           const entries = Object.entries(pt.clone_fractions);
           const fracTotal = Math.max(1e-9, entries.reduce((acc, [, v]) => acc + Math.max(0, Number(v || 0)), 0));
           fracBar.innerHTML = `
             <div class="alert-box info" style="margin:0;">
-              <b>Simulated Cycle ${pt.cycle} (${esc(pt.active_drug)})</b> &middot; Remaining Relative Burden vs Pre-Therapy Baseline (1.0): <b>${pct(pt.total_relative_burden)}</b><br/>
-              <b>Within-Tumor Clone Composition (Sums to 100.0%):</b> ${entries.map(([k, v]) => `<span class="mono" style="margin-right:8px;"><b>${esc(k)}</b>: ${pct(Math.max(0, Number(v || 0)) / fracTotal)} <span style="color:var(--muted);">(${pct(v)} baseline)</span></span>`).join('')}
+              <b>Simulated Cycle ${pt.cycle} (${esc(pt.active_drug)}) &mdash; RESEARCH SIMULATION ONLY</b> &middot; Remaining Relative Burden vs Pre-Therapy Baseline (1.0): <b>${pct(pt.total_relative_burden)}</b><br/>
+              <b>Within-Tumor Clone Composition (Sums to 100.0%) [Exclusive Shares]:</b> ${entries.map(([k, v]) => `<span class="mono" style="margin-right:8px;"><b>${esc(k)}</b>: ${pct(Math.max(0, Number(v || 0)) / fracTotal)} <span style="color:var(--muted);">(${pct(v)} baseline)</span></span>`).join('')}
             </div>`;
         } else {
-          fracBar.innerHTML = '';
+          const exclMap = (tree && tree.exclusive_clone_fractions) || {};
+          const exclEntries = clones.map(c => [c.clone_id, exclMap[c.clone_id] !== undefined ? Number(exclMap[c.clone_id]) : Number(c.mean_ccf || 0), Number(c.mean_ccf || 0)]);
+          const exclSum = Math.max(1e-9, exclEntries.reduce((a, x) => a + x[1], 0));
+          fracBar.innerHTML = `
+            <div class="alert-box info" style="margin:0;">
+              <b>Observed Biopsy Snapshot Only (Therapy Simulation Gated &mdash; No Grounded CIViC Assertions):</b><br/>
+              <b>Exclusive Clone Fractions / Inclusive CCF:</b> ${exclEntries.map(([cid, ex, inc]) => `<span class="mono" style="margin-right:10px;"><b>${esc(cid)}</b>: Excl ${pct(ex / exclSum)} (CCF ${pct(inc)})</span>`).join('')}
+            </div>`;
         }
       }
 
@@ -1148,13 +1158,15 @@
 
     function renderDeliverable4(rep) {
       const m3 = rep.module3_subtype || {}, m5 = rep.module5_resistance || {}, m6 = rep.module6_concordance || {};
-      const top = (m3.calibrated_probabilities || [])[0], ood = m3.ood_diagnostics || {};
+      const top = (m3.calibrated_probabilities || [])[0], ood = m3.ood_diagnostics || {}, fcov = m3.feature_coverage || {};
+      const missCnt = (m3.missing_features || []).length;
       document.getElementById('m3SummaryBox').innerHTML = `
         <div class="alert-box ${pillCls(m3.prediction_status) === 'teal' ? 'ok' : 'warn'}" style="margin-bottom:6px;">
           <b>V5 Subtype:</b> ${m3.predicted_subtype ? esc(m3.predicted_subtype) + ' (p=' + pct(top?.probability) + ')' : 'ABSTAINED'}
-          &middot; Status: <b>${esc(m3.prediction_status)}</b> &middot; dist_z=${fmt(ood.feature_distance_z, 3)}
+          &middot; Status: <b>${esc(m3.prediction_status)}</b> &middot; Selected Features: <b>${fcov.selected_features_present ?? 0}/${fcov.selected_features_total ?? 726}</b> (missing=${missCnt}) &middot; Variant Coverage: <b>${pct(fcov.overall_variant_gene_coverage ?? ood.pathway_gene_coverage)}</b> (Annotated Genes: ${pct(fcov.annotated_gene_mapping_coverage ?? 0)})
         </div>
         <div style="font-size:12px; color:var(--muted);">${esc(m3.explanation_summary)}</div>
+        ${m5.msi_pattern_hint ? `<div class="alert-box warn" style="margin-top:6px;"><b>MSI Status = ${esc(m5.msi_status_used || 'UNKNOWN')}:</b> ${esc(m5.msi_pattern_hint)}</div>` : ''}
       `;
 
       purgePlot('m3ShapPlot');
@@ -1166,6 +1178,8 @@
           x: drv.map(d => d.contribution_direction === 'opposes_predicted' ? -d.contribution_magnitude : d.contribution_magnitude),
           marker: { color: drv.map(d => d.contribution_direction === 'opposes_predicted' ? '#be123c' : '#0f766e') }
         }], { autosize: true, margin: { t: 8, r: 16, b: 36, l: 175 }, yaxis: { automargin: true, tickfont: { size: 10 } }, xaxis: { title: 'TreeSHAP (- Opposes | + Supports)' }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+      } else {
+        document.getElementById('m3ShapPlot').innerHTML = '<div class="alert-box warn">No subtype feature contributions displayed (Module 3 abstained).</div>';
       }
 
       purgePlot('m5GdscPlot');
@@ -1177,6 +1191,8 @@
           x: gdsc.map(d => d.predicted_z_score),
           marker: { color: gdsc.map(d => d.predicted_z_score < -0.5 ? '#0f766e' : '#64748b') }
         }], { autosize: true, margin: { t: 8, r: 16, b: 38, l: 165 }, yaxis: { automargin: true, tickfont: { size: 10 } }, xaxis: { title: 'GDSC LN IC50 Z-Score (Negative = Sensitive)' }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+      } else {
+        document.getElementById('m5GdscPlot').innerHTML = '<div class="alert-box warn">Preclinical GDSC screen unavailable for this sample.</div>';
       }
 
       const board = m6.oncology_board || [];
@@ -1332,6 +1348,8 @@
 
     function renderAll() {
       if (!currentReport) return;
+      selectedCloneFilter = null;
+      selectedSigFilter = null;
       populatePicker();
       renderContext(currentReport);
       renderDeliverable1(currentReport);

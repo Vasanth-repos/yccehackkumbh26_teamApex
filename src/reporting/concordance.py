@@ -22,12 +22,12 @@ _BIOLOGY_AXES: List[Tuple[str, set[str], Tuple[str, ...]]] = [
     (
         "DNA Mismatch Repair Deficiency (MMRd / MSI)",
         {"SBS6", "SBS14", "SBS15", "SBS20", "SBS21", "SBS26", "SBS44", "ID1", "ID2", "ID7"},
-        ("mismatch repair", "mmr", "base excision repair", "dna repair"),
+        ("mismatch repair", "mismatch-repair", "mmr deficiency", "microsatellite"),
     ),
     (
         "Homologous Recombination Repair Deficiency (HRD)",
         {"SBS3", "SBS8", "ID6", "ID8"},
-        ("homologous recombination", "double-strand break", "brca1", "brca2", "fanconi", "dna repair"),
+        ("homologous recombination", "double-strand break", "brca1", "brca2", "fanconi", "homology directed repair"),
     ),
     (
         "APOBEC Cytidine Deaminase Mutagenesis",
@@ -41,8 +41,8 @@ _BIOLOGY_AXES: List[Tuple[str, set[str], Tuple[str, ...]]] = [
     ),
     (
         "PI3K / PTEN / Cell-Cycle Oncogenic Signaling",
-        {"SBS1", "SBS5", "SBS10a", "SBS10b"},
-        ("pi3k", "pten", "akt", "mtor", "cell cycle", "g1/s", "fgfr", "signaling by egfr"),
+        {"SBS10a", "SBS10b", "SBS10c", "SBS10d", "SBS14"},
+        ("pi3k", "pten", "akt", "mtor", "g1/s", "fgfr", "signaling by egfr"),
     ),
 ]
 
@@ -76,10 +76,12 @@ def build_cross_module_concordance(
                         "stability": s.get("bootstrap_stability"),
                     }
 
-    # Extract top ranked pathways (top 30)
-    ranked_pws = list((m2_dict or {}).get("ranked_pathways") or [])[:30]
+    # Extract top ranked pathways (top 80 so deep non-redundant repair/Fanconi branches are visible)
+    ranked_pws = list((m2_dict or {}).get("ranked_pathways") or [])[:80]
+    msi_used = str((m5_res_dict or {}).get("msi_status_used") or "UNKNOWN")
+    msi_confirmed = msi_used.upper() not in {"", "UNKNOWN", "UNCONFIRMED", "MISSING"}
 
-    # Match cross-module biological axes
+    # Match cross-module biological axes with strict statistical + provenance gating
     concordance_axes: List[Dict[str, Any]] = []
     for axis_name, axis_sigs, pw_terms in _BIOLOGY_AXES:
         matched_sigs = sorted(sig for sig in active_sigs if sig in axis_sigs)
@@ -89,20 +91,42 @@ def build_cross_module_concordance(
             if any(t in pname for t in pw_terms):
                 de = pw.get("direct_evidence") or {}
                 ne = pw.get("network_evidence") or {}
+                net_q = ne.get("fdr_q_value")
+                ora_q = de.get("ora_q_value")
                 matched_pws.append({
                     "pathway_id": pw.get("pathway_id"),
                     "pathway_name": pw.get("pathway_name"),
                     "rank": pw.get("rank"),
-                    "q_value": ne.get("fdr_q_value") if ne.get("fdr_q_value") is not None else de.get("ora_q_value"),
+                    "net_fdr_q": net_q,
+                    "ora_q_value": ora_q,
+                    "q_value": net_q if net_q is not None else ora_q,
                     "direct_genes": de.get("directly_mutated_genes") or [],
                 })
 
-        if matched_sigs and matched_pws:
-            strength = "strong_concordance"
-        elif matched_sigs or matched_pws:
-            strength = "partial_single_modality"
-        else:
+        if not matched_sigs and not matched_pws:
             continue
+
+        sig_stable = bool(matched_sigs) and all(
+            active_sigs[s].get("stability") is None or float(active_sigs[s]["stability"]) >= 0.60
+            for s in matched_sigs
+        )
+        net_fdr_sig = any(p["net_fdr_q"] is not None and float(p["net_fdr_q"]) <= 0.05 for p in matched_pws)
+        direct_ora_sig = any(p["ora_q_value"] is not None and float(p["ora_q_value"]) <= 0.05 and p["direct_genes"] for p in matched_pws)
+
+        if matched_sigs and matched_pws:
+            if net_fdr_sig and sig_stable:
+                strength = "strong_concordance"
+            elif direct_ora_sig:
+                strength = "direct_pathway_exploratory_network"
+            else:
+                strength = "exploratory_pattern_unconfirmed"
+        elif matched_sigs:
+            if "MMRd" in axis_name and not msi_confirmed:
+                strength = "mutational_pattern_only_msi_unconfirmed"
+            else:
+                strength = "partial_single_modality"
+        else:
+            strength = "partial_single_modality"
 
         # Check matching clones / CIViC genes on those pathways
         pw_genes = {g for pw in matched_pws for g in (pw.get("direct_genes") or [])}
@@ -127,13 +151,26 @@ def build_cross_module_concordance(
         concordance_axes.append({
             "biological_axis": axis_name,
             "concordance_status": strength,
+            "evidence_checks": {
+                "signature_stable": sig_stable,
+                "network_fdr_significant": net_fdr_sig,
+                "direct_ora_significant": direct_ora_sig,
+                "msi_clinically_confirmed": msi_confirmed if "MMRd" in axis_name else None,
+            },
             "module1_signatures": [{"signature": s, **active_sigs[s]} for s in matched_sigs],
             "module2_pathways": matched_pws[:5],
             "module4_clonal_timing": clonal_links,
             "module5_civic_evidence": civic_links,
         })
 
-    concordance_axes.sort(key=lambda d: (0 if d["concordance_status"] == "strong_concordance" else 1, d["biological_axis"]))
+    _rank_order = {
+        "strong_concordance": 0,
+        "direct_pathway_exploratory_network": 1,
+        "exploratory_pattern_unconfirmed": 2,
+        "mutational_pattern_only_msi_unconfirmed": 3,
+        "partial_single_modality": 4,
+    }
+    concordance_axes.sort(key=lambda d: (_rank_order.get(d["concordance_status"], 9), d["biological_axis"]))
 
     # Module status summary & disagreement / limitation checks
     module_statuses = {
@@ -172,6 +209,8 @@ def build_cross_module_concordance(
             f"Rotational therapy simulation evaluated {len(m5_res_dict['rotational_plans'])} alternating schedule(s); top preclinical schedule: {pair_txt}."
         )
 
+    if (m5_res_dict or {}).get("msi_pattern_hint"):
+        disagreements_and_flags.append(f"Module 5 MSI Provenance: {m5_res_dict['msi_pattern_hint']}")
     for mname, st in module_statuses.items():
         if st in {"insufficient", "insufficient_features", "out_of_distribution", "invalid_input", "failed", "unavailable"}:
             disagreements_and_flags.append(f"{mname} returned '{st}' — downstream clinical assertions must account for this abstention.")

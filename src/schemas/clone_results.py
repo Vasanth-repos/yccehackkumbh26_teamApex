@@ -97,6 +97,8 @@ class CandidateEvolutionTree:
     posterior_plausibility: float   # Soft compatibility weight across valid candidates (sums to 1.0)
     ascii_tree: str
     biological_interpretation: str
+    exclusive_clone_fractions: Dict[str, float] = field(default_factory=dict)
+    inclusive_ccf_fractions: Dict[str, float] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

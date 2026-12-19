@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import math
 import pathlib
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
@@ -291,6 +292,14 @@ def resolve_variant_copy_number(
 
     if variant.major_copy_number is not None and variant.minor_copy_number is None:
         return max(1.0, float(variant.major_copy_number)), 1.0, "input_variant_partial"
+
+    if variant.total_copy_number is not None and variant.total_copy_number >= 0.0:
+        tcn = float(variant.total_copy_number)
+        if tcn < 0.5:
+            return 0.0, 0.0, "input_variant_total_cn"
+        maj = float(math.ceil(tcn / 2.0)) if tcn >= 1.0 else max(0.0, tcn)
+        min_c = max(0.0, tcn - maj)
+        return max(0.0, maj), max(0.0, min_c), "input_variant_total_cn"
 
     seg = _lookup_segment_cn(variant.chromosome, variant.start_position, segments)
     if seg is not None:

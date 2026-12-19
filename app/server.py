@@ -251,7 +251,7 @@ async def start_analysis(
                 seg_file=saved_seg,
                 cancer_type=eff_cancer_arg,
                 output_dir=out_dir,
-                n_permutations=100,
+                n_permutations=5000,
                 fast_interactive=True,
                 cache=cache,
                 progress_cb=_cb,

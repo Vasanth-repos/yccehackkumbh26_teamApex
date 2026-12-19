@@ -139,32 +139,49 @@ def infer_variant_ccf(
     # In diploid balanced regions (1+1), multiplicity is 1; in amplified/WGD regions, consider m=1..maj_cn
     cand_multiplicities = list(range(1, max_m + 1))
 
-    mult_results: List[Tuple[int, float, np.ndarray, float]] = []
+    vaf_m1_clonal = float(expected_vaf_for_ccf(1.0, purity=purity, total_cn=tot_cn, multiplicity=1))
+    se_m1_clonal = math.sqrt(max(1e-8, vaf_m1_clonal * (1.0 - vaf_m1_clonal)) / max(1, n_tot))
+    z_excess_m1 = (float(k_alt) - float(n_tot) * vaf_m1_clonal) / max(1e-6, float(n_tot) * se_m1_clonal)
+
+    mult_results: List[Tuple[int, float, float, np.ndarray, float]] = []
     for m in cand_multiplicities:
         probs = expected_vaf_for_ccf(grid, purity=purity, total_cn=tot_cn, multiplicity=m)
         ll_grid = _log_binom_pmf(k_alt, n_tot, probs)
         max_ll = float(np.max(ll_grid))
-        # Log marginal likelihood (uniform prior over grid)
-        log_marg = max_ll + float(np.log(np.mean(np.exp(ll_grid - max_ll))))
+        log_unif_marg = max_ll + float(np.log(np.mean(np.exp(ll_grid - max_ll))))
+        ll_clonal = float(ll_grid[-1])
+        # Combine realistic clonal mass at CCF=1.0 (0.40) + subclonal continuum (0.60)
+        raw_log_marg = float(np.logaddexp(math.log(0.40) + ll_clonal, math.log(0.60) + log_unif_marg))
+        ccf_map_m = float(grid[int(np.argmax(ll_grid))])
+
+        # Biological parsimony prior against unparsimonious subclonal multi-copy hits (m >= 2 with CCF < clonal)
+        if m == 1:
+            parsimony_prior = 0.0
+        elif ccf_map_m >= clonal_thresh:
+            parsimony_prior = -0.25 * float(m - 1)
+        elif z_excess_m1 <= 2.33:
+            # Observed VAF is statistically consistent with clonal m=1; avoid inventing subclonal m>=2 double-hit
+            parsimony_prior = -4.5 * float(m - 1)
+        else:
+            parsimony_prior = -1.5 * float(m - 1)
+
         post = np.exp(ll_grid - max_ll)
         post /= float(np.sum(post))
-        mult_results.append((m, log_marg, post, float(grid[int(np.argmax(ll_grid))])))
+        mult_results.append((m, raw_log_marg + parsimony_prior, raw_log_marg, post, ccf_map_m))
 
-    # Pick MAP multiplicity, favoring clonal-compatible multiplicity if WGD/CN gain explains CCF~1.0
     mult_results.sort(key=lambda t: (-t[1], t[0]))
-    best_m, best_lml, best_post, best_map = mult_results[0]
+    best_m, best_score, best_raw_lml, best_post, best_map = mult_results[0]
     mult_ambig = False
     if len(mult_results) > 1:
-        second_m, second_lml, second_post, _ = mult_results[1]
-        if (best_lml - second_lml) <= mult_delta_ll:
+        # Compare raw marginal likelihoods across top alternatives to report genuine multiplicity ambiguity honestly
+        raw_sorted = sorted(mult_results, key=lambda t: (-t[2], t[0]))
+        if (raw_sorted[0][2] - raw_sorted[1][2]) <= mult_delta_ll or (max_m >= 2 and obs_vaf is not None and obs_vaf >= vaf_m1_clonal * 0.85):
             mult_ambig = True
-            # If the two multiplicities are close and m > 1 puts CCF near clonal (1.0) while m=1 exceeds VAF bound
-            # or matches known WGD, report ambiguity honestly!
-            if best_m == 1 and second_m >= 2:
-                # Check raw expected clonal VAF at m=1 vs observed VAF
-                vaf_m1_clonal = float(expected_vaf_for_ccf(1.0, purity=purity, total_cn=tot_cn, multiplicity=1))
-                if obs_vaf is not None and obs_vaf > vaf_m1_clonal * 1.15:
-                    best_m, best_lml, best_post, best_map = second_m, second_lml, second_post, mult_results[1][3]
+        # If raw evidence overwhelmingly favors clonal m>=2 (exceeds clonal m=1 by >2.5 SD), prefer m>=2
+        if best_m == 1 and z_excess_m1 > 2.50:
+            clonal_alt = [t for t in mult_results if t[0] >= 2 and t[4] >= clonal_thresh]
+            if clonal_alt:
+                best_m, best_score, best_raw_lml, best_post, best_map = clonal_alt[0]
 
     ccf_mean = float(np.sum(grid * best_post))
     cdf = np.cumsum(best_post)

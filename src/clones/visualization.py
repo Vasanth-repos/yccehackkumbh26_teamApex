@@ -417,6 +417,10 @@ def generate_module3_visualizations(
             poly_y = yt + list(reversed(yb))
             col = cmap.get(nid, COLOR_TAIL)
             parent_lbl = parent_map.get(nid, "NORMAL_DIPLOID")
+            excl_val = (primary.exclusive_clone_fractions or {}).get(
+                cl.clone_id,
+                max(0.0, cl.mean_ccf - sum(clone_by_id[k].mean_ccf for k in children_map.get(nid, []))),
+            )
             fig_rib.add_trace(
                 go.Scatter(
                     x=poly_x,
@@ -426,10 +430,11 @@ def generate_module3_visualizations(
                     opacity=0.82 if cl.is_trunk else 0.90,
                     line=dict(width=1.5, color="#0F172A", shape="spline", smoothing=0.85),
                     mode="lines",
-                    name=f"{cl.clone_id} (CCF {cl.mean_ccf:.2f})",
+                    name=f"{cl.clone_id} (CCF {cl.mean_ccf:.2f} | Excl {excl_val:.2f})",
                     text=(
                         f"<b>{cl.clone_label}</b><br>"
-                        f"Parent: {parent_lbl} | CCF: {cl.mean_ccf:.3f} [{cl.ccf_ci_lower:.2f}-{cl.ccf_ci_upper:.2f}]<br>"
+                        f"Parent: {parent_lbl} | Inclusive CCF: {cl.mean_ccf:.3f} [{cl.ccf_ci_lower:.2f}-{cl.ccf_ci_upper:.2f}]<br>"
+                        f"Exclusive Clone Fraction (parent minus children): {excl_val:.3f}<br>"
                         f"Mutations: {cl.mutation_count} | Genes: {', '.join(cl.genes[:5]) or 'NA'}"
                     ),
                     hoverinfo="text",
@@ -443,13 +448,15 @@ def generate_module3_visualizations(
                 "y_top": yt,
                 "y_bottom": yb,
                 "mean_ccf": cl.mean_ccf,
+                "inclusive_ccf": cl.mean_ccf,
+                "exclusive_fraction": round(float(excl_val), 4),
             })
 
         fig_rib.update_xaxes(tickvals=t_steps, ticktext=stage_labels)
 
     fig_rib.update_layout(
-        title=f"{sample_id}: Nested Muller Fishplot (Trunk-and-Branch Subclonal Evolution; Cross-Sectional Snapshot)",
-        xaxis_title="Inferred Relative Evolutionary Stage (Not True Longitudinal Time)",
+        title=f"{sample_id}: Observed Baseline Nested Fishplot (Inferred Single-Sample Snapshot — NOT Longitudinal Observation)",
+        xaxis_title="Inferred Relative Evolutionary Stage (Single-Sample Reconstruction)",
         yaxis_title="Nested Tumor Cell Population Fraction",
         yaxis=dict(range=[0.0, 1.04]),
         template="plotly_white",

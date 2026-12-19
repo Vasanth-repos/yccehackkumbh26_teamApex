@@ -88,6 +88,7 @@ def evaluate_ood_and_gate(
     gene_mapping_coverage: float,
     schema_valid: bool = True,
     genome_build_compatible: bool = True,
+    coverage_context: Optional[Dict[str, Any]] = None,
 ) -> OODGateSummary:
     """Apply frozen multi-signal inference gate returning one of the 5 Module 3 statuses."""
     reasons: List[str] = []
@@ -134,10 +135,21 @@ def evaluate_ood_and_gate(
         if miss_frac > ood_ref.max_missing_fraction:
             reasons.append(f"Excessive missing features ({miss_frac:.1%} > {ood_ref.max_missing_fraction:.0%}).")
         if gene_mapping_coverage <= 0.0:
-            reasons.append("Zero Module 2 pathway gene mapping coverage.")
+            reasons.append("Zero Module 2 pathway gene mapping coverage (no usable annotated gene seeds).")
         elif gene_mapping_coverage < min_cov_insuff:
+            ctx = coverage_context or {}
+            ann_cov = ctx.get("annotated_gene_mapping_coverage")
+            n_ann_v = ctx.get("usable_annotated_variants")
+            n_tot_v = ctx.get("total_retained_variants")
+            n_map_g = ctx.get("mapped_distinct_genes")
+            n_ann_g = ctx.get("distinct_annotated_genes")
+            detail = (
+                f" ({n_ann_v}/{n_tot_v} variants annotated; annotated-gene mapping {n_map_g}/{n_ann_g} = {ann_cov:.0%})"
+                if ann_cov is not None and n_tot_v
+                else ""
+            )
             reasons.append(
-                f"Extremely low pathway gene mapping coverage ({gene_mapping_coverage:.1%} < {min_cov_insuff:.0%}); insufficient biological support for subtype assignment."
+                f"Overall variant-level gene annotation coverage ({gene_mapping_coverage:.2%} < {min_cov_insuff:.0%}){detail} is too sparse for WES-trained TCGA subtype classification; pathway zeroes reflect unannotated variants rather than confirmed wild-type coding states."
             )
         return OODGateSummary(
             prediction_status="insufficient_features",

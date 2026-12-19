@@ -491,6 +491,21 @@ def preprocess_variants(
         else:
             variant_type_counts[vtype] += 1
 
+        # Normalize unresolved gene/consequence tokens & somatic confirmation
+        clean_gene = raw.gene_symbol
+        if clean_gene and clean_gene.strip().lower() in {".", "unknown", "intergenic", "na", "none"}:
+            clean_gene = None
+
+        confirmed_somatic: Optional[bool]
+        if raw.mutation_status and raw.mutation_status.strip().lower() in non_somatic_terms:
+            confirmed_somatic = False
+        elif raw.info_somatic_flag is False:
+            confirmed_somatic = False
+        elif is_confirmed_somatic:
+            confirmed_somatic = True
+        else:
+            confirmed_somatic = None
+
         norm_id = f"{genome_build}:{norm_chrom}:{norm_start}:{norm_ref}>{norm_alt}"
         normalized_all.append(
             NormalizedVariant(
@@ -503,7 +518,7 @@ def preprocess_variants(
                 genome_build=genome_build,
                 original_variant_id=raw.original_variant_id,
                 normalized_variant_id=norm_id,
-                gene_symbol=raw.gene_symbol,
+                gene_symbol=clean_gene,
                 variant_classification=raw.variant_classification,
                 variant_type=vtype,
                 ref_read_count=raw.ref_read_count,
@@ -519,6 +534,12 @@ def preprocess_variants(
                 minor_copy_number=(
                     raw.minor_copy_number if raw.minor_copy_number is not None else meta_min_cn
                 ),
+                total_copy_number=raw.total_copy_number,
+                ensembl_gene_id=raw.ensembl_gene_id,
+                transcript_id=raw.transcript_id,
+                protein_id=raw.protein_id,
+                hgvsp_short=raw.hgvsp_short,
+                is_confirmed_somatic=confirmed_somatic,
                 original_chromosome=raw.chromosome,
                 original_start=raw.start_position,
                 original_reference=raw.reference_allele,
@@ -548,7 +569,7 @@ def preprocess_variants(
         missing_optional.append("total_sequencing_depth")
     if not retained_variants or all(v.tumor_purity is None for v in retained_variants):
         missing_optional.append("tumor_purity")
-    if (not retained_variants or all(v.major_copy_number is None for v in retained_variants)) and not meta.get("seg_file"):
+    if (not retained_variants or all(v.major_copy_number is None and v.total_copy_number is None for v in retained_variants)) and not meta.get("seg_file"):
         missing_optional.append("copy_number")
     if not meta.get("bed_file"):
         missing_optional.append("callable_bed_file")
@@ -620,6 +641,12 @@ _TSV_COLUMNS = [
     "normalized_variant_id",
     "reference_validated",
     "qc_flags",
+    "total_copy_number",
+    "ensembl_gene_id",
+    "transcript_id",
+    "protein_id",
+    "hgvsp_short",
+    "is_confirmed_somatic",
 ]
 
 
@@ -653,5 +680,11 @@ def _write_normalized_tsv(tsv_path: pathlib.Path, variants: List[NormalizedVaria
                     v.normalized_variant_id,
                     "" if v.reference_validated is None else v.reference_validated,
                     ";".join(v.qc_flags),
+                    "" if v.total_copy_number is None else v.total_copy_number,
+                    "" if v.ensembl_gene_id is None else v.ensembl_gene_id,
+                    "" if v.transcript_id is None else v.transcript_id,
+                    "" if v.protein_id is None else v.protein_id,
+                    "" if v.hgvsp_short is None else v.hgvsp_short,
+                    "" if v.is_confirmed_somatic is None else v.is_confirmed_somatic,
                 ]
             )
