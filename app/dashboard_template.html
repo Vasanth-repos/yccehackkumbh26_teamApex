@@ -150,24 +150,33 @@
 
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; align-items: stretch; }
-    .subcard { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .subcard { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; overflow-wrap: anywhere; }
     .subcard-white {
       background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 16px;
-      display: flex; flex-direction: column;
+      display: flex; flex-direction: column; min-width: 0;
     }
     .subcard-title {
       font-size: 13px; font-weight: 700; margin: 0 0 10px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
     .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi-val { font-size: 21px; font-weight: 700; margin: 4px 0 2px; }
-    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin: 4px 0 2px; line-height: 1.2; word-break: break-word; }
+    .kpi-sub { font-size: 12px; color: var(--muted); line-height: 1.35; word-break: break-word; }
 
-    .plot-box { width: 100%; height: 350px; }
+    .plot-box { width: 100%; height: 375px; min-width: 0; }
     .svg-box {
-      width: 100%; min-height: 330px; background: #fbfdff; border: 1px solid var(--border);
-      border-radius: 10px; overflow: hidden; display: grid; place-items: center; padding: 8px;
+      width: 100%; min-height: 340px; background: #fbfdff; border: 1px solid var(--border);
+      border-radius: 10px; overflow-x: auto; overflow-y: hidden; display: flex; align-items: center; justify-content: center; padding: 10px;
     }
+    .clone-legend-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px;
+      font-size: 11.5px; color: var(--ink);
+    }
+    .clone-legend-item {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+    }
+    .clone-legend-item.active { border-color: var(--ink); background: #eef2ff; font-weight: 700; }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -227,6 +236,12 @@
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-2, .board-grid { grid-template-columns: 1fr; }
     }
+    @media print {
+      body { background: #fff; }
+      .sticky-shell, .modal-backdrop, .btn, .search-input, #pwFocusSelect, #treeSelector, #rotScheduleSelect { display: none !important; }
+      .main-flow { max-width: 100%; padding: 0; }
+      .deliverable-section { break-inside: avoid; box-shadow: none; border-color: #cbd5e1; margin-bottom: 16px; }
+    }
   </style>
 </head>
 <body>
@@ -243,6 +258,7 @@
         <select id="runPicker" class="picker" title="Select analyzed sample"></select>
         <button id="openUploadBtn" class="btn btn-primary" type="button">+ Analyze MAF / VCF</button>
         <button class="btn btn-ghost" type="button" onclick="window.print()">Print Report</button>
+        <button id="downloadMdBtn" class="btn btn-ghost" type="button" title="Download structured Markdown summary (.md)">Export MD</button>
         <button id="downloadJsonBtn" class="btn btn-ghost" type="button">Export JSON</button>
       </div>
     </header>
@@ -328,11 +344,11 @@
             <span id="networkMapTitle">Pathway-Anchored STRING v12.5 Disruption Map</span>
             <span class="mono" style="font-size:11px; color:var(--muted);">Teal Diamond=Pathway &middot; Crimson=Direct Hit &middot; Amber=RWR</span>
           </div>
-          <div id="m2NetworkPlot" class="plot-box" style="height:380px;"></div>
+          <div id="m2NetworkPlot" class="plot-box" style="height:410px;"></div>
         </div>
         <div class="subcard-white">
           <div class="subcard-title">Top Ranked Reactome Pathways (Full Names, Z-Score &amp; FDR)</div>
-          <div id="m2BarPlot" class="plot-box" style="height:380px;"></div>
+          <div id="m2BarPlot" class="plot-box" style="height:410px;"></div>
         </div>
       </div>
       <div class="table-wrap" id="m2PathwayTableWrap"></div>
@@ -366,6 +382,7 @@
               <input id="cycleSlider" type="range" min="0" max="12" value="6" style="vertical-align:middle; width:120px;" />
             </label>
           </div>
+          <div id="m4FishplotLegendStrip" class="clone-legend-strip"></div>
           <div class="svg-box" id="m4FishplotSvgWrap"></div>
           <div id="cycleFractionBar" style="margin-top:10px;"></div>
         </div>
@@ -397,11 +414,11 @@
         <div class="subcard-white">
           <div class="subcard-title">V5 Subtype Classifier, OOD Gate &amp; TreeSHAP Computational Drivers</div>
           <div id="m3SummaryBox" style="margin-bottom:8px;"></div>
-          <div id="m3ShapPlot" class="plot-box" style="height:290px;"></div>
+          <div id="m3ShapPlot" class="plot-box" style="height:320px;"></div>
         </div>
         <div class="subcard-white">
           <div class="subcard-title">Top Preclinical GDSC Compound Sensitivities (LN IC50 Z-Score)</div>
-          <div id="m5GdscPlot" class="plot-box" style="height:345px;"></div>
+          <div id="m5GdscPlot" class="plot-box" style="height:375px;"></div>
         </div>
       </div>
       <div class="subcard-title" style="margin-top:6px;">
@@ -572,6 +589,119 @@
       a.download = `${currentReport.sample_id || 'med03'}_report.json`; a.click();
     });
 
+    function buildMarkdownReport(rep, bench) {
+      const m1 = rep.module1_signatures || {}, m2 = rep.module2_pathways || {}, m3 = rep.module3_subtype || {};
+      const m4 = rep.module4_clones || {}, m5 = rep.module5_resistance || {}, m6 = rep.module6_concordance || {}, qc = rep.qc_summary || {};
+      const sid = rep.sample_id || 'UNKNOWN_SAMPLE';
+      const sci = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? 'N/A' : (Number(v) !== 0 && Math.abs(Number(v)) < 1e-3 ? Number(v).toExponential(2) : Number(v).toFixed(4));
+      const lines = [
+        `# MED-03 Precision Oncology Intelligence Report — \`${sid}\``,
+        '',
+        `> **Research Prototype Notice**: ${m6.research_disclaimer || 'Research prototype only; not clinically validated for diagnosis or treatment selection.'}`,
+        '',
+        '## Executive Overview',
+        '',
+        '| Field | Value |',
+        '|---|---|',
+        `| **Sample ID** | \`${sid}\` |`,
+        `| **Input File** | \`${rep.input_file || 'N/A'}\` |`,
+        `| **Genome Build / Assay** | \`${rep.genome_build || 'N/A'}\` / \`${rep.assay_type || 'N/A'}\` |`,
+        `| **Raw / Retained / Excluded Variants** | \`${qc.total_records_read ?? 0}\` / \`${qc.retained_records ?? 0}\` / \`${qc.excluded_records ?? 0}\` |`,
+        `| **Total Runtime** | \`${fmt(rep.total_runtime_seconds, 2)} s\` |`,
+        `| **Module 1 (SBS96 / ID83)** | \`${m1.sbs_result_status || 'N/A'}\` / \`${m1.id_result_status || 'N/A'}\` |`,
+        `| **Module 2 (Pathways)** | \`${m2.module_status || 'N/A'}\` |`,
+        `| **Module 3 (V5 Subtype)** | \`${m3.prediction_status || 'N/A'}\` (${m3.predicted_subtype || 'Abstained'}) |`,
+        `| **Module 4 (Clonal Evolution)** | \`${m4.module_status || 'N/A'}\` (${(m4.clones || []).length} clones) |`,
+        `| **Module 5 (Resistance / MSI)** | \`${m5.module_status || 'N/A'}\` (MSI: \`${m5.msi_status_used || 'UNKNOWN'}\`, \`${m5.msi_status_provenance || 'unconfirmed'}\`) |`,
+        '',
+        '---',
+        '',
+        '## Deliverable 1 — COSMIC v3.6 Mutational Signatures (SBS-96 & ID-83)',
+        '',
+        `- **SBS-96**: \`${m1.sbs96_mutation_count ?? 0}\` mutations | Recon Cosine: \`${fmt((m1.sbs_reconstruction || {}).cosine_similarity, 4)}\``,
+        `- **ID-83**: \`${m1.id83_mutation_count ?? 0}\` mutations | Recon Cosine: \`${fmt((m1.id_reconstruction || {}).cosine_similarity, 4)}\``,
+        ''
+      ];
+      const sigs = [
+        ...(m1.sbs_exposures || []).map(s => ({ ...s, fam: 'SBS96' })),
+        ...(m1.id_exposures || []).map(s => ({ ...s, fam: 'ID83' }))
+      ].filter(s => Number(s.relative_exposure || 0) > 0.01).sort((a, b) => Number(b.relative_exposure || 0) - Number(a.relative_exposure || 0));
+      if (sigs.length) {
+        lines.push('| Signature | Family | Weight | Est. Muts | 95% CI | Stability |', '|---|---|---:|---:|---|---:|');
+        sigs.slice(0, 15).forEach(s => {
+          const lo = s.ci_lower ?? s.ci_lower_95 ?? s.relative_exposure;
+          const hi = s.ci_upper ?? s.ci_upper_95 ?? s.relative_exposure;
+          lines.push(`| \`${s.signature_id || s.signature_name}\` | ${s.fam} | ${pct(s.relative_exposure)} | ${fmt(s.estimated_mutations, 1)} | [${pct(lo)}, ${pct(hi)}] | ${fmt(s.bootstrap_stability, 2)} |`);
+        });
+      }
+      const covRep = m2.annotation_coverage_report || {};
+      lines.push(
+        '', '---', '',
+        '## Deliverable 2 — Network-Aware Reactome Pathway Disruption (STRING v12.5 + RWR)', '',
+        `- **Status**: \`${m2.module_status || 'N/A'}\` | **Permutations**: \`${(m2.permutation_diagnostics || {}).n_permutations ?? 0}\` | **Annotated Gene Map**: \`${pct(covRep.valid_annotated_gene_coverage)}\` | **All-Variant Coverage**: \`${pct(m2.gene_mapping_coverage)}\``, ''
+      );
+      const pws = m2.ranked_pathways || [];
+      if (pws.length) {
+        lines.push('| Rank | Reactome ID | Pathway Name | Hierarchy | Status | Direct Genes | RWR Partners | Z-Score | Net FDR q | Direct ORA q |', '|---:|---|---|---|---|---|---|---:|---:|---:|');
+        pws.slice(0, 25).forEach(p => {
+          const de = p.direct_evidence || {}, ne = p.network_evidence || {};
+          lines.push(`| ${p.rank} | \`${p.pathway_id}\` | ${p.pathway_name} | ${p.is_hierarchy_redundant ? 'Nested' : 'Leader'} | \`${p.confidence_status}\` | \`${(de.directly_mutated_genes || []).slice(0, 5).join(', ') || 'None'}\` | \`${(ne.network_supported_genes || []).slice(0, 4).join(', ') || 'None'}\` | ${fmt(ne.normalized_enrichment_z, 2)} | ${sci(ne.fdr_q_value)} | ${sci(de.ora_q_value)} |`);
+        });
+      } else {
+        lines.push('_No prioritized pathways available (`insufficient` usable seed genes)._');
+      }
+      const clones = m4.clones || [], ptree = m4.primary_tree || {}, excl = ptree.exclusive_clone_fractions || {};
+      lines.push(
+        '', '---', '',
+        '## Deliverable 3 — Clonal Evolution Tree, Fishplot & Therapy-Rotation Simulation', '',
+        `- **Status**: \`${m4.module_status || 'N/A'}\` | **Purity**: \`${fmt(m4.tumor_purity, 2)}\` (${m4.purity_source || 'missing'}) | **Ploidy**: \`${fmt(m4.sample_ploidy, 2)}\` | **Trees**: \`${m4.n_valid_candidate_trees ?? 0}\` (\`${m4.tree_uniqueness_status || 'N/A'}\`)`, ''
+      );
+      if (clones.length) {
+        lines.push('| Clone ID | Role | Inclusive CCF | 95% CI | Exclusive Fraction | Muts | Genes |', '|---|---|---:|---|---:|---:|---|');
+        clones.forEach(c => {
+          lines.push(`| \`${c.clone_id}\` | ${c.is_trunk ? 'TRUNK' : 'BRANCH'} | ${pct(c.mean_ccf)} | [${pct(c.ccf_ci_lower)}, ${pct(c.ccf_ci_upper)}] | ${excl[c.clone_id] !== undefined ? pct(excl[c.clone_id]) : 'N/A'} | ${c.mutation_count} | \`${(c.genes || []).slice(0, 5).join(', ') || 'Passenger'}\` |`);
+        });
+        if (ptree.ascii_tree) lines.push('', '```text', ptree.ascii_tree, '```');
+      }
+      const fcov = m3.feature_coverage || {};
+      lines.push(
+        '', '---', '',
+        '## Deliverable 4 — Subtype Prediction, Concordance & Citation-Audited Oncology Board', '',
+        `- **V5 Subtype**: \`${m3.prediction_status || 'N/A'}\` (\`${m3.predicted_subtype || 'ABSTAINED'}\`) | **Selected Features**: \`${fcov.selected_features_present ?? 0}/${fcov.selected_features_total ?? 0}\` (Missing: \`${(m3.missing_features || []).length}\`)`,
+        `- **Gate Note**: ${m3.explanation_summary || 'N/A'}`,
+        `- **MSI Status**: \`${m5.msi_status_used || 'UNKNOWN'}\` (\`${m5.msi_status_provenance || 'unconfirmed'}\`)${m5.msi_pattern_hint ? ' — ' + m5.msi_pattern_hint : ''}`, ''
+      );
+      const board = m6.oncology_board || [];
+      if (board.length) {
+        lines.push('| Drug | Target | Evidence Status | GDSC Z-Score | CIViC Citations |', '|---|---|---|---:|---|');
+        board.slice(0, 16).forEach(b => {
+          const cids = (b.civic_citations || []).map(c => `EID:${c.evidence_id}`).join(', ') || 'No grounded CIViC clinical match';
+          lines.push(`| **${b.drug_name}** | \`${(b.target_genes || []).join(', ') || b.target_pathway || 'Pathway'}\` | \`${b.stance}\` | ${fmt(b.gdsc_preclinical?.predicted_z_score, 2)} | ${cids} |`);
+        });
+      }
+      if (bench?.module3?.heldout_test_ablation) {
+        const abl = bench.module3.heldout_test_ablation, la = (bench.module3.predictive_lift || {}).vs_baseline_a_logreg || {};
+        lines.push('', '---', '', '## Deliverable 5 — Quantitative Verification (`EVAL_REPORT.md`)', '',
+          `- **Module 1 Benchmark A Mean Cosine**: \`${fmt((bench.module1?.benchmark_a || {}).mean_exposure_cosine, 4)}\` | **Benchmark B Mean Cosine**: \`${fmt((bench.module1?.benchmark_b || {}).mean_exposure_cosine, 4)}\``,
+          `- **Module 3 V5 Held-Out AUROC**: \`${fmt((abl.MODEL_E_Combined_Calibrated || {}).macro_ovr_auroc, 4)}\` vs. Top-10 LogReg \`${fmt((abl.MODEL_A_Top10_LogReg || {}).macro_ovr_auroc, 4)}\` (**Lift +${fmt(la.auroc_lift, 4)}**)`
+        );
+      }
+      const cautions = m6.disagreements_and_cautions || [];
+      if (cautions.length) {
+        lines.push('', '---', '', '## Cautions & Provenance Notes', '');
+        cautions.forEach(c => lines.push(`- ${c}`));
+      }
+      return lines.join('\n') + '\n';
+    }
+
+    document.getElementById('downloadMdBtn').addEventListener('click', () => {
+      if (!currentReport) return;
+      const md = buildMarkdownReport(currentReport, benchmarkData);
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `${currentReport.sample_id || 'med03'}_report.md`; a.click();
+    });
+
     function renderContext(rep) {
       const m1 = rep.module1_signatures || {}, m3 = rep.module3_subtype || {}, m4 = rep.module4_clones || {}, m5 = rep.module5_resistance || {};
       const topSub = (m3.calibrated_probabilities || [])[0];
@@ -604,11 +734,39 @@
       purgePlot('m1SbsSpectrumPlot');
       const obsS = m1.sbs96_counts || {}, ctxS = Object.keys(obsS), resVecS = rs.residual_vector || [];
       if (ctxS.length && ctxS.some(k => obsS[k] > 0) && window.Plotly) {
-        const tr = [{ type: 'bar', name: 'Observed Count', x: ctxS, y: ctxS.map(k => obsS[k]), marker: { color: ctxS.map(k => { const m = k.match(/\[([CT]>[AGT])\]/); return m ? (SBS_COLORS[m[1]] || '#64748b') : '#64748b'; }) } }];
+        const sbsSubtypes = ['C>A', 'C>G', 'C>T', 'T>A', 'T>C', 'T>G'];
+        const tr = [{
+          type: 'bar', name: 'Observed Count', x: ctxS, y: ctxS.map(k => obsS[k]),
+          marker: { color: ctxS.map(k => { const m = k.match(/\[([CT]>[AGT])\]/); return m ? (SBS_COLORS[m[1]] || '#64748b') : '#64748b'; }) },
+          hovertext: ctxS.map((k, idx) => {
+            const fit = resVecS.length === ctxS.length ? Math.max(0, obsS[k] - resVecS[idx]).toFixed(1) : 'N/A';
+            return `${k}<br>Observed: ${obsS[k]}<br>COSMIC Fit: ${fit}`;
+          }),
+          hoverinfo: 'text'
+        }];
         if (resVecS.length === ctxS.length) {
-          tr.push({ type: 'scatter', mode: 'markers', name: 'COSMIC Fit', x: ctxS, y: ctxS.map((k, idx) => Math.max(0, obsS[k] - resVecS[idx])), marker: { color: '#0f172a', size: 4, symbol: 'diamond' } });
+          tr.push({
+            type: 'scatter', mode: 'markers', name: 'COSMIC Fit', x: ctxS,
+            y: ctxS.map((k, idx) => Math.max(0, obsS[k] - resVecS[idx])),
+            marker: { color: '#0f172a', size: 4, symbol: 'diamond' },
+            hoverinfo: 'skip'
+          });
         }
-        Plotly.newPlot('m1SbsSpectrumPlot', tr, { autosize: true, margin: { t: 24, r: 14, b: 64, l: 48 }, xaxis: { tickfont: { size: 7 } }, yaxis: { title: 'Count', automargin: true }, legend: { orientation: 'h', y: 1.13 }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+        const sbsTicks = sbsSubtypes.map((st, idx) => ctxS[Math.min(ctxS.length - 1, idx * 16 + 7)]).filter(Boolean);
+        const sbsShapes = sbsSubtypes.slice(1).map((_, idx) => ({
+          type: 'line', xref: 'x', yref: 'paper',
+          x0: idx * 16 + 15.5, x1: idx * 16 + 15.5, y0: 0, y1: 1,
+          line: { color: '#e2e8f0', width: 1, dash: 'dot' }
+        }));
+        Plotly.newPlot('m1SbsSpectrumPlot', tr, {
+          autosize: true,
+          margin: { t: 44, r: 16, b: 44, l: 54 },
+          shapes: sbsShapes,
+          xaxis: { tickmode: 'array', tickvals: sbsTicks, ticktext: sbsSubtypes, tickfont: { size: 11.5, color: '#0f172a' }, showgrid: false },
+          yaxis: { title: 'Mutation Count', automargin: true },
+          legend: { orientation: 'h', x: 1, xanchor: 'right', y: 1.03, yanchor: 'bottom' },
+          paper_bgcolor: 'transparent', plot_bgcolor: '#fff'
+        }, { responsive: true });
       } else {
         document.getElementById('m1SbsSpectrumPlot').innerHTML = '<div class="alert-box warn">No active SBS-96 counts available for spectrum display.</div>';
       }
@@ -631,8 +789,10 @@
           y: rev.map(s => `${s.name} (${s.fam})`),
           x: rev.map(s => s.w * 100),
           error_x: { type: 'data', symmetric: false, array: rev.map(s => Math.max(0, (s.hi - s.w) * 100)), arrayminus: rev.map(s => Math.max(0, (s.w - s.lo) * 100)) },
-          marker: { color: rev.map(s => s.fam === 'SBS96' ? '#0f766e' : '#4338ca') }
-        }], { autosize: true, margin: { t: 16, r: 20, b: 44, l: 120 }, yaxis: { automargin: true }, xaxis: { title: 'COSMIC Weight (%) & 95% CI', range: [0, 105] }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+          marker: { color: rev.map(s => s.fam === 'SBS96' ? '#0f766e' : '#4338ca') },
+          hovertext: rev.map(s => `${s.name} (${s.fam})<br>Weight: ${(s.w * 100).toFixed(1)}% [${(s.lo * 100).toFixed(1)}-${(s.hi * 100).toFixed(1)}%]<br>Stability: ${fmt(s.stab, 2)}`),
+          hoverinfo: 'text'
+        }], { autosize: true, margin: { t: 18, r: 28, b: 48, l: 132 }, yaxis: { automargin: true, tickfont: { size: 11 } }, xaxis: { title: 'COSMIC Weight (%) & 95% CI', range: [0, 110] }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
         document.getElementById('m1ExposuresPlot').on('plotly_click', (ev) => {
           const lbl = ev?.points?.[0]?.y || '';
           const sigId = lbl.split(' ')[0];
@@ -645,7 +805,10 @@
       purgePlot('m1IdSpectrumPlot');
       const obsI = m1.id83_counts || {}, ctxI = Object.keys(obsI);
       if (ctxI.length && ctxI.some(k => obsI[k] > 0) && window.Plotly) {
-        Plotly.newPlot('m1IdSpectrumPlot', [{ type: 'bar', x: ctxI, y: ctxI.map(k => obsI[k]), marker: { color: '#4338ca' } }], { autosize: true, margin: { t: 16, r: 14, b: 74, l: 48 }, xaxis: { tickfont: { size: 7 } }, yaxis: { title: 'INDEL Count', automargin: true }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+        Plotly.newPlot('m1IdSpectrumPlot', [{
+          type: 'bar', x: ctxI, y: ctxI.map(k => obsI[k]), marker: { color: '#4338ca' },
+          hovertext: ctxI.map(k => `${k}: ${obsI[k]} indel(s)`), hoverinfo: 'text'
+        }], { autosize: true, margin: { t: 22, r: 16, b: 68, l: 54 }, xaxis: { nticks: 14, tickangle: -35, tickfont: { size: 9 } }, yaxis: { title: 'INDEL Count', automargin: true }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
       } else {
         document.getElementById('m1IdSpectrumPlot').innerHTML = '<div class="alert-box info">No active ID-83 counts (status: ' + esc(m1.id_result_status) + ').</div>';
       }
@@ -741,10 +904,28 @@
 
         purgePlot('m2NetworkPlot');
         if (!window.Plotly) return;
-        // Pathway-anchored radial star + STRING interaction overlay (always includes the Pathway Node + full name!)
+        // Outward-radiating pathway hub layout to avoid text collisions between center hub, direct ring, and RWR partners
         const pos = { '__PW__': [0, 0] };
-        dirGenes.forEach((g, i) => { const a = (2 * Math.PI * i) / Math.max(1, dirGenes.length); pos[g] = [0.46 * Math.cos(a), 0.46 * Math.sin(a)]; });
-        netGenes.forEach((g, i) => { const a = (2 * Math.PI * i) / Math.max(1, netGenes.length) + 0.28; pos[g] = [0.95 * Math.cos(a), 0.95 * Math.sin(a)]; });
+        const angleMap = {};
+        const rDir = dirGenes.length <= 4 ? 0.48 : 0.54;
+        const rNet = 1.04;
+        dirGenes.forEach((g, i) => {
+          const a = (2 * Math.PI * i) / Math.max(1, dirGenes.length) + Math.PI / 6;
+          pos[g] = [rDir * Math.cos(a), rDir * Math.sin(a)];
+          angleMap[g] = a;
+        });
+        netGenes.forEach((g, i) => {
+          const a = (2 * Math.PI * i) / Math.max(1, netGenes.length) + 0.31;
+          pos[g] = [rNet * Math.cos(a), rNet * Math.sin(a)];
+          angleMap[g] = a;
+        });
+
+        const radialTextPos = (ang) => {
+          const cx = Math.cos(ang), sy = Math.sin(ang);
+          const v = sy > 0.35 ? 'top' : (sy < -0.35 ? 'bottom' : 'middle');
+          const h = cx > 0.35 ? 'right' : (cx < -0.35 ? 'left' : 'center');
+          return (v === 'middle' && h === 'center') ? 'top center' : `${v} ${h}`;
+        };
 
         const exDir = [], eyDir = [], exNet = [], eyNet = [], exPpi = [], eyPpi = [];
         dirGenes.forEach(g => { exDir.push(0, pos[g][0], null); eyDir.push(0, pos[g][1], null); });
@@ -756,47 +937,55 @@
 
         const geneNodes = [...dirGenes, ...netGenes];
         Plotly.newPlot('m2NetworkPlot', [
-          { type: 'scatter', mode: 'lines', name: 'Direct Hit Membership', x: exDir, y: eyDir, line: { width: 2.2, color: '#be123c' }, hoverinfo: 'none' },
-          { type: 'scatter', mode: 'lines', name: 'RWR Network Support', x: exNet, y: eyNet, line: { width: 1.5, color: '#d97706', dash: 'dot' }, hoverinfo: 'none' },
-          { type: 'scatter', mode: 'lines', name: 'STRING PPI Link', x: exPpi, y: eyPpi, line: { width: 1.2, color: '#94a3b8' }, hoverinfo: 'none' },
+          { type: 'scatter', mode: 'lines', name: 'Direct Hit', x: exDir, y: eyDir, line: { width: 2.2, color: '#be123c' }, hoverinfo: 'none' },
+          { type: 'scatter', mode: 'lines', name: 'RWR Support', x: exNet, y: eyNet, line: { width: 1.5, color: '#d97706', dash: 'dot' }, hoverinfo: 'none' },
+          { type: 'scatter', mode: 'lines', name: 'STRING PPI', x: exPpi, y: eyPpi, line: { width: 1.2, color: '#94a3b8' }, hoverinfo: 'none' },
           {
             type: 'scatter', mode: 'markers+text', name: 'Pathway Hub',
-            x: [0], y: [0], text: [`${pw.pathway_id}\n${String(pw.pathway_name).slice(0, 26)}`],
-            textposition: 'bottom center', textfont: { size: 10.5, color: '#0f766e' },
-            marker: { size: 22, symbol: 'diamond', color: '#0f766e', line: { width: 2, color: '#fff' } },
-            hovertext: `${pw.pathway_id}: ${pw.pathway_name}`
+            x: [0], y: [0], text: [`<b>${pw.pathway_id}</b>`],
+            textposition: 'bottom center', textfont: { size: 10, color: '#0f766e' },
+            marker: { size: 22, symbol: 'diamond', color: '#0f766e', line: { width: 2.5, color: '#fff' } },
+            hovertext: `${pw.pathway_id}: ${pw.pathway_name}`, hoverinfo: 'text'
           },
           {
-            type: 'scatter', mode: 'markers+text', name: 'Mutated / RWR Genes',
+            type: 'scatter', mode: 'markers+text', name: 'Genes',
             x: geneNodes.map(g => pos[g][0]), y: geneNodes.map(g => pos[g][1]), text: geneNodes,
-            textposition: 'top center', textfont: { size: 10 },
+            textposition: geneNodes.map(g => radialTextPos(angleMap[g] || 0)),
+            textfont: { size: 10, color: '#0f172a' },
             marker: {
               size: geneNodes.map(g => dirGenes.includes(g) ? 15 : 11),
               color: geneNodes.map(g => dirGenes.includes(g) ? '#be123c' : '#d97706'),
               line: { width: 1.5, color: '#fff' }
-            }
+            },
+            hovertext: geneNodes.map(g => `${g} (${dirGenes.includes(g) ? 'Direct Mutated Hit' : 'RWR Network Partner'})`),
+            hoverinfo: 'text'
           }
         ], {
-          autosize: true, margin: { t: 16, r: 16, b: 16, l: 16 },
-          xaxis: { visible: false, range: [-1.28, 1.28] }, yaxis: { visible: false, range: [-1.28, 1.28], scaleanchor: 'x' },
-          legend: { orientation: 'h', y: -0.04 }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff'
+          autosize: true, margin: { t: 22, r: 22, b: 64, l: 22 },
+          xaxis: { visible: false, range: [-1.48, 1.48] }, yaxis: { visible: false, range: [-1.48, 1.48], scaleanchor: 'x' },
+          legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.08, yanchor: 'top' }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff'
         }, { responsive: true });
       }
 
       purgePlot('m2BarPlot');
       const top10 = [...pws].slice(0, 10).reverse();
       if (top10.length && window.Plotly) {
+        const zVals = top10.map(p => Number(pwZ(p) || 0));
+        const maxZ = Math.max(1, ...zVals);
         Plotly.newPlot('m2BarPlot', [{
           type: 'bar', orientation: 'h',
-          y: top10.map(p => `${p.pathway_id}<br>${wrapName(p.pathway_name, 30)}`),
-          x: top10.map(p => pwZ(p)),
+          y: top10.map(p => `${p.pathway_id}<br>${wrapName(p.pathway_name, 34)}`),
+          x: zVals,
+          text: zVals.map(v => v.toFixed(1)),
+          textposition: 'outside',
           customdata: top10.map(p => p.pathway_id),
           marker: { color: top10.map(p => (pwQ(p) ?? 1) <= 0.05 ? '#0f766e' : '#d97706') },
-          hovertext: top10.map(p => `${p.pathway_id}: ${p.pathway_name}<br>Z=${fmt(pwZ(p),2)}`)
+          hovertext: top10.map(p => `${p.pathway_id}: ${p.pathway_name}<br>Z=${fmt(pwZ(p),2)} | Net FDR=${pwQ(p) !== null && pwQ(p) !== undefined ? Number(pwQ(p)).toExponential(2) : 'N/A'}`),
+          hoverinfo: 'text'
         }], {
-          autosize: true, margin: { t: 12, r: 18, b: 44, l: 215 },
-          yaxis: { automargin: true, tickfont: { size: 10.5 } },
-          xaxis: { title: 'Permutation Z-Score (Click bar to focus network)' },
+          autosize: true, margin: { t: 16, r: 38, b: 48, l: 228 },
+          yaxis: { automargin: true, tickfont: { size: 10 } },
+          xaxis: { title: 'Permutation Z-Score (Click bar to focus network)', range: [0, maxZ * 1.18] },
           paper_bgcolor: 'transparent', plot_bgcolor: '#fff'
         }, { responsive: true });
         document.getElementById('m2BarPlot').on('plotly_click', (ev) => {
@@ -912,38 +1101,45 @@
         // Append any unlinked clone gracefully so nothing is ever lost
         clones.forEach(c => { if (!seen.has(c.clone_id)) { (lvls[1] = lvls[1] || []).push(c.clone_id); seen.add(c.clone_id); } });
 
-        const W = 560, rH = 104, pT = 62, H = Math.max(260, lvls.length * rH + 40);
+        const maxCols = Math.max(...lvls.map(r => r.length), 1);
+        const colGap = 208;
+        const W = Math.max(580, maxCols * colGap + 36), rH = 116, pT = 64, H = Math.max(280, lvls.length * rH + 44);
         const pos = {};
         lvls.forEach((row, lv) => row.forEach((cid, i) => { pos[cid] = { x: ((i + 1) * W) / (row.length + 1), y: pT + lv * rH }; }));
         const rc = pos[root];
+        const exclMap = tree.exclusive_clone_fractions || {};
 
-        let svg = `<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="font-family:sans-serif;">`;
-        svg += `<rect x="${rc.x - 95}" y="6" width="190" height="22" rx="11" fill="#f1f5f9" stroke="#cbd5e1"/>`;
+        let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;height:auto;font-family:sans-serif;" xmlns="http://www.w3.org/2000/svg">`;
+        svg += `<rect x="${rc.x - 102}" y="6" width="204" height="22" rx="11" fill="#f1f5f9" stroke="#cbd5e1"/>`;
         svg += `<text x="${rc.x}" y="20" text-anchor="middle" font-size="10" fill="#475569" font-weight="700">NORMAL DIPLOID FOUNDER (100%)</text>`;
-        svg += `<line x1="${rc.x}" y1="28" x2="${rc.x}" y2="${rc.y - 26}" stroke="#64748b" stroke-dasharray="4 3" stroke-width="2"/>`;
+        svg += `<line x1="${rc.x}" y1="28" x2="${rc.x}" y2="${rc.y - 28}" stroke="#64748b" stroke-dasharray="4 3" stroke-width="2"/>`;
 
-        edges.forEach(e => {
+        edges.forEach((e, eIdx) => {
           const p = pos[e.parent_clone_id], c = pos[e.child_clone_id];
           if (!p || !c) return;
           const my = (p.y + c.y) / 2;
           const ecol = cloneColMap[e.child_clone_id] || '#4338ca';
-          svg += `<path d="M ${p.x} ${p.y + 26} C ${p.x} ${my}, ${c.x} ${my}, ${c.x} ${c.y - 26}" fill="none" stroke="${ecol}" stroke-width="2.6" opacity="0.82"/>`;
-          svg += `<rect x="${(p.x + c.x) / 2 - 28}" y="${my - 9}" width="56" height="16" rx="8" fill="#ffffff" stroke="#e2e8f0"/>`;
-          svg += `<text x="${(p.x + c.x) / 2}" y="${my + 2}" text-anchor="middle" font-size="9" fill="#475569" font-weight="700">CCF ${pct(e.child_ccf)}</text>`;
+          svg += `<path d="M ${p.x} ${p.y + 28} C ${p.x} ${my}, ${c.x} ${my}, ${c.x} ${c.y - 28}" fill="none" stroke="${ecol}" stroke-width="2.6" opacity="0.82"/>`;
+          // Place CCF pill along child neck (t=0.66) so sibling badges never collide near parent fork
+          const bx = p.x * 0.30 + c.x * 0.70;
+          const by = (p.y + 28) * 0.34 + (c.y - 28) * 0.66 + ((eIdx % 2 === 0) ? -2 : 4);
+          svg += `<rect x="${bx - 30}" y="${by - 8}" width="60" height="16" rx="8" fill="#ffffff" stroke="#cbd5e1"/>`;
+          svg += `<text x="${bx}" y="${by + 3}" text-anchor="middle" font-size="9" fill="#334155" font-weight="700">CCF ${pct(e.child_ccf)}</text>`;
         });
 
         Object.entries(pos).forEach(([cid, pt]) => {
           const c = cmap[cid] || {}, col = cloneColMap[cid] || '#0f766e';
           const drvs = (c.genes || []).slice(0, 3).join(', ');
-          const barW = Math.round(160 * Math.max(0.05, Math.min(1, Number(c.mean_ccf || 0))));
+          const exclTag = exclMap[cid] !== undefined ? `Excl ${pct(exclMap[cid])}` : '';
+          const barW = Math.round(166 * Math.max(0.05, Math.min(1, Number(c.mean_ccf || 0))));
           const isSel = cid === activeCloneId;
           svg += `<g style="cursor:pointer" onclick="window.__selectTreeClone('${esc(cid)}')">`;
-          svg += `<rect x="${pt.x - 90}" y="${pt.y - 26}" width="180" height="52" rx="10" fill="#fff" stroke="${col}" stroke-width="${isSel ? 3.2 : 2}"/>`;
-          svg += `<rect x="${pt.x - 80}" y="${pt.y + 15}" width="160" height="5" rx="2.5" fill="#f1f5f9"/>`;
-          svg += `<rect x="${pt.x - 80}" y="${pt.y + 15}" width="${barW}" height="5" rx="2.5" fill="${col}"/>`;
-          svg += `<circle cx="${pt.x - 73}" cy="${pt.y - 7}" r="6" fill="${col}"/>`;
-          svg += `<text x="${pt.x - 62}" y="${pt.y - 4}" font-size="11.5" font-weight="700" fill="#0f172a">${esc(cid)} &middot; ${pct(c.mean_ccf)}</text>`;
-          svg += `<text x="${pt.x - 80}" y="${pt.y + 10}" font-size="9.5" fill="#475569">${c.mutation_count ?? 0} muts${drvs ? ' &middot; ' + esc(drvs) : ''}</text></g>`;
+          svg += `<rect x="${pt.x - 93}" y="${pt.y - 28}" width="186" height="56" rx="10" fill="#fff" stroke="${col}" stroke-width="${isSel ? 3.2 : 2}"/>`;
+          svg += `<rect x="${pt.x - 83}" y="${pt.y + 18}" width="166" height="5" rx="2.5" fill="#f1f5f9"/>`;
+          svg += `<rect x="${pt.x - 83}" y="${pt.y + 18}" width="${barW}" height="5" rx="2.5" fill="${col}"/>`;
+          svg += `<circle cx="${pt.x - 75}" cy="${pt.y - 9}" r="6" fill="${col}"/>`;
+          svg += `<text x="${pt.x - 64}" y="${pt.y - 6}" font-size="11" font-weight="700" fill="#0f172a">${esc(cid)} &middot; ${pct(c.mean_ccf)}</text>`;
+          svg += `<text x="${pt.x - 83}" y="${pt.y + 10}" font-size="9.5" fill="#475569">${c.mutation_count ?? 0} muts${exclTag ? ' &middot; ' + exclTag : ''}${drvs ? ' &middot; ' + esc(drvs.slice(0, 14)) : ''}</text></g>`;
         });
         svg += `</svg>`; wrap.innerHTML = svg;
       }
@@ -952,14 +1148,23 @@
       function drawNestedFishplot(planIdx, cycleIdx) {
         activePlanIdx = planIdx;
         const wrap = document.getElementById('m4FishplotSvgWrap');
+        const legendStrip = document.getElementById('m4FishplotLegendStrip');
         const fracBar = document.getElementById('cycleFractionBar');
         const plan = allPlans[planIdx] || rots[0] || mono;
         if (!clones.length) {
+          legendStrip.innerHTML = '';
           wrap.innerHTML = '<div class="alert-box warn">No resolved clonal populations for Muller fishplot (requires tumor purity &amp; read-depth CCF reconstruction).</div>';
           fracBar.innerHTML = '';
           return;
         }
         const tree = trees[activeTreeIdx] || m4.primary_tree;
+        const exclMapLegend = (tree && tree.exclusive_clone_fractions) || {};
+        legendStrip.innerHTML = clones.map(c => {
+          const col = cloneColMap[c.clone_id] || '#0f766e';
+          const isSel = c.clone_id === activeCloneId;
+          const ex = exclMapLegend[c.clone_id];
+          return `<span class="clone-legend-item ${isSel ? 'active' : ''}" onclick="window.__selectTreeClone('${esc(c.clone_id)}')"><span style="width:9px;height:9px;border-radius:50%;background:${col};display:inline-block;"></span><b>${esc(c.clone_id)}</b> CCF ${pct(c.mean_ccf)}${ex !== undefined ? ' &middot; Excl ' + pct(ex) : ''}</span>`;
+        }).join('');
         const children = {};
         if (tree && tree.edges) {
           tree.edges.filter(e => e.parent_clone_id !== 'NORMAL_DIPLOID').forEach(e => {
@@ -999,7 +1204,7 @@
         }
 
         // Depth-first nested polygon rectangles smoothly interpolated across x!
-        const W = 560, H = 290, padL = 42, padR = 16, padT = 22, padB = 34;
+        const W = 580, H = 324, padL = 32, padR = 18, padT = 32, padB = 42;
         const plotW = W - padL - padR, plotH = H - padT - padB;
         const tMin = timeVals[0], tMax = timeVals[timeVals.length - 1];
         const xOf = (t) => padL + ((t - tMin) / Math.max(1, tMax - tMin)) * plotW;
@@ -1030,28 +1235,31 @@
         }
         buildEnvelope(root, timeVals.map(() => 0.5));
 
-        let svg = `<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="font-family:sans-serif;">`;
+        let svg = `<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;height:auto;font-family:sans-serif;" xmlns="http://www.w3.org/2000/svg">`;
         // Grid lines + Biopsy vertical dotted divider at t=0
         const bx = xOf(0);
         svg += `<line x1="${bx}" y1="${padT}" x2="${bx}" y2="${H - padB}" stroke="#475569" stroke-dasharray="4 3" stroke-width="1.5"/>`;
-        svg += `<text x="${bx}" y="${padT - 6}" text-anchor="middle" font-size="9.5" fill="#334155" font-weight="700">BIOPSY (Cycle 0)</text>`;
+        svg += `<text x="${bx}" y="${padT - 10}" text-anchor="middle" font-size="9.5" fill="#334155" font-weight="700">BIOPSY (Cycle 0)</text>`;
 
-        polySpecs.forEach(sp => {
+        polySpecs.forEach((sp, spIdx) => {
           const col = cloneColMap[sp.cid] || '#0f766e';
           const topPts = timeVals.map((t, i) => `${xOf(t).toFixed(1)},${(padT + plotH * sp.topArr[i]).toFixed(1)}`);
           const botPts = timeVals.map((t, i) => `${xOf(t).toFixed(1)},${(padT + plotH * sp.botArr[i]).toFixed(1)}`).reverse();
           const isSel = sp.cid === activeCloneId;
-          svg += `<polygon points="${topPts.concat(botPts).join(' ')}" fill="${col}" fill-opacity="${isSel ? '0.88' : '0.70'}" stroke="#ffffff" stroke-width="${isSel ? '2.2' : '1.2'}" style="cursor:pointer" onclick="window.__selectTreeClone('${esc(sp.cid)}')"/>`;
-          // Place clone label at thickest timepoint >= -1 so suppressed clones remain legible
+          svg += `<polygon points="${topPts.concat(botPts).join(' ')}" fill="${col}" fill-opacity="${isSel ? '0.90' : '0.74'}" stroke="#ffffff" stroke-width="${isSel ? '2.2' : '1.3'}" style="cursor:pointer" onclick="window.__selectTreeClone('${esc(sp.cid)}')"/>`;
+          // Place inline label only where exclusive visual height >= 16px so labels stay strictly inside their band
           let bestIdx = timeVals.length - 1, bestSpan = -1;
           timeVals.forEach((t, i) => {
             if (t < -1) return;
-            const span = sp.botArr[i] - sp.topArr[i];
+            const span = (sp.botArr[i] - sp.topArr[i]) * plotH;
             if (span > bestSpan) { bestSpan = span; bestIdx = i; }
           });
-          const lx = Math.max(padL + 36, Math.min(xOf(tMax) - 8, xOf(timeVals[bestIdx])));
-          const ly = padT + plotH * 0.5 * (sp.topArr[bestIdx] + sp.botArr[bestIdx]);
-          svg += `<text x="${lx}" y="${ly + 3}" text-anchor="${bestIdx === timeVals.length - 1 ? 'end' : 'middle'}" font-size="9.5" font-weight="700" fill="#ffffff" stroke="#0f172a" stroke-width="0.35" style="pointer-events:none;">${esc(sp.cid)}</text>`;
+          if (bestSpan >= 16) {
+            const xOffset = (spIdx % 2 === 0) ? 0 : -24;
+            const lx = Math.max(padL + 42, Math.min(xOf(tMax) - 10, xOf(timeVals[bestIdx]) + xOffset));
+            const ly = padT + plotH * 0.5 * (sp.topArr[bestIdx] + sp.botArr[bestIdx]);
+            svg += `<text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff" stroke="#0f172a" stroke-width="0.3" style="pointer-events:none;">${esc(sp.cid)}</text>`;
+          }
         });
 
         // Scrubber vertical line at clamped cycleIdx
@@ -1059,9 +1267,9 @@
         const sx = xOf(hasSimTraj ? clampedCycle : 0);
         svg += `<line x1="${sx}" y1="${padT}" x2="${sx}" y2="${H - padB}" stroke="#be123c" stroke-width="2.2"/>`;
         svg += `<circle cx="${sx}" cy="${padT}" r="4" fill="#be123c"/>`;
-        svg += `<text x="${padL}" y="${H - 10}" font-size="9.5" fill="#64748b">Founder (Inferred)</text>`;
-        svg += `<text x="${bx}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#334155">Biopsy (t=0)</text>`;
-        if (hasSimTraj) svg += `<text x="${xOf(tMax)}" y="${H - 10}" text-anchor="end" font-size="9.5" fill="#be123c">Sim Cycle ${tMax} (Research Only)</text>`;
+        svg += `<text x="${padL}" y="${H - 12}" text-anchor="start" font-size="9.5" fill="#64748b">Founder (Inferred)</text>`;
+        svg += `<text x="${bx}" y="${H - 12}" text-anchor="${hasSimTraj ? 'middle' : 'end'}" font-size="9.5" fill="#334155">Biopsy (t=0)</text>`;
+        if (hasSimTraj) svg += `<text x="${xOf(tMax)}" y="${H - 12}" text-anchor="end" font-size="9.5" fill="#be123c">Sim Cycle ${tMax} (Research Only)</text>`;
         svg += `</svg>`;
         wrap.innerHTML = svg;
 
@@ -1104,7 +1312,14 @@
             tr.push({ type: 'scatter', mode: 'lines+markers', name: `Rotation #${idx+1}: ${(rp.drugs||[]).join(' ↔ ')}`, x: pts.map(p => p.cycle), y: pts.map(p => p.total_relative_burden), line: { color: idx === 0 ? '#0f766e' : '#4338ca', width: 3 } });
           }
         });
-        Plotly.newPlot('m5RotationPlot', tr, { autosize: true, margin: { t: 16, r: 14, b: 48, l: 50 }, xaxis: { title: 'Simulated Cycle', range: [0, 12.5] }, yaxis: { title: 'Relative Tumor Burden', automargin: true }, legend: { orientation: 'h', y: -0.25 }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+        Plotly.newPlot('m5RotationPlot', tr, {
+          autosize: true,
+          margin: { t: 48, r: 18, b: 50, l: 56 },
+          xaxis: { title: 'Simulated Cycle', range: [0, 12.5] },
+          yaxis: { title: 'Relative Tumor Burden', automargin: true },
+          legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: 1.03, yanchor: 'bottom' },
+          paper_bgcolor: 'transparent', plot_bgcolor: '#fff'
+        }, { responsive: true });
       }
 
       window.__selectTreeClone = (cid) => {
@@ -1174,10 +1389,12 @@
       if (drv.length && window.Plotly) {
         Plotly.newPlot('m3ShapPlot', [{
           type: 'bar', orientation: 'h',
-          y: drv.map(d => `${d.biological_identifier}<br>${wrapName(d.biological_label, 26)}`),
+          y: drv.map(d => `${d.biological_identifier}<br>${wrapName(d.biological_label, 30)}`),
           x: drv.map(d => d.contribution_direction === 'opposes_predicted' ? -d.contribution_magnitude : d.contribution_magnitude),
-          marker: { color: drv.map(d => d.contribution_direction === 'opposes_predicted' ? '#be123c' : '#0f766e') }
-        }], { autosize: true, margin: { t: 8, r: 16, b: 36, l: 175 }, yaxis: { automargin: true, tickfont: { size: 10 } }, xaxis: { title: 'TreeSHAP (- Opposes | + Supports)' }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+          marker: { color: drv.map(d => d.contribution_direction === 'opposes_predicted' ? '#be123c' : '#0f766e') },
+          hovertext: drv.map(d => `${d.biological_identifier}: ${d.biological_label}<br>Direction: ${d.contribution_direction}`),
+          hoverinfo: 'text'
+        }], { autosize: true, margin: { t: 12, r: 24, b: 44, l: 196 }, yaxis: { automargin: true, tickfont: { size: 10 } }, xaxis: { title: 'TreeSHAP (- Opposes | + Supports)' }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
       } else {
         document.getElementById('m3ShapPlot').innerHTML = '<div class="alert-box warn">No subtype feature contributions displayed (Module 3 abstained).</div>';
       }
@@ -1187,10 +1404,12 @@
       if (gdsc.length && window.Plotly) {
         Plotly.newPlot('m5GdscPlot', [{
           type: 'bar', orientation: 'h',
-          y: gdsc.map(d => `${d.drug_name}<br>${wrapName(d.target_pathway || 'GDSC', 24)}`),
+          y: gdsc.map(d => `${d.drug_name}<br>${wrapName(d.target_pathway || 'GDSC', 28)}`),
           x: gdsc.map(d => d.predicted_z_score),
-          marker: { color: gdsc.map(d => d.predicted_z_score < -0.5 ? '#0f766e' : '#64748b') }
-        }], { autosize: true, margin: { t: 8, r: 16, b: 38, l: 165 }, yaxis: { automargin: true, tickfont: { size: 10 } }, xaxis: { title: 'GDSC LN IC50 Z-Score (Negative = Sensitive)' }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+          marker: { color: gdsc.map(d => d.predicted_z_score < -0.5 ? '#0f766e' : '#64748b') },
+          hovertext: gdsc.map(d => `${d.drug_name} (${d.target_pathway || 'GDSC'})<br>Z=${fmt(d.predicted_z_score, 2)} | Sens Prob=${pct(d.predicted_sensitive_prob)}`),
+          hoverinfo: 'text'
+        }], { autosize: true, margin: { t: 12, r: 24, b: 44, l: 184 }, yaxis: { automargin: true, tickfont: { size: 10 } }, xaxis: { title: 'GDSC LN IC50 Z-Score (Negative = Sensitive)' }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
       } else {
         document.getElementById('m5GdscPlot').innerHTML = '<div class="alert-box warn">Preclinical GDSC screen unavailable for this sample.</div>';
       }
@@ -1272,15 +1491,15 @@
         purgePlot('m3BenchPlot');
         Plotly.newPlot('m3BenchPlot', [{
           type: 'bar', x: labels, y: vals, text: vals.map(v => v.toFixed(4)), textposition: 'outside', marker: { color: cols }
-        }], { autosize: true, margin: { t: 22, r: 14, b: 48, l: 48 }, yaxis: { title: 'Held-Out Macro OVR AUROC', range: [0.5, 1.06] }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+        }], { autosize: true, margin: { t: 28, r: 16, b: 68, l: 54 }, xaxis: { tickangle: -18, tickfont: { size: 10.5 } }, yaxis: { title: 'Held-Out Macro OVR AUROC', range: [0.5, 1.09] }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
 
         purgePlot('m3PerClassPlot');
         const pc = cal.per_class_auroc || {};
         const pcKeys = Object.keys(pc).sort((x, y) => pc[x] - pc[y]);
         Plotly.newPlot('m3PerClassPlot', [{
-          type: 'bar', orientation: 'h', y: pcKeys.map(k => wrapName(k, 26)), x: pcKeys.map(k => pc[k]),
+          type: 'bar', orientation: 'h', y: pcKeys.map(k => wrapName(k, 30)), x: pcKeys.map(k => pc[k]),
           text: pcKeys.map(k => pc[k].toFixed(4)), textposition: 'outside', marker: { color: '#0f766e' }
-        }], { autosize: true, margin: { t: 16, r: 44, b: 40, l: 175 }, yaxis: { automargin: true, tickfont: { size: 10 } }, xaxis: { title: 'Per-Class AUROC (Calibrated Model E)', range: [0.75, 1.05] }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
+        }], { autosize: true, margin: { t: 16, r: 58, b: 46, l: 196 }, yaxis: { automargin: true, tickfont: { size: 10 } }, xaxis: { title: 'Per-Class AUROC (Calibrated Model E)', range: [0.75, 1.08] }, paper_bgcolor: 'transparent', plot_bgcolor: '#fff' }, { responsive: true });
       }
 
       document.getElementById('benchTableWrap').innerHTML = `
@@ -1364,6 +1583,18 @@
       document.querySelectorAll('.step-link').forEach(x => x.classList.remove('active'));
       a.classList.add('active');
     }));
+    const sectionIds = ['deliv-1', 'deliv-2', 'deliv-3', 'deliv-4', 'deliv-5', 'deliv-qc'];
+    window.addEventListener('scroll', () => {
+      let cur = sectionIds[0];
+      const off = 150;
+      sectionIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= off) cur = id;
+      });
+      document.querySelectorAll('.step-link').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+      });
+    }, { passive: true });
 
     const modal = document.getElementById('uploadModal'), fileInput = document.getElementById('variantFileInput'), dropzone = document.getElementById('dropzone');
     document.getElementById('openUploadBtn').onclick = () => {

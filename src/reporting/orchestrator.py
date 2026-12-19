@@ -214,13 +214,17 @@ def run_full_pipeline(
 
     report_json_path = out_p / "full_pipeline_report.json"
     dash_html_path = out_p / "dashboard.html"
+    report_md_path = out_p / "full_pipeline_report.md"
     report["dashboard_html"] = str(dash_html_path)
     report["report_json"] = str(report_json_path)
+    report["report_md"] = str(report_md_path)
     report_json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    # Build self-contained interactive standalone dashboard HTML alongside JSON
-    from src.reporting.ui_renderer import write_standalone_dashboard_html
+    # Build self-contained interactive standalone dashboard HTML and Markdown report alongside JSON
+    from src.reporting.markdown_report import write_markdown_report
+    from src.reporting.ui_renderer import load_benchmark_summary, write_standalone_dashboard_html
 
+    write_markdown_report(report, report_md_path, benchmark_data=load_benchmark_summary(root))
     write_standalone_dashboard_html(report, dash_html_path)
 
     _notify("done", f"Completed all 6 modules in {total_runtime:.2f}s.", 100)

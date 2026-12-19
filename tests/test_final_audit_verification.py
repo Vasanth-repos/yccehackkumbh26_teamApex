@@ -242,3 +242,63 @@ def test_module5_msi_provenance_and_module6_concordance_gating(tmp_path: pathlib
     assert mmr["concordance_status"] == "mutational_pattern_only_msi_unconfirmed"
     assert mmr["module2_pathways"] == []
     assert all(a["concordance_status"] != "strong_concordance" for a in conc["concordant_biological_axes"])
+
+
+def test_markdown_report_export_and_ui_overlap_guards(tmp_path: pathlib.Path) -> None:
+    """Verify Markdown (.md) export backend, FastAPI endpoint, and UI layout anti-overlap controls."""
+    from fastapi.testclient import TestClient
+
+    from app.server import app
+    from src.reporting.markdown_report import generate_markdown_report, write_markdown_report
+
+    sample_rep = {
+        "sample_id": "MD_TEST_01",
+        "input_file": "sample.maf",
+        "genome_build": "GRCh37",
+        "assay_type": "WGS",
+        "total_runtime_seconds": 12.34,
+        "qc_summary": {"total_records_read": 100, "retained_records": 95, "excluded_records": 5},
+        "module1_signatures": {
+            "sbs_result_status": "supported",
+            "id_result_status": "conditional",
+            "sbs96_mutation_count": 85,
+            "id83_mutation_count": 10,
+            "sbs_exposures": [{"signature_id": "SBS3", "relative_exposure": 0.72, "ci_lower": 0.55, "ci_upper": 0.88, "bootstrap_stability": 0.94}],
+            "id_exposures": [],
+        },
+        "module2_pathways": {
+            "module_status": "supported",
+            "gene_mapping_coverage": 1.0,
+            "string_mapped_gene_count": 3,
+            "reactome_mapped_gene_count": 3,
+            "valid_mutated_gene_count": 3,
+            "permutation_diagnostics": {"n_permutations": 5000, "significant_fdr_05_count": 2},
+            "annotation_coverage_report": {"valid_annotated_gene_coverage": 1.0, "distinct_annotated_genes": 3, "annotated_variants_with_gene": 3, "total_retained_variants": 95},
+            "ranked_pathways": [],
+        },
+        "module3_subtype": {"prediction_status": "insufficient_features", "feature_coverage": {"selected_features_present": 726, "selected_features_total": 726}, "missing_features": []},
+        "module4_clones": {"module_status": "supported", "tumor_purity": 0.76, "purity_source": "input_metadata", "clones": [], "primary_tree": {}},
+        "module5_resistance": {"module_status": "conditional", "msi_status_used": "UNKNOWN", "msi_status_provenance": "unconfirmed_missing"},
+        "module6_concordance": {"concordant_biological_axes": [], "oncology_board": [], "disagreements_and_cautions": []},
+    }
+    md_text = generate_markdown_report(sample_rep)
+    assert "# MED-03 Precision Oncology Intelligence Report — `MD_TEST_01`" in md_text
+    assert "`SBS3`" in md_text
+    assert "UNKNOWN" in md_text
+
+    out_md = write_markdown_report(sample_rep, tmp_path / "out.md")
+    assert out_md.exists() and out_md.stat().st_size > 200
+
+    html = (_REPO_ROOT / "app" / "dashboard_template.html").read_text(encoding="utf-8")
+    for token in ("downloadMdBtn", "buildMarkdownReport(", "colGap = 208", "radialTextPos", "m4FishplotLegendStrip", "@media print"):
+        assert token in html, f"Missing UI enhancement token: {token}"
+
+    client = TestClient(app)
+    runs_resp = client.get("/api/runs")
+    assert runs_resp.status_code == 200
+    runs = runs_resp.json()
+    if runs:
+        rid = runs[0]["run_id"]
+        md_resp = client.get(f"/api/runs/{rid}/report?format=md")
+        assert md_resp.status_code == 200
+        assert "# MED-03 Precision Oncology Intelligence Report" in md_resp.text

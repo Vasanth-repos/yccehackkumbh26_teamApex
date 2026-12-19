@@ -175,6 +175,19 @@ def download_run_report(run_id: str, format: str = "json") -> FileResponse:
         target = run_dir / "dashboard.html"
         media_type = "text/html"
         fname = f"MED03_{run_id}_dashboard.html"
+    elif fmt in {"md", "markdown"}:
+        target = run_dir / "full_pipeline_report.md"
+        if not target.exists():
+            rpt_json = run_dir / "full_pipeline_report.json"
+            if not rpt_json.exists():
+                raise HTTPException(status_code=404, detail=f"Requested {fmt} report not found for run '{run_id}'.")
+            from src.reporting.markdown_report import write_markdown_report
+            from src.reporting.ui_renderer import load_benchmark_summary
+
+            rep_data = json.loads(rpt_json.read_text(encoding="utf-8"))
+            write_markdown_report(rep_data, target, benchmark_data=load_benchmark_summary(REPO_ROOT))
+        media_type = "text/markdown"
+        fname = f"MED03_{run_id}_report.md"
     else:
         target = run_dir / "full_pipeline_report.json"
         media_type = "application/json"
