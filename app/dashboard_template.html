@@ -448,11 +448,17 @@
             <span id="networkMapTitle">Pathway-Anchored STRING v12.5 Disruption Map</span>
             <span class="mono" style="font-size:11px; color:var(--muted);">Teal=Hub &middot; Crimson=Direct &middot; Amber=RWR</span>
           </div>
-          <div id="m2NetworkPlot" class="plot-box" style="height:410px;"></div>
+          <div id="m2NetworkPlot" class="plot-box" style="height:500px;"></div>
         </div>
         <div class="subcard-white">
-          <div class="subcard-title">Top Ranked Reactome Pathways (Full Names, Z-Score &amp; FDR)</div>
-          <div id="m2BarPlot" class="plot-box" style="height:410px;"></div>
+          <div class="subcard-title">
+            <span>Top Ranked Reactome Pathways (Z-Score &amp; FDR)</span>
+            <select id="pwBarMode" class="search-input" style="font-size:11.5px; padding:4px 8px;" title="Toggle non-redundant pathway leaders vs all ranked">
+              <option value="leaders" selected>Non-Redundant Leaders (Top 8)</option>
+              <option value="all">All Ranked (Top 8)</option>
+            </select>
+          </div>
+          <div id="m2BarPlot" class="plot-box" style="height:500px;"></div>
         </div>
       </div>
       <div class="table-wrap" id="m2PathwayTableWrap"></div>
@@ -1054,11 +1060,11 @@
           document.getElementById('m2NetworkPlot').innerHTML = '<div class="alert-box info">No interaction network available.</div>';
           return;
         }
-        const dirGenes = pwDir(pw).slice(0, 12);
-        const netGenes = pwNet(pw).filter(g => !dirGenes.includes(g)).slice(0, 14);
+        const dirGenes = pwDir(pw).slice(0, 10);
+        const netGenes = pwNet(pw).filter(g => !dirGenes.includes(g)).slice(0, 12);
         const allEdges = m2.relevant_network_interactions || [];
         const pGeneSet = new Set([...dirGenes, ...netGenes]);
-        const ppiEdges = allEdges.filter(e => pGeneSet.has(e.source_gene) && pGeneSet.has(e.target_gene)).slice(0, 35);
+        const ppiEdges = allEdges.filter(e => pGeneSet.has(e.source_gene) && pGeneSet.has(e.target_gene)).slice(0, 16);
 
         document.getElementById('networkMapTitle').textContent = `Pathway Network: ${pw.pathway_id} — ${pw.pathway_name}`;
         document.getElementById('focusedPathwayBanner').innerHTML = `
@@ -1073,10 +1079,10 @@
         if (!window.Plotly) return;
         const pos = { '__PW__': [0, 0] };
         const angleMap = {};
-        const rDir = dirGenes.length <= 4 ? 0.48 : 0.54;
-        const rNet = 1.04;
+        const rDir = 0.65;
+        const rNet = 1.24;
         dirGenes.forEach((g, i) => {
-          const a = (2 * Math.PI * i) / Math.max(1, dirGenes.length) + Math.PI / 6;
+          const a = (2 * Math.PI * i) / Math.max(1, dirGenes.length) + Math.PI / 5;
           pos[g] = [rDir * Math.cos(a), rDir * Math.sin(a)];
           angleMap[g] = a;
         });
@@ -1102,68 +1108,89 @@
         });
 
         const geneNodes = [...dirGenes, ...netGenes];
+        const ppiColor = isDark() ? 'rgba(148,163,184,0.20)' : 'rgba(100,116,139,0.24)';
         Plotly.newPlot('m2NetworkPlot', [
-          { type: 'scatter', mode: 'lines', name: 'Direct Hit', x: exDir, y: eyDir, line: { width: 2.2, color: '#e11d48' }, hoverinfo: 'none' },
-          { type: 'scatter', mode: 'lines', name: 'RWR Support', x: exNet, y: eyNet, line: { width: 1.5, color: '#d97706', dash: 'dot' }, hoverinfo: 'none' },
-          { type: 'scatter', mode: 'lines', name: 'STRING PPI', x: exPpi, y: eyPpi, line: { width: 1.2, color: '#64748b' }, hoverinfo: 'none' },
+          { type: 'scatter', mode: 'lines', name: 'STRING PPI', x: exPpi, y: eyPpi, line: { width: 1.0, color: ppiColor }, hoverinfo: 'none' },
+          { type: 'scatter', mode: 'lines', name: 'RWR Support', x: exNet, y: eyNet, line: { width: 1.5, color: 'rgba(217,119,6,0.72)', dash: 'dot' }, hoverinfo: 'none' },
+          { type: 'scatter', mode: 'lines', name: 'Direct Hit', x: exDir, y: eyDir, line: { width: 2.6, color: '#e11d48' }, hoverinfo: 'none' },
           {
-            type: 'scatter', mode: 'markers+text', name: 'Pathway Hub',
-            x: [0], y: [0], text: [`<b>${pw.pathway_id}</b>`],
-            textposition: 'bottom center', textfont: { size: 10, color: '#14b8a6' },
-            marker: { size: 22, symbol: 'diamond', color: '#0d9488', line: { width: 2.5, color: '#fff' } },
+            type: 'scatter', mode: 'markers', name: 'Pathway Hub',
+            x: [0], y: [0],
+            marker: { size: 24, symbol: 'diamond', color: '#0d9488', line: { width: 2.5, color: '#fff' } },
             hovertext: `${pw.pathway_id}: ${pw.pathway_name}`, hoverinfo: 'text'
           },
           {
             type: 'scatter', mode: 'markers+text', name: 'Genes',
             x: geneNodes.map(g => pos[g][0]), y: geneNodes.map(g => pos[g][1]), text: geneNodes,
             textposition: geneNodes.map(g => radialTextPos(angleMap[g] || 0)),
-            textfont: { size: 10, color: ct.font.color },
+            textfont: { size: 10.5, color: ct.font.color },
             marker: {
-              size: geneNodes.map(g => dirGenes.includes(g) ? 15 : 11),
+              size: geneNodes.map(g => dirGenes.includes(g) ? 16 : 11),
               color: geneNodes.map(g => dirGenes.includes(g) ? '#e11d48' : '#d97706'),
-              line: { width: 1.5, color: '#fff' }
+              line: { width: 1.8, color: '#fff' }
             },
             hovertext: geneNodes.map(g => `${g} (${dirGenes.includes(g) ? 'Direct Mutated Hit' : 'RWR Network Partner'})`),
             hoverinfo: 'text'
           }
         ], {
           autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
-          margin: { t: 22, r: 22, b: 64, l: 22 },
-          xaxis: { visible: false, range: [-1.48, 1.48] }, yaxis: { visible: false, range: [-1.48, 1.48], scaleanchor: 'x' },
-          legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.08, yanchor: 'top' },
+          margin: { t: 18, r: 22, b: 64, l: 22 },
+          xaxis: { visible: false, range: [-1.62, 1.62] }, yaxis: { visible: false, range: [-1.62, 1.62], scaleanchor: 'x' },
+          annotations: [{
+            x: 0, y: -0.18, xref: 'x', yref: 'y', showarrow: false,
+            text: `<b>${esc(pw.pathway_id)}</b>`,
+            bgcolor: ct.plot_bgcolor, bordercolor: '#0d9488', borderwidth: 1.2, borderpad: 4,
+            font: { size: 10.5, color: '#0d9488' }
+          }],
+          legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.06, yanchor: 'top' },
           paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
-        }, { responsive: true });
+        }, { responsive: true, displayModeBar: false });
       }
 
-      purgePlot('m2BarPlot');
-      const top10 = [...pws].slice(0, 10).reverse();
-      if (top10.length && window.Plotly) {
-        const zVals = top10.map(p => Number(pwZ(p) || 0));
-        const maxZ = Math.max(1, ...zVals);
-        Plotly.newPlot('m2BarPlot', [{
-          type: 'bar', orientation: 'h',
-          y: top10.map(p => `${p.pathway_id}<br>${wrapName(p.pathway_name, 34)}`),
-          x: zVals,
-          text: zVals.map(v => v.toFixed(1)),
-          textposition: 'outside',
-          customdata: top10.map(p => p.pathway_id),
-          marker: { color: top10.map(p => (pwQ(p) ?? 1) <= 0.05 ? '#0d9488' : '#d97706') },
-          hovertext: top10.map(p => `${p.pathway_id}: ${p.pathway_name}<br>Z=${fmt(pwZ(p),2)} | Net FDR=${pwQ(p) !== null && pwQ(p) !== undefined ? Number(pwQ(p)).toExponential(2) : 'N/A'}`),
-          hoverinfo: 'text'
-        }], {
-          autosize: true, font: ct.font, hoverlabel: ct.hoverlabel,
-          margin: { t: 16, r: 38, b: 48, l: 228 },
-          yaxis: { automargin: true, tickfont: { size: 10 } },
-          xaxis: { title: 'Permutation Z-Score (Click bar to focus network)', range: [0, maxZ * 1.18], gridcolor: ct.gridcolor },
-          paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
-        }, { responsive: true });
-        document.getElementById('m2BarPlot').on('plotly_click', (ev) => {
-          const pid = ev?.points?.[0]?.customdata;
-          if (pid) { focusPathwayNetwork(pid); drawPwTbl(document.getElementById('pwSearchInput').value); }
-        });
-      } else {
-        document.getElementById('m2BarPlot').innerHTML = '<div class="alert-box warn">No usable functionally weighted pathway enrichment scores to display.</div>';
+      const shortPwLbl = (p) => {
+        const nm = String(p.pathway_name || p.pathway_id);
+        const clipped = nm.length > 38 ? nm.slice(0, 35).trimEnd() + '…' : nm;
+        return `<b>${clipped}</b><br><span style="font-size:9.5px;color:${isDark() ? '#94a3b8' : '#64748b'}">${p.pathway_id} &middot; ${pwDir(p).length} direct</span>`;
+      };
+
+      function drawBarPlot() {
+        purgePlot('m2BarPlot');
+        const modeSel = document.getElementById('pwBarMode');
+        const mode = modeSel ? modeSel.value : 'leaders';
+        let pool = mode === 'leaders' ? pws.filter(p => !p.is_hierarchy_redundant) : pws;
+        if (!pool.length) pool = pws;
+        const topList = [...pool].slice(0, 8).reverse();
+        if (topList.length && window.Plotly) {
+          const zVals = topList.map(p => Number(pwZ(p) || 0));
+          const maxZ = Math.max(1, ...zVals);
+          Plotly.newPlot('m2BarPlot', [{
+            type: 'bar', orientation: 'h',
+            y: topList.map(p => shortPwLbl(p)),
+            x: zVals,
+            text: zVals.map(v => v.toFixed(1)),
+            textposition: 'outside',
+            customdata: topList.map(p => p.pathway_id),
+            marker: { color: topList.map(p => (pwQ(p) ?? 1) <= 0.05 ? '#0d9488' : '#d97706') },
+            hovertext: topList.map(p => `<b>${p.pathway_id}</b>: ${p.pathway_name}<br>Rank #${p.rank} | Z=${fmt(pwZ(p),2)}<br>Net FDR q=${pwQ(p) !== null && pwQ(p) !== undefined ? Number(pwQ(p)).toExponential(2) : 'N/A'}`),
+            hoverinfo: 'text'
+          }], {
+            autosize: true, font: ct.font, hoverlabel: ct.hoverlabel, bargap: 0.36,
+            margin: { t: 24, r: 44, b: 50, l: 256 },
+            yaxis: { automargin: true, tickfont: { size: 10.5 } },
+            xaxis: { title: 'Permutation Z-Score (Click bar to focus network)', range: [0, maxZ * 1.18], gridcolor: ct.gridcolor },
+            paper_bgcolor: ct.paper_bgcolor, plot_bgcolor: ct.plot_bgcolor
+          }, { responsive: true, displayModeBar: false });
+          document.getElementById('m2BarPlot').on('plotly_click', (ev) => {
+            const pid = ev?.points?.[0]?.customdata;
+            if (pid) { focusPathwayNetwork(pid); drawPwTbl(document.getElementById('pwSearchInput').value); }
+          });
+        } else {
+          document.getElementById('m2BarPlot').innerHTML = '<div class="alert-box warn">No usable functionally weighted pathway enrichment scores to display.</div>';
+        }
       }
+      drawBarPlot();
+      const barModeEl = document.getElementById('pwBarMode');
+      if (barModeEl) barModeEl.onchange = () => drawBarPlot();
 
       const drawPwTbl = (q) => {
         const ql = (q || '').toLowerCase();
