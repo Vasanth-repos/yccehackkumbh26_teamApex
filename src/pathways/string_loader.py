@@ -6,7 +6,7 @@ import gzip
 import hashlib
 import pathlib
 from dataclasses import dataclass
-from typing import Dict, Iterator, List, Optional, Set, Tuple
+from typing import Dict, Iterator, Optional, Set, Tuple
 
 
 class StringDatasetError(RuntimeError):

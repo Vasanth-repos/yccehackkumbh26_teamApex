@@ -295,29 +295,36 @@ Never join patient IDs to cell-line IDs as if they describe the same individual.
 - scikit-learn, XGBoost and survival-analysis libraries for statistical models.
 - FastAPI and a web dashboard for research workflows and report generation.
 
-## Suggested repository structure
+## Implemented repository structure
 
 ```text
-pan-cancer-engine/
-  README.md
-  configs/                 # Dataset manifests, releases, thresholds
-  data/raw/                # Original downloads (not committed)
-  data/processed/          # Normalized tables and Parquet files
-  src/ingestion/
-  src/variants/
-  src/signatures/
-  src/networks/
-  src/pathways/
-  src/clones/
-  src/resistance/
-  src/validation/
-  src/reporting/
-  tests/
-  notebooks/
-  reports/
+yccehackkumbh26_teamApex/
+  app/                     # FastAPI workstation server & warm interactive HTML dashboard
+    server.py
+    dashboard_template.html
+  src/                     # Core MED-03 V5 modular bioinformatics & ML packages
+    preprocessing/         # Shared MAF/VCF parsing, normalization & QC
+    signatures/            # Module 1: COSMIC v3.6 SBS96/ID83 NNLS + MLE + bootstrap
+    pathways/              # Module 2: STRING v12.5 + Reactome RWR + matched permutations
+    prediction/            # Module 3: Frozen V5 XGBoost subtype classifier & OOD gate
+    clones/                # Module 4: Purity/CN-calibrated CCF, clustering & clonal trees
+    resistance/            # Module 5: CIViC evidence matching, GDSC ML & rotation simulator
+    reporting/             # Module 6: Cross-module concordance, MD/HTML export & orchestrator
+    schemas/               # Frozen dataclass schemas across modules
+    benchmarks/            # Synthetic truth generators (evidence, null tumor, planted clones)
+  scripts/                 # CLI runners, benchmark scripts, model trainers & asset audits
+  configs/                 # Frozen YAML configurations (module1-4, clones)
+  module1/                 # Standalone Module 1 batch launchers & sample MAF/VCF inputs
+  tests/                   # Automated unit, integration, stress & UI verification tests
+  docs/                    # Module guides and reference documentation
+  artifacts/               # Frozen M3 XGBoost weights, calibration, OOD & asset manifests
+  data/                    # Reference caches (gitignored) & synthetic benchmark truth sets
+  outputs/                 # Generated reports, benchmarks, figures & standalone dashboards
+  run_eval.py              # Single-command judge evaluation CLI (Modules 1-6)
+  start_dashboard.bat      # Smart FastAPI oncology dashboard launcher (port 8050)
+  run_dashboard.bat        # Alias launcher calling start_dashboard.bat
+  EVAL_REPORT.md           # Verified benchmark metrics, ablation tables & test counts
 ```
-
-This is a proposed layout, not an existing implementation. Installation and execution commands should be added once code and dependency versions are established.
 
 ## Implementation roadmap
 

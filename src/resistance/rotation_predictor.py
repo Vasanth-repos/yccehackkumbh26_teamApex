@@ -5,7 +5,6 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-import numpy as np
 import pandas as pd
 
 from src.resistance.gdsc_model import GDSC_PATHWAY_TO_REACTOME_HINTS

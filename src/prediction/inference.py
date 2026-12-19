@@ -18,7 +18,6 @@ from src.prediction.ood_detection import TrainFittedOODReference, evaluate_ood_a
 from src.schemas.prediction_results import (
     ClassProbabilityEntry,
     Module3PredictionResult,
-    OODGateSummary,
 )
 
 

@@ -18,10 +18,7 @@ from src.pathways.pathway_scoring import build_normalized_pathway_weight_matrix,
 from src.pathways.pipeline import load_module2_config
 from src.pathways.rwr import run_rwr
 from src.pathways.variant_weighting import score_variants_and_aggregate_genes
-from src.prediction.feature_validation import (
-    compute_feature_schema_sha256,
-    save_feature_schema,
-)
+from src.prediction.feature_validation import save_feature_schema
 from src.preprocessing.quality_control import preprocess_variants
 from src.schemas.variants import NormalizedVariant
 from src.signatures.cosmic_loader import (

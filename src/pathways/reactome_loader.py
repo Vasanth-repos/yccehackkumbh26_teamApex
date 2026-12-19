@@ -6,7 +6,7 @@ import pathlib
 import zipfile
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Set
 
 from src.pathways.string_loader import compute_file_sha256, is_git_lfs_pointer
 

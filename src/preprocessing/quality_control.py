@@ -9,7 +9,7 @@ import pathlib
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
-from src.preprocessing.maf_parser import MafFormatError, RawVariantRecord, parse_maf
+from src.preprocessing.maf_parser import MafFormatError, parse_maf
 from src.preprocessing.normalization import (
     GenomeReferenceReader,
     normalize_chromosome,
